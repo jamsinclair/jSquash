@@ -183,6 +183,21 @@ test('can successfully encode 16bit image', async (t) => {
   t.assert(data instanceof ArrayBuffer);
 });
 
+test('preserves 16-bit channel values when encoding', async (t) => {
+  const wasmModule = await importWasmModule(
+    'node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm',
+  );
+  await Promise.all([initEncode(wasmModule), initDecode(wasmModule)]);
+
+  const pixels = new Uint16Array([0x1234, 0x5678, 0x9abc, 0xdef0]);
+  const encoded = await encode(
+    { data: pixels, width: 1, height: 1 },
+    { bitDepth: 16 },
+  );
+
+  t.deepEqual((await decode(encoded, { bitDepth: 16 })).data, pixels);
+});
+
 test('throws error if bitDepth is not 8 or 16', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm',

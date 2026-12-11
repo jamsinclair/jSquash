@@ -58,7 +58,8 @@ export default async function encode(
     throw new Error('Invalid bit depth. Must be either 8 or 16.');
   }
 
-  const isUint16Array = data.data instanceof Uint16Array;
+  const pixels = data.data;
+  const isUint16Array = pixels instanceof Uint16Array;
   if (isUint16Array && bitDepth !== 16) {
     throw new Error(
       'Invalid bit depth, must be 16 for Uint16Array or manually convert to RGB8 values with Uint8Array.',
@@ -70,7 +71,16 @@ export default async function encode(
     );
   }
 
-  const encodeData = new Uint8Array(data.data.buffer);
+  let encodeData: Uint8Array;
+  if (isUint16Array) {
+    encodeData = new Uint8Array(pixels.byteLength);
+    const view = new DataView(encodeData.buffer);
+    for (let i = 0; i < pixels.length; i += 1) {
+      view.setUint16(i * Uint16Array.BYTES_PER_ELEMENT, pixels[i], false);
+    }
+  } else {
+    encodeData = new Uint8Array(pixels.buffer);
+  }
   const output = await pngEncode(encodeData, data.width, data.height, bitDepth);
   if (!output) throw new Error('Encoding error.');
 
