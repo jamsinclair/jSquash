@@ -52,9 +52,12 @@ $(OUT_JS):
 #   release includes https://github.com/webmproject/libwebp/commit/453a18c4
 # - -U__AVX2__: the AVX2 sources don't compile with Emscripten 4.0.16, and libwebp
 #   doesn't use them in wasm builds.
+# - DONT_USE_COMBINED_SHANNON_ENTROPY_SSE2_FUNC: the SSE2 version is slower than
+#   the C one in wasm. Check if lossless still needs this when updating libwebp.
 # Emscripten 5.0.4+ also needs -DEMSCRIPTEN here, or libwebp builds without
 # errors but doesn't use any of its SIMD code.
-SIMD_CFLAGS = -msimd128 -msse4.1 -DWEBP_HAVE_SSE2 -U__AVX2__
+SIMD_CFLAGS = -msimd128 -msse4.1 -DWEBP_HAVE_SSE2 -U__AVX2__ \
+	-DDONT_USE_COMBINED_SHANNON_ENTROPY_SSE2_FUNC
 $(CODEC_SIMD_BUILD_DIR)/Makefile: CMAKE_FLAGS+=-DWEBP_ENABLE_SIMD=1 -DCMAKE_C_FLAGS="$(CFLAGS) $(SIMD_CFLAGS)"
 
 %/Makefile: $(CODEC_DIR)/CMakeLists.txt
