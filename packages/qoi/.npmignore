@@ -6,3 +6,4 @@ codec/*package.json
 codec/*package-lock.json
 *.d.ts.map
 tsconfig.tsbuildinfo
+codec/pre.js

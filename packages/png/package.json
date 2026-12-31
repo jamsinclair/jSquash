@@ -1,6 +1,6 @@
 {
   "name": "@jsquash/png",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "main": "index.js",
   "description": "Wasm png encoder and decoder supporting the browser. Repackaged from Squoosh App.",
   "repository": {
@@ -23,12 +23,15 @@
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "npm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/codec/target && (rm dist/codec/pkg/.gitignore || true)",
-    "prepublishOnly": "[[ \"$PWD\" == *'/dist' ]] && exit 0 || (echo 'Please run npm publish from the dist directory' && exit 1)"
+    "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/codec/target && rm -f dist/codec/pkg/.gitignore",
+    "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
     "typescript": "^4.4.4"
   },
   "type": "module",
-  "sideEffects": false
+  "sideEffects": false,
+  "publishConfig": {
+    "directory": "dist"
+  }
 }

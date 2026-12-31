@@ -1,0 +1,5 @@
+packages:
+  - 'packages/*'
+  - 'test'
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-types@5.20261229.1'

@@ -2,14 +2,14 @@
   "name": "jsquash",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "repository": "git@github.com:jamsinclair/jSquash.git",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "build": "turbo run build",
+    "build": "pnpm -r run build",
+    "test": "pnpm --filter integration-tests test",
     "lint": "prettier -l \"packages/**/*.{js,ts}\" \"test/**/*.ts\" && eslint \"packages/**/*.{js,ts}\"",
-    "format": "prettier -lw \"packages/**/*.{js,ts}\" \"test/**/*.ts\""
+    "format": "prettier -lw \"packages/**/*.{js,ts}\" \"test/**/*.ts\"",
+    "release": "pnpm run build && pnpm run test && pnpm publish -r"
   },
   "license": "Apache-2.0",
   "devDependencies": {
@@ -18,7 +18,6 @@
     "eslint": "^8.54.0",
     "eslint-plugin-import": "^2.29.0",
     "prettier": "3.10.3",
-    "turbo": "^1.10.2",
     "typescript": "^5.8.3"
   }
 }

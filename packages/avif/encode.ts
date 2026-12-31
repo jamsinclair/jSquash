@@ -134,7 +134,12 @@ export default async function encode(
 
   const module = await emscriptenModule;
   const output = module.encode(
-    new Uint8Array(data.data.buffer),
+    // The pixels can be a view into a larger buffer, so keep the offset and length
+    new Uint8Array(
+      data.data.buffer,
+      data.data.byteOffset,
+      data.data.byteLength,
+    ),
     data.width,
     data.height,
     _options,

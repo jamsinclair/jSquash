@@ -9,3 +9,4 @@ codec/build.sh
 Cargo.lock
 Cargo.toml
 tsconfig.tsbuildinfo
+codec/pre.js

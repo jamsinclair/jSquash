@@ -8,6 +8,7 @@
     - Re-encode any PNGs you created with `bitDepth: 16` in 3.1.0 or 3.1.1
     - Remove your workaround if you swap the bytes before calling `encode`
 - Fixes the error `encode` threw for 16-bit data from `decode` or a `Uint16Array` subarray
+- Fixes the error `encode` threw for 8-bit data from a `Uint8Array` or `Uint8ClampedArray` subarray
 
 ## @jsquash/png@3.1.1
 

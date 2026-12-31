@@ -124,3 +124,8 @@ target
 
 # Ignore deno tests for now
 test/deno
+
+# Local editor settings and scratch files
+/.vscode/
+/benchmark/
+/tmp/
