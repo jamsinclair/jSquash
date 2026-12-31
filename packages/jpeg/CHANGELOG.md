@@ -1,5 +1,13 @@
 # Changelog
 
+## @jsquash/jpeg@1.6.1
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/jpeg/emscripten-types.js` instead.
+
 ## @jsquash/jpeg@1.6.0
 
 ### Adds

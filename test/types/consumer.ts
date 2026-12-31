@@ -1,0 +1,203 @@
+// Type-checks calls to the built packages. The tests compile this file and never run it.
+import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
+import { init as avifEncodeInit } from '@jsquash/avif/encode.js';
+import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
+import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
+import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
+import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
+import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
+import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
+import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
+import { init as webpEncodeInit } from '@jsquash/webp/encode.js';
+
+declare const MODULE: WebAssembly.Module;
+declare const moduleOrUndefined: WebAssembly.Module | undefined;
+declare const buffer: ArrayBuffer;
+
+const options = { locateFile: (path: string) => path };
+
+avifDecodeInit();
+avifDecodeInit(MODULE);
+avifDecodeInit(moduleOrUndefined);
+avifDecodeInit(options);
+avifDecodeInit(MODULE, options);
+avifDecodeInit(null, options);
+avifDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+avifDecodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+avifDecodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+avifDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+avifDecodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+avifDecodeInit(MODULE, { locateFile: 123 });
+
+avifEncodeInit();
+avifEncodeInit(MODULE);
+avifEncodeInit(moduleOrUndefined);
+avifEncodeInit(options);
+avifEncodeInit(MODULE, options);
+avifEncodeInit(null, options);
+avifEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+avifEncodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+avifEncodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+avifEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+avifEncodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+avifEncodeInit(MODULE, { locateFile: 123 });
+
+jpegDecodeInit();
+jpegDecodeInit(MODULE);
+jpegDecodeInit(moduleOrUndefined);
+jpegDecodeInit(options);
+jpegDecodeInit(MODULE, options);
+jpegDecodeInit(null, options);
+jpegDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jpegDecodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+jpegDecodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+jpegDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+jpegDecodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+jpegDecodeInit(MODULE, { locateFile: 123 });
+
+jpegEncodeInit();
+jpegEncodeInit(MODULE);
+jpegEncodeInit(moduleOrUndefined);
+jpegEncodeInit(options);
+jpegEncodeInit(MODULE, options);
+jpegEncodeInit(null, options);
+jpegEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jpegEncodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+jpegEncodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+jpegEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+jpegEncodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+jpegEncodeInit(MODULE, { locateFile: 123 });
+
+jxlDecodeInit();
+jxlDecodeInit(MODULE);
+jxlDecodeInit(moduleOrUndefined);
+jxlDecodeInit(options);
+jxlDecodeInit(MODULE, options);
+jxlDecodeInit(null, options);
+jxlDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jxlDecodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+jxlDecodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+jxlDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+jxlDecodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+jxlDecodeInit(MODULE, { locateFile: 123 });
+
+jxlEncodeInit();
+jxlEncodeInit(MODULE);
+jxlEncodeInit(moduleOrUndefined);
+jxlEncodeInit(options);
+jxlEncodeInit(MODULE, options);
+jxlEncodeInit(null, options);
+jxlEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jxlEncodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+jxlEncodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+jxlEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+jxlEncodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+jxlEncodeInit(MODULE, { locateFile: 123 });
+
+qoiDecodeInit();
+qoiDecodeInit(MODULE);
+qoiDecodeInit(moduleOrUndefined);
+qoiDecodeInit(options);
+qoiDecodeInit(MODULE, options);
+qoiDecodeInit(null, options);
+qoiDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+qoiDecodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+qoiDecodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+qoiDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+qoiDecodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+qoiDecodeInit(MODULE, { locateFile: 123 });
+
+qoiEncodeInit();
+qoiEncodeInit(MODULE);
+qoiEncodeInit(moduleOrUndefined);
+qoiEncodeInit(options);
+qoiEncodeInit(MODULE, options);
+qoiEncodeInit(null, options);
+qoiEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+qoiEncodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+qoiEncodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+qoiEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+qoiEncodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+qoiEncodeInit(MODULE, { locateFile: 123 });
+
+webpDecodeInit();
+webpDecodeInit(MODULE);
+webpDecodeInit(moduleOrUndefined);
+webpDecodeInit(options);
+webpDecodeInit(MODULE, options);
+webpDecodeInit(null, options);
+webpDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+webpDecodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+webpDecodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+webpDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+webpDecodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+webpDecodeInit(MODULE, { locateFile: 123 });
+
+webpEncodeInit();
+webpEncodeInit(MODULE);
+webpEncodeInit(moduleOrUndefined);
+webpEncodeInit(options);
+webpEncodeInit(MODULE, options);
+webpEncodeInit(null, options);
+webpEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+webpEncodeInit({ locateFile: 123 });
+// @ts-expect-error wasmBinary must be bytes
+webpEncodeInit({ wasmBinary: 'codec.wasm' });
+// @ts-expect-error misspelt option
+webpEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not a module
+webpEncodeInit('codec.wasm');
+// @ts-expect-error locateFile must be a function
+webpEncodeInit(MODULE, { locateFile: 123 });
+
+type IsAny<T> = 0 extends 1 & T ? true : false;
+
+const image = await avifDecode(buffer, { bitDepth: 16 });
+const imageIsAny: IsAny<typeof image> = false;
+const pixels: Uint16Array | undefined = image?.data;

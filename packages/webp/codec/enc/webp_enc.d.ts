@@ -1,3 +1,5 @@
+import type { EmscriptenWasm } from '../../emscripten-types.js';
+
 export interface EncodeOptions {
   quality: number;
   target_size: number;

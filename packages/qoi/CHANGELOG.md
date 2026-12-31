@@ -1,5 +1,13 @@
 # Changelog
 
+## @jsquash/qoi@1.1.1
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/qoi/emscripten-types.js` instead.
+
 ## @jsquash/qoi@1.1.0
 
 ### Adds

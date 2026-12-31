@@ -1,1 +1,1 @@
-export { default } from './jxl_enc';
+export { default } from './jxl_enc.js';

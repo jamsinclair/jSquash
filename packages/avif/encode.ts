@@ -22,6 +22,7 @@ import type { AVIFModule } from './codec/enc/avif_enc.js';
 import { defaultOptions } from './meta.js';
 import { initEmscriptenModule } from './utils.js';
 import { threads } from 'wasm-feature-detect';
+import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<AVIFModule>;
 
@@ -36,10 +37,14 @@ export async function init(
   moduleOptionOverride?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<any>;
 export async function init(
-  module?: WebAssembly.Module,
+  module: WebAssembly.Module | null | undefined,
+  moduleOptionOverrides: Partial<EmscriptenWasm.ModuleOpts> | undefined,
+): Promise<any>;
+export async function init(
+  module?: WebAssembly.Module | null,
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ) {
-  let actualModule: WebAssembly.Module | undefined = module;
+  let actualModule: WebAssembly.Module | null | undefined = module;
   let actualOptions: Partial<EmscriptenWasm.ModuleOpts> | undefined =
     moduleOptionOverrides;
 

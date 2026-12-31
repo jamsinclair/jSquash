@@ -23,6 +23,7 @@ import type { EncodeOptions } from './meta.js';
 import { defaultOptions } from './meta.js';
 import { initEmscriptenModule } from './utils.js';
 import { simd } from 'wasm-feature-detect';
+import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<WebPModule>;
 
@@ -30,10 +31,14 @@ export async function init(
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<WebPModule>;
 export async function init(
-  module?: WebAssembly.Module,
+  module: WebAssembly.Module | null | undefined,
+  moduleOptionOverrides: Partial<EmscriptenWasm.ModuleOpts> | undefined,
+): Promise<WebPModule>;
+export async function init(
+  module?: WebAssembly.Module | null,
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<WebPModule> {
-  let actualModule: WebAssembly.Module | undefined = module;
+  let actualModule: WebAssembly.Module | null | undefined = module;
   let actualOptions: Partial<EmscriptenWasm.ModuleOpts> | undefined =
     moduleOptionOverrides;
 
