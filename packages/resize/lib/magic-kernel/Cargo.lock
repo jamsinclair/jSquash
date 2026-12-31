@@ -36,9 +36,9 @@ dependencies = [
 
 [[package]]
 name = "magic-kernel"
-version = "0.1.1"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ede5c54169863351dd96bee64c5c6672b53c508b7b7d6d5735819f021fbbbca"
+checksum = "c065218a7830f3573cbab2a2781cd03cf0f5b7e51cbc2a40f848caf1894d853c"
 
 [[package]]
 name = "once_cell"
