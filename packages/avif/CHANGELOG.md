@@ -26,6 +26,7 @@
 
 ### Fixes
 
+- Fixes `init` starting another set of threads in browsers each time you call it
 - Fixes `next build` hanging with Turbopack when a client component imports `encode`
 
 ## @jsquash/avif@2.1.2

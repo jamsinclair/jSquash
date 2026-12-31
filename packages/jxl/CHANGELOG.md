@@ -28,6 +28,10 @@
 - Keeps alpha lossless in lossy images
 - Removes the `wasm-feature-detect` dependency
 
+### Fixes
+
+- Fixes `init` starting another set of threads in browsers each time you call it
+
 ## @jsquash/jxl@1.3.1
 
 ### Fixes

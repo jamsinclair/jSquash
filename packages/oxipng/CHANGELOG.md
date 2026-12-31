@@ -29,6 +29,10 @@
 - Upgrades oxipng to v10.2.1. Without multithreading, it optimises about 1.3x faster at the default level and about 2x faster at levels 3 and 4.
 - Removes the `wasm-feature-detect` dependency
 
+### Fixes
+
+- Fixes webpack failing to build the multithreaded code with its default settings
+
 ## @jsquash/oxipng@2.3.0
 
 ### Adds

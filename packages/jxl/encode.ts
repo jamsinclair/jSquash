@@ -12,11 +12,17 @@ const isCloudflareWorker = () =>
 const isSafari = () => /AppleWebKit\/(?!537\.36)/.test(navigator.userAgent);
 
 // Keep the URL inside new Worker(). Bundlers look for that pattern.
+// The codec JS checks for the name em-pthread. webpack would also use it for the
+// output file, and fail if avif and jxl both do, so the comment sets another name.
 const createWorker = () =>
-  new Worker(new URL('./codec/enc/jxl_enc_mt_simd.js', import.meta.url), {
-    type: 'module',
-    name: 'em-pthread',
-  });
+  new Worker(
+    /* webpackChunkName: "jsquash-jxl-worker" */
+    new URL('./codec/enc/jxl_enc_mt_simd.js', import.meta.url),
+    { type: 'module', name: 'em-pthread' },
+  );
+
+// Shared so that a second init() reuses the threads instead of starting more
+let threaded: Promise<JXLModule> | undefined;
 
 // The codec JS waits forever for a worker that can't start, so reject instead
 async function startThreaded(
@@ -39,6 +45,7 @@ async function startThreaded(
     });
   } catch (error) {
     workers.forEach((worker) => worker.terminate());
+    threaded = undefined;
     throw error;
   }
 }
@@ -56,7 +63,7 @@ const core = createEncode(async ({ module }) => {
     const { default: factory } = await import('./codec/enc/jxl_enc_mt_simd.js');
     return {
       factory: (options) =>
-        startThreaded(factory, options).catch(async () =>
+        (threaded ??= startThreaded(factory, options)).catch(async () =>
           (await loadSingle())(options),
         ),
     };
