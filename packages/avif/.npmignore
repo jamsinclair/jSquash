@@ -5,3 +5,4 @@ codec/*package.json
 *.d.ts.map
 tsconfig.tsbuildinfo
 codec/pre.js
+codec/threads.js

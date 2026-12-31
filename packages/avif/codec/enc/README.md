@@ -1,7 +1,13 @@
 # AVIF encoder
 
 - Source: <https://github.com/AOMediaCodec/libavif>
-- Version: v1.0.1
+- Version: v1.0.1, with libaom v3.7.0
+
+| File | Build |
+| --- | --- |
+| `avif_enc_simd` | SIMD |
+| `avif_enc_mt_simd` | SIMD and threads |
+| `avif_enc` | neither, for browsers without SIMD |
 
 ## Example
 

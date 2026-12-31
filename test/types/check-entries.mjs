@@ -3,7 +3,16 @@ import { readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
-const packages = ['avif', 'jpeg', 'jxl', 'oxipng', 'png', 'qoi', 'webp'];
+const packages = [
+  'avif',
+  'jpeg',
+  'jxl',
+  'oxipng',
+  'png',
+  'qoi',
+  'resize',
+  'webp',
+];
 const base = {
   strict: true,
   noEmit: true,

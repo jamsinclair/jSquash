@@ -205,10 +205,6 @@ importers:
         version: 5.9.3
 
   packages/avif:
-    dependencies:
-      wasm-feature-detect:
-        specifier: ^1.2.11
-        version: 1.10.1
     devDependencies:
       '@types/node':
         specifier: ^20.9.2
@@ -271,6 +267,9 @@ importers:
 
   packages/resize:
     devDependencies:
+      '@types/node':
+        specifier: ^20.9.2
+        version: 20.19.43
       typescript:
         specifier: ^4.4.4
         version: 4.9.5

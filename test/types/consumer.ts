@@ -8,6 +8,7 @@ import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
 import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
 import { init as pngEncodeInit } from '@jsquash/png/encode.js';
+import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
 import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
@@ -20,40 +21,45 @@ declare const buffer: ArrayBuffer;
 const options = { locateFile: (path: string) => path };
 
 avifDecodeInit();
-avifDecodeInit(MODULE);
-avifDecodeInit(moduleOrUndefined);
+avifDecodeInit({});
+avifDecodeInit({ module: MODULE });
+avifDecodeInit({ module: moduleOrUndefined });
 avifDecodeInit(options);
-avifDecodeInit(MODULE, options);
-avifDecodeInit(null, options);
+avifDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+avifDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 avifDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 avifDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-avifDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 avifDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 avifDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-avifDecodeInit(MODULE, { locateFile: 123 });
 
 avifEncodeInit();
-avifEncodeInit(MODULE);
-avifEncodeInit(moduleOrUndefined);
+avifEncodeInit({});
+avifEncodeInit({ module: MODULE });
+avifEncodeInit({ module: moduleOrUndefined });
 avifEncodeInit(options);
-avifEncodeInit(MODULE, options);
-avifEncodeInit(null, options);
+avifEncodeInit({ module: MODULE, ...options });
+avifEncodeInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+avifEncodeInit({ threads: '4' });
+// @ts-expect-error null is not an options object
+avifEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 avifEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 avifEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-avifEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 avifEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 avifEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-avifEncodeInit(MODULE, { locateFile: 123 });
 
 jpegDecodeInit();
 jpegDecodeInit({});
@@ -233,6 +239,16 @@ const png16 = await pngDecode(buffer, { bitDepth: 16 });
 const png16Pixels: Uint16Array | undefined = png16?.data;
 const png8Pixels: Uint8ClampedArray | undefined = (await pngDecode(buffer))
   ?.data;
+
+for (const init of [initResize, initHqx, initMagicKernel]) {
+  init();
+  init({ module: MODULE });
+  init({ module: buffer });
+  // @ts-expect-error resize has no threads
+  init({ threads: 4 });
+  // @ts-expect-error misspelt option
+  init({ modul: MODULE });
+}
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
 

@@ -13,7 +13,7 @@ test('can successfully downsize an image', async (t) => {
   const resizeWasmModule = await importWasmModule(
     'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
   );
-  await initResize(resizeWasmModule);
+  await initResize({ module: resizeWasmModule });
   const resizedImage = await resize(testImage, {
     width: 50,
     height: 50,
@@ -40,7 +40,10 @@ test('can successfully upscale an image with hqx', async (t) => {
       'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
     ),
   ]);
-  await Promise.all([initHqx(hqxWasmModule), initResize(resizeWasmModule)]);
+  await Promise.all([
+    initHqx({ module: hqxWasmModule }),
+    initResize({ module: resizeWasmModule }),
+  ]);
 
   // Upscale image
   const resizedImage = await resize(testImage, {
@@ -71,8 +74,8 @@ test('can successfully resize using magic kernel method', async (t) => {
     ),
   ]);
   await Promise.all([
-    initMagicKernel(magicKernelWasmModule),
-    initResize(resizeWasmModule),
+    initMagicKernel({ module: magicKernelWasmModule }),
+    initResize({ module: resizeWasmModule }),
   ]);
 
   // Upscale image
@@ -96,8 +99,8 @@ async function initMagicKernelModules() {
     ),
   ]);
   await Promise.all([
-    initMagicKernel(magicKernelWasmModule),
-    initResize(resizeWasmModule),
+    initMagicKernel({ module: magicKernelWasmModule }),
+    initResize({ module: resizeWasmModule }),
   ]);
 }
 
@@ -202,11 +205,11 @@ function gradientImage(width: number, height: number) {
 }
 
 test("contain fit does not mutate the caller's image", async (t) => {
-  await initResize(
-    await importWasmModule(
+  await initResize({
+    module: await importWasmModule(
       'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
     ),
-  );
+  });
 
   // The gradient repeats every 256 pixels, so use a size where the crop does
   // not shift by a multiple of 256, which would hide any mutation.
@@ -224,11 +227,11 @@ test("contain fit does not mutate the caller's image", async (t) => {
 });
 
 test('resize reads the correct bytes from an offset view', async (t) => {
-  await initResize(
-    await importWasmModule(
+  await initResize({
+    module: await importWasmModule(
       'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
     ),
-  );
+  });
 
   const solid = gradientImage(32, 32);
   solid.data.fill(200);
@@ -255,16 +258,16 @@ test('resize reads the correct bytes from an offset view', async (t) => {
 
 test('hqx reads the correct pixels from an unaligned view', async (t) => {
   await Promise.all([
-    initHqx(
-      await importWasmModule(
+    initHqx({
+      module: await importWasmModule(
         'node_modules/@jsquash/resize/lib/hqx/pkg/squooshhqx_bg.wasm',
       ),
-    ),
-    initResize(
-      await importWasmModule(
+    }),
+    initResize({
+      module: await importWasmModule(
         'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
       ),
-    ),
+    }),
   ]);
 
   const image = gradientImage(16, 16);
@@ -281,16 +284,16 @@ test('hqx reads the correct pixels from an unaligned view', async (t) => {
 
 test('contain fit with hqx crops the centre of the image', async (t) => {
   await Promise.all([
-    initHqx(
-      await importWasmModule(
+    initHqx({
+      module: await importWasmModule(
         'node_modules/@jsquash/resize/lib/hqx/pkg/squooshhqx_bg.wasm',
       ),
-    ),
-    initResize(
-      await importWasmModule(
+    }),
+    initResize({
+      module: await importWasmModule(
         'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
       ),
-    ),
+    }),
   ]);
 
   // Red | green | blue columns, where only the green should survive the crop
@@ -316,4 +319,51 @@ test('contain fit with hqx crops the centre of the image', async (t) => {
       t.true(r < 8 && g > 247 && b < 8, `${x},${y} is ${r},${g},${b}`);
     }
   }
+});
+
+// resize 0.8 rejects a zero width or height. The magic kernel methods keep their
+// old behaviour: a zero width throws, and a zero height returns an empty image.
+for (const method of [
+  'triangle',
+  'catrom',
+  'mitchell',
+  'lanczos3',
+  'hqx',
+] as const) {
+  test(`${method} throws for a width or height of 0`, async (t) => {
+    await initResize({
+      module: await importWasmModule(
+        'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
+      ),
+    });
+    await initHqx({
+      module: await importWasmModule(
+        'node_modules/@jsquash/resize/lib/hqx/pkg/squooshhqx_bg.wasm',
+      ),
+    });
+    const image = gradientImage(16, 16);
+    await t.throwsAsync(resize(image, { width: 0, height: 16, method }));
+    await t.throwsAsync(resize(image, { width: 16, height: 0, method }));
+  });
+}
+
+test('magicKernel throws for a width of 0', async (t) => {
+  await initMagicKernelModules();
+  await t.throwsAsync(
+    resize(gradientImage(16, 16), {
+      width: 0,
+      height: 16,
+      method: 'magicKernel',
+    }),
+  );
+});
+
+test('magicKernel returns an empty image for a height of 0', async (t) => {
+  await initMagicKernelModules();
+  const result = await resize(gradientImage(16, 16), {
+    width: 16,
+    height: 0,
+    method: 'magicKernel',
+  });
+  t.is(result.data.length, 0);
 });

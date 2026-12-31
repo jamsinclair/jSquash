@@ -1,7 +1,7 @@
 # AVIF decoder
 
 - Source: <https://github.com/AOMediaCodec/libavif>
-- Version: v1.0.1
+- Version: v1.4.2, with dav1d v1.6.0
 
 ## Example
 

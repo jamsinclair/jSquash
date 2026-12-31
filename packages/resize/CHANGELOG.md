@@ -1,5 +1,23 @@
 # Changelog
 
+## @jsquash/resize@3.0.0
+
+### Breaking Changes
+
+- `initResize`, `initHqx` and `initMagicKernel` take an options object. Replace `initResize(module)` with `initResize({ module })`. In Node.js and Cloudflare Workers you can delete the calls. TypeScript doesn't report the old form, so check your code for it.
+- The `init` functions no longer return the Wasm exports.
+- Deep imports need the file extension, e.g. `@jsquash/resize/lib/hqx/pkg/squooshhqx.js`.
+- `resize` throws if the width or height is 0, except with the magic kernel methods, which haven't changed.
+- Raises the minimum versions to Chrome 96, Firefox 79, Safari 15 and Node.js 20.
+
+### Adds
+
+- Loads the Wasm automatically in Node.js, Deno, Bun and Cloudflare Workers.
+
+### Changes
+
+- Upgrades the resize crate to 0.8.9. Upscaling is 6 to 8% faster with the default options. A few pixel values may differ by 1.
+
 ## @jsquash/resize@2.1.2
 
 ### Fixes

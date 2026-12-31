@@ -2,6 +2,22 @@
   "name": "@jsquash/resize",
   "version": "2.1.2",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./index.js": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./meta": "./meta.js",
+    "./*": "./*"
+  },
   "description": "Wasm image resize methods supporting the browser and V8 environments. Repackaged from Squoosh App.",
   "repository": "jamsinclair/jSquash/packages/resize",
   "author": {
@@ -27,9 +43,13 @@
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
+    "@types/node": "^20.9.2",
     "typescript": "^4.4.4"
   },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "sideEffects": false,
   "publishConfig": {
     "directory": "dist"

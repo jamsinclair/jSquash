@@ -1,0 +1,18 @@
+{
+  "name": "jsquash-magic-kernel",
+  "type": "module",
+  "collaborators": [
+    "Jamie <jamsinclairnz@gmail.com>"
+  ],
+  "version": "0.1.0",
+  "files": [
+    "jsquash_magic_kernel_bg.wasm",
+    "jsquash_magic_kernel.js",
+    "jsquash_magic_kernel.d.ts"
+  ],
+  "main": "jsquash_magic_kernel.js",
+  "types": "jsquash_magic_kernel.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

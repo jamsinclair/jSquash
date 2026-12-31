@@ -11,7 +11,7 @@ ARG DEFAULT_EMSCRIPTEN_SETTINGS="\
 -s TEXTDECODER=1 \
 "
 
-RUN apt-get update && apt-get install -qqy autoconf libtool pkg-config
+RUN apt-get update && apt-get install -qqy autoconf libtool pkg-config meson ninja-build
 
 ENV CFLAGS="${DEFAULT_CFLAGS}"
 ENV CXXFLAGS="${CFLAGS} ${DEFAULT_CXX_FLAGS}"
