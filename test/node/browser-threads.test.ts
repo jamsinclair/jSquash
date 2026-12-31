@@ -79,6 +79,30 @@ for (const name of ['avif', 'jxl']) {
   });
 }
 
+test.serial('oxipng: uses one thread when the workers fail', async (t) => {
+  // optimise() only starts threads inside a web worker
+  scope.self = scope;
+  scope.ImageData ??= class {};
+  scope.WorkerGlobalScope = class {
+    static [Symbol.hasInstance]() {
+      return true;
+    }
+  };
+  const { default: optimise } = await import(
+    packageFile('oxipng/optimise.js').href
+  );
+  const png = await readFile(
+    new URL('../../fixtures/test.png', import.meta.url),
+  );
+
+  started = 0;
+  failNext = true;
+  const output = await optimise(png);
+  failNext = false;
+  t.is(started, 2);
+  t.deepEqual([...new Uint8Array(output).slice(1, 4)], [0x50, 0x4e, 0x47]);
+});
+
 test('avif and jxl give webpack different names for their workers', async (t) => {
   const names = await Promise.all(
     ['avif', 'jxl'].map(async (name) => {
