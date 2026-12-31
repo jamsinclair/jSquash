@@ -4,11 +4,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
-  'codec.ts': ['avif', 'jpeg', 'qoi', 'webp'],
+  'codec.ts': ['avif', 'jpeg', 'jxl', 'qoi', 'webp'],
   'features.ts': ['avif', 'jxl', 'oxipng', 'webp'],
   'read-wasm.node.ts': [
     'avif',
     'jpeg',
+    'jxl',
     'oxipng',
     'png',
     'qoi',
@@ -17,7 +18,16 @@ const targets = {
   ],
   'rust-codec.ts': ['oxipng', 'png', 'resize'],
   'threads.node.ts': ['avif'],
-  'wasm.d.ts': ['avif', 'jpeg', 'oxipng', 'png', 'qoi', 'resize', 'webp'],
+  'wasm.d.ts': [
+    'avif',
+    'jpeg',
+    'jxl',
+    'oxipng',
+    'png',
+    'qoi',
+    'resize',
+    'webp',
+  ],
 };
 
 const root = new URL('../', import.meta.url);

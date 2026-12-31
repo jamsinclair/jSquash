@@ -9,7 +9,7 @@ test('can successfully decode image', async (t) => {
     getFixturesImage('test.jxl'),
     importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage);
   t.is(data.width, 50);
   t.is(data.height, 50);
@@ -20,7 +20,7 @@ test('can successfully encode image', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm',
   );
-  await initEncode(encodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
   const data = await encode({
     data: new Uint8ClampedArray(4 * 50 * 50),
     height: 50,
@@ -35,8 +35,8 @@ test('can successfully encode and decode lossless image', async (t) => {
     importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm'),
     importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  await initEncode(encodeWasmModule);
-  initDecode(decodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
+  await initDecode({ module: decodeWasmModule });
 
   const originalImageData = {
     width: 10,
@@ -72,8 +72,8 @@ test('encodes lossless even with conflicting quality option', async (t) => {
     importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm'),
     importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  await initEncode(encodeWasmModule);
-  initDecode(decodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
+  await initDecode({ module: decodeWasmModule });
 
   const originalImageData = {
     width: 8,
@@ -133,7 +133,7 @@ test('keeps images with repeated shapes small', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm',
   );
-  await initEncode(encodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
   const { byteLength } = await encode(createTextImage(1280, 800), {
     lossless: true,
   });

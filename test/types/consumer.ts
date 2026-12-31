@@ -104,40 +104,46 @@ jpegEncodeInit('codec.wasm');
 jpegEncodeInit({ threads: 4 });
 
 jxlDecodeInit();
-jxlDecodeInit(MODULE);
-jxlDecodeInit(moduleOrUndefined);
+jxlDecodeInit({});
+jxlDecodeInit({ module: MODULE });
+jxlDecodeInit({ module: moduleOrUndefined });
 jxlDecodeInit(options);
-jxlDecodeInit(MODULE, options);
-jxlDecodeInit(null, options);
+jxlDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jxlDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+jxlDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 jxlDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 jxlDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-jxlDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 jxlDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 jxlDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-jxlDecodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error the decoder has no threads
+jxlDecodeInit({ threads: 4 });
 
 jxlEncodeInit();
-jxlEncodeInit(MODULE);
-jxlEncodeInit(moduleOrUndefined);
+jxlEncodeInit({});
+jxlEncodeInit({ module: MODULE });
+jxlEncodeInit({ module: moduleOrUndefined });
 jxlEncodeInit(options);
-jxlEncodeInit(MODULE, options);
-jxlEncodeInit(null, options);
+jxlEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jxlEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+jxlEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 jxlEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 jxlEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-jxlEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 jxlEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 jxlEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-jxlEncodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error jxl has no threads yet
+jxlEncodeInit({ threads: 4 });
 
 qoiDecodeInit();
 qoiDecodeInit({});
