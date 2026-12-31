@@ -198,6 +198,25 @@ test('preserves 16-bit channel values when encoding', async (t) => {
   t.deepEqual((await decode(encoded, { bitDepth: 16 })).data, pixels);
 });
 
+test('encodes 8-bit data from a view into a larger buffer', async (t) => {
+  const wasmModule = await importWasmModule(
+    'node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm',
+  );
+  await Promise.all([initEncode(wasmModule), initDecode(wasmModule)]);
+
+  const pixels = new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 255]);
+  const larger = new Uint8ClampedArray(pixels.length + 8).fill(99);
+  larger.set(pixels, 4);
+  const encoded = await encode({
+    data: larger.subarray(4, 4 + pixels.length),
+    width: 2,
+    height: 1,
+    colorSpace: 'srgb',
+  });
+
+  t.deepEqual((await decode(encoded)).data, pixels);
+});
+
 test('throws error if bitDepth is not 8 or 16', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm',
