@@ -5,6 +5,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
   'features.ts': ['oxipng'],
+  'read-wasm.node.ts': ['oxipng'],
+  'wasm.d.ts': ['oxipng'],
 };
 
 const root = new URL('../', import.meta.url);

@@ -21,9 +21,9 @@ Version 3 runs in Chrome 96+, Firefox 79+ and Safari 15+. Multithreading also ne
 
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `optimise` and call it. In browsers, Node.js, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
-### optimise(data: ArrayBuffer, options?: OptimiseOptions): Promise<ArrayBuffer>
+### optimise(data: ArrayBuffer | ImageData, options?: OptimiseOptions): Promise<ArrayBuffer>
 
 Optimises a PNG image buffer or raw image data and resolves to the optimised PNG image buffer output
 
@@ -50,6 +50,34 @@ const pngImageBuffer = await formData.get('image').arrayBuffer();
 const optimisedPngBuffer = await optimise(pngImageBuffer, { level: 3 });
 ```
 
+### Where the Wasm comes from
+
+- **Browsers** fetch `squoosh_oxipng_bg.wasm` next to the package.
+- **Node.js, Deno and Bun** read `codec/pkg/squoosh_oxipng_bg.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker.
+
+Bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
+
+1. Keep `@jsquash/oxipng` external, so Node.js reads the file itself.
+2. Read the file yourself and pass it to `init({ module })`.
+
+### init({ module }): Promise<void>
+
+Call `init` only to load a Wasm file you choose. Pass a compiled `WebAssembly.Module`, or bytes, a URL or a `Response` for the file `codec/pkg/squoosh_oxipng_bg.wasm`:
+
+```js
+import { init, optimise } from '@jsquash/oxipng';
+
+const module = await WebAssembly.compile(wasmBytes);
+await init({ module });
+const optimised = await optimise(pngImageBuffer);
+```
+
+- A custom module always runs single-threaded, even in a Worker with threads available.
+- Calling `optimise` while `init` is still running waits for it and uses its module.
+- If loading fails, `init` rejects and the next call tries again.
+- Passing the module directly, as in `init(module)`, throws a `TypeError`.
+
 ## Activate Multithreading
 
 By default, the optimise function will use a single thread to optimise the image. If you want to speed this up you can enable multithreading with the following.
@@ -59,20 +87,4 @@ By default, the optimise function will use a single thread to optimise the image
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode
-
-## Manual WASM initialisation (not recommended)
-
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
-
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
-
-The `optimise` module exports an `init` function that can be used to manually load the wasm module.
-
-```js
-import optimise, { init } from '@jsquash/oxipng/optimise';
-
-init(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
-const image = await fetch('./image.png').then(res => res.arrayBuffer()).then(optimise);
-```
+This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode. Threads are not used in Node.js, Deno, Bun or Cloudflare Workers, and not when you pass your own module to `init`.

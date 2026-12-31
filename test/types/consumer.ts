@@ -5,6 +5,7 @@ import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
+import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
 import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
@@ -195,6 +196,12 @@ webpEncodeInit({ locatefile: options.locateFile });
 webpEncodeInit('codec.wasm');
 // @ts-expect-error locateFile must be a function
 webpEncodeInit(MODULE, { locateFile: 123 });
+
+oxipngInit();
+oxipngInit({ module: MODULE });
+oxipngInit({ module: buffer });
+// @ts-expect-error misspelt option
+oxipngInit({ modul: MODULE });
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
 
