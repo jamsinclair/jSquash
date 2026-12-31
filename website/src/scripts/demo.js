@@ -139,7 +139,7 @@ async function convert() {
     results.set('original', { image });
     setRow('original', { size: formatSize(file.size), bar: 1, state: 'done' });
     draw(image, 'original');
-    message.textContent = `Encoding at ${image.width} × ${image.height}…`;
+    message.textContent = 'Loading codecs…';
 
     // Load the codecs together, then encode one at a time so they don't slow each other down
     const loaded = await Promise.all(
@@ -150,6 +150,8 @@ async function convert() {
         ),
       ),
     );
+    if (run !== currentRun) return;
+    message.textContent = `Encoding at ${image.width} × ${image.height}…`;
     let failed = 0;
     for (const [i, name] of formats.entries()) {
       if (run !== currentRun) return;
