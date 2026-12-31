@@ -2,6 +2,40 @@
   "name": "@jsquash/avif",
   "version": "2.1.2",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./encode": {
+      "types": "./encode.d.ts",
+      "workerd": "./encode.workerd.js",
+      "node": "./encode.node.js",
+      "default": "./encode.js"
+    },
+    "./encode.js": {
+      "types": "./encode.d.ts",
+      "workerd": "./encode.workerd.js",
+      "node": "./encode.node.js",
+      "default": "./encode.js"
+    },
+    "./decode": {
+      "types": "./decode.d.ts",
+      "workerd": "./decode.workerd.js",
+      "node": "./decode.node.js",
+      "default": "./decode.js"
+    },
+    "./decode.js": {
+      "types": "./decode.d.ts",
+      "workerd": "./decode.workerd.js",
+      "node": "./decode.node.js",
+      "default": "./decode.js"
+    },
+    "./meta": "./meta.js",
+    "./*": "./*"
+  },
   "description": "Wasm AVIF encoder and decoder supporting the browser. Repackaged from Squoosh App.",
   "repository": "jamsinclair/jSquash",
   "author": {
@@ -21,7 +55,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "build:codec": "cd codec && pnpm run build",
-    "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md *.d.ts .npmignore ../../LICENSE dist && rm -rf dist/codec/node_modules && cd dist/codec",
+    "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/codec/node_modules",
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
@@ -30,9 +64,6 @@
   },
   "type": "module",
   "sideEffects": false,
-  "dependencies": {
-    "wasm-feature-detect": "^1.2.11"
-  },
   "publishConfig": {
     "directory": "dist"
   }

@@ -18,40 +18,42 @@ declare const buffer: ArrayBuffer;
 const options = { locateFile: (path: string) => path };
 
 avifDecodeInit();
-avifDecodeInit(MODULE);
-avifDecodeInit(moduleOrUndefined);
+avifDecodeInit({});
+avifDecodeInit({ module: MODULE });
+avifDecodeInit({ module: moduleOrUndefined });
 avifDecodeInit(options);
-avifDecodeInit(MODULE, options);
-avifDecodeInit(null, options);
+avifDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+avifDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 avifDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 avifDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-avifDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 avifDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 avifDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-avifDecodeInit(MODULE, { locateFile: 123 });
 
 avifEncodeInit();
-avifEncodeInit(MODULE);
-avifEncodeInit(moduleOrUndefined);
+avifEncodeInit({});
+avifEncodeInit({ module: MODULE });
+avifEncodeInit({ module: moduleOrUndefined });
 avifEncodeInit(options);
-avifEncodeInit(MODULE, options);
-avifEncodeInit(null, options);
+avifEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+avifEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 avifEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 avifEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-avifEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 avifEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 avifEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-avifEncodeInit(MODULE, { locateFile: 123 });
 
 jpegDecodeInit();
 jpegDecodeInit({});
