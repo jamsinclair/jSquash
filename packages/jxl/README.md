@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Fjxl.svg)](https://badge.fury.io/js/@jsquash%2Fjxl)
 
-An easy experience for encoding and decoding JPEG XL images in the browser. Powered by WebAssembly ⚡️.
+An easy experience for encoding and decoding JPEG XL images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
 ⚠️ Only one stable browser supports displaying JPEG XL [so far](https://caniuse.com/jpegxl). This package is intended for experimentation and testing.
 
@@ -23,13 +23,15 @@ Version 2 runs in Chrome 93+, Firefox 92+ and Safari 15.4+. Multithreading also 
 
 With brotli, the encoder's Wasm is about 710 KB and the decoder's is about 150 KB.
 
+Upgrading from version 1? `init(module)` is now `init({ module })`, and the old form throws. See the [changelog](https://github.com/jamsinclair/jSquash/blob/main/packages/jxl/CHANGELOG.md) for the other breaking changes.
+
 ## Usage
 
 Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer): Promise<ImageData>
 
-Decodes JPEG XL binary ArrayBuffer to raw RGB image data.
+Decodes JPEG XL binary ArrayBuffer to raw RGBA image data.
 
 #### data
 Type: `ArrayBuffer`
@@ -46,7 +48,7 @@ const imageData = await decode(await formData.get('image').arrayBuffer());
 
 ### encode(data: ImageData, options?: EncodeOptions): Promise<ArrayBuffer>
 
-Encodes raw RGB image data to JPEG XL format and resolves to an ArrayBuffer of binary data.
+Encodes raw RGBA image data to JPEG XL format and resolves to an ArrayBuffer of binary data.
 
 #### data
 Type: `ImageData`
@@ -54,7 +56,7 @@ Type: `ImageData`
 #### options
 Type: `Partial<EncodeOptions>`
 
-The JPEG XL encoder options for the output image. [See default values](./meta.ts).
+The JPEG XL encoder options for the output image. [See default values](https://github.com/jamsinclair/jSquash/blob/main/packages/jxl/meta.ts).
 
 #### Example
 ```js
@@ -88,7 +90,7 @@ const jxlBuffer = await encode(rawImageData, { lossless: true });
 
 - **Browsers** fetch the Wasm next to the package. `encode` picks a SIMD, multithreaded or basic build to suit the browser, and `decode` picks SIMD or basic.
 - **Node.js, Deno and Bun** read `jxl_enc_simd.wasm` and `jxl_dec_simd.wasm` from disk. Deno needs `--allow-read`.
-- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/jxl/encode` or `@jsquash/jxl/decode`, because `@jsquash/jxl` adds both Wasm files to your Worker.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. `encode` uses one thread there. Import from `@jsquash/jxl/encode` or `@jsquash/jxl/decode`, because `@jsquash/jxl` adds both Wasm files to your Worker.
 
 Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
@@ -113,9 +115,9 @@ await initDecode({ module: decoderModule });
 Type: `object`
   - `module`: a compiled `WebAssembly.Module`. If you have bytes, call `await WebAssembly.compile(bytes)` first. A custom module runs on one thread.
   - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only. `encode` doesn't use it for its worker file, because browsers block workers from another origin.
-  - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun).
+  - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun). You can't combine it with `module`.
 
-If you call `encode` while `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+If you call `encode` or `decode` while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
 
 ## Activate Multithreading
 
@@ -143,7 +145,7 @@ await init({ threads: 4 });
 const jxlBuffer = await encode(rawImageData);
 ```
 
-- Call `init` once, before `encode`. You can't change the number of threads after they start.
+- Call `init` once, before `encode`. You can't change the number of threads after they start, and `init` throws if you try.
 - Lossy images gain the most. In our test with a 2048x1365 photo, 4 threads made lossy encoding 2.6x faster and lossless encoding 1.2x faster.
 - `encode` still blocks the thread that calls it. In a server, call it from a [worker thread](https://nodejs.org/api/worker_threads.html).
 - If you bundle your server with esbuild, Rollup or Vite SSR, keep `@jsquash/jxl` external. The threads load their own files from the package.

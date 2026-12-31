@@ -32,8 +32,6 @@ If you only need Node.js, look at [Sharp](https://github.com/lovell/sharp) too. 
 
 Import a function and call it. The Wasm loads on first use with no setup in browsers, Node.js 20+, Deno, Bun and Cloudflare Workers.
 
-⚠️ `@jsquash/jxl` doesn't load its Wasm by itself in Node.js or Cloudflare Workers yet. See [its README](/packages/jxl#manual-wasm-initialisation-not-recommended) for the manual steps.
-
 ## Usage in the Browser
 
 The easiest way to get started is to import the packages from the esm.sh CDN.
@@ -98,8 +96,8 @@ These examples convert images to WebP as you request them:
 
 `@jsquash/avif`, `@jsquash/jxl` and `@jsquash/oxipng` can use several threads. The other packages use one.
 
-- **Browsers** need a Web Worker and cross-origin isolation headers.
-- **Node.js, Deno and Bun** use one thread until you call `init({ threads: 4 })`. `@jsquash/jxl` doesn't support this yet.
+- **Browsers** need a Web Worker and cross-origin isolation headers. `@jsquash/jxl` uses one thread in Safari.
+- **Node.js, Deno and Bun** use one thread until you call `init({ threads: 4 })`.
 - **Cloudflare Workers** use one thread.
 
 See the setup steps for [avif](/packages/avif#activate-multithreading), [jxl](/packages/jxl#activate-multithreading) and [oxipng](/packages/oxipng#activate-multithreading).
