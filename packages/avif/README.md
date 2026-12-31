@@ -15,9 +15,13 @@ npm install --save @jsquash/avif
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 3 runs in Chrome 93+, Firefox 92+ and Safari 15.4+. Multithreading also needs cross-origin isolation (see below).
+
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer): Promise<ImageData>
 
@@ -85,44 +89,77 @@ const rawImageData = await loadImage('/example.png');
 const avifBuffer = await encode(rawImageData, { lossless: true });
 ```
 
+## Where the Wasm comes from
+
+- **Browsers** fetch the Wasm next to the package. `encode` picks a SIMD, multithreaded or basic build to suit the browser.
+- **Node.js, Deno and Bun** read `avif_enc_simd.wasm` and `avif_dec.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/avif/encode` or `@jsquash/avif/decode`, because `@jsquash/avif` adds both Wasm files to your Worker.
+
+Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
+
+1. Keep `@jsquash/avif` external, so Node.js reads the files itself. In Next.js with webpack, add it to `serverExternalPackages`. Turbopack needs no setup.
+2. Read the files yourself and pass them to `init({ module })`.
+
+### init(options?: InitOptions): Promise<void>
+
+`encode` and `decode` each have their own `init`. Call it to load a Wasm file you choose, for example in a bundled server or an edge runtime other than Cloudflare Workers:
+
+```js
+import encode, { init as initEncode } from '@jsquash/avif/encode';
+import decode, { init as initDecode } from '@jsquash/avif/decode';
+
+// Compiled from @jsquash/avif/codec/enc/avif_enc_simd.wasm
+await initEncode({ module: encoderModule });
+// Compiled from @jsquash/avif/codec/dec/avif_dec.wasm
+await initDecode({ module: decoderModule });
+```
+
+#### options
+Type: `object`
+  - `module`: a compiled `WebAssembly.Module`. If you have bytes, call `await WebAssembly.compile(bytes)` first. A custom module runs on one thread.
+  - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only.
+  - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun).
+
+If you call `encode` while `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+
 ## Activate Multithreading
 
-By default, the encode function will use a single thread to encode the image. If you want to speed this up you can enable multithreading with the following.
+### Browsers
+
+`encode` uses one thread unless your page is cross-origin isolated. To turn on multithreading:
 
 1. Move your calls to `encode` into a [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
 1. Configure your web server to use the following headers (this is [a security requirement](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer#security_requirements))
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-This will still only take effect in browsers and devices that support multithreading. If the browser does not support it, it will fallback to single threaded mode
+Browsers without multithreading or SIMD fall back to one thread.
 
-## Manual WASM initialisation (not recommended)
+### Node.js, Deno and Bun
 
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
-
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
-
-The `encode` and `decode` modules both export an `init` function that can be used to manually load the wasm module.
+These use one thread unless you ask for more:
 
 ```js
-import decode, { init as initAvifDecode } from '@jsquash/avif/decode';
+import encode, { init } from '@jsquash/avif/encode';
 
-initAvifDecode(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
-const image = await fetch('./image.avif').then(res => res.arrayBuffer()).then(decode);
+await init({ threads: 4 });
+const avifBuffer = await encode(rawImageData);
 ```
 
-You can also pass custom options to the `init` function to customise the behaviour of the module. See the [Emscripten documentation](https://emscripten.org/docs/api_reference/module.html#Module) for more information.
+- Call `init` once, before `encode`. You can't change the number of threads after they start.
+- The encoded bytes differ from a single-threaded encode. In our test, the file was 0.1% bigger.
+- `encode` still blocks the thread that calls it. In a server, call it from a [worker thread](https://nodejs.org/api/worker_threads.html).
+- If you bundle your server with esbuild, Rollup or Vite SSR, keep `@jsquash/avif` external. The threads load their own files from the package.
 
-```js
-import decode, { init as initAvifDecode } from '@jsquash/avif/decode';
+## Colour accuracy
 
-initAvifDecode(null, {
-  // Customise the path to load the wasm file
-  locateFile: (path, prefix) => `https://example.com/${prefix}/${path}`,
-});
-const image = await fetch('./image.avif').then(res => res.arrayBuffer()).then(decode);
-```
+`decode` uses libavif's own YUV to RGB conversion. We left out [libyuv](https://chromium.googlesource.com/libyuv/libyuv/), a faster converter that libavif also supports, because it changes pixel values. Compared with an exact conversion, we measured:
+
+- 8-bit images: up to 2 out of 255 per colour value in full-range files, and up to 17 in limited-range BT.709 and BT.2020 files
+- 10-bit images decoded to 8-bit: a slight green tint, and white at 254 in limited-range files
+- 12-bit 4:2:0 images decoded to 8-bit: rough colour edges
+
+libyuv would cut decode time by about 20%. Chrome matched our libyuv test build, so its pixels can differ from the ones `decode` returns.
 
 ## Known Issues
 
