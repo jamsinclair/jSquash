@@ -18,6 +18,10 @@
 
 - Upgrades the resize crate to 0.8.9. Upscaling is 6 to 8% faster with the default options. A few pixel values may differ by 1.
 
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+
 ## @jsquash/resize@2.1.2
 
 ### Fixes

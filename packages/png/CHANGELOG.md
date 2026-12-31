@@ -16,6 +16,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - Fixes 16-bit pixels from `decode` disappearing after you decode another image
 - Fixes a memory leak when decoding to 16-bit
 

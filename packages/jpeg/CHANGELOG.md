@@ -27,6 +27,10 @@
 
 - Builds the codec with Emscripten 7.0.5. Encoded files and decoded pixels are the same as in 1.6.1.
 
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+
 ## @jsquash/jpeg@1.6.1
 
 ### Fixes
