@@ -81,7 +81,12 @@ export default async function encode(
       view.setUint16(i * Uint16Array.BYTES_PER_ELEMENT, pixels[i], false);
     }
   } else {
-    encodeData = new Uint8Array(pixels.buffer);
+    // The pixels can be a view into a larger buffer, so keep the offset and length
+    encodeData = new Uint8Array(
+      pixels.buffer,
+      pixels.byteOffset,
+      pixels.byteLength,
+    );
   }
   const output = await pngEncode(encodeData, data.width, data.height, bitDepth);
   if (!output) throw new Error('Encoding error.');
