@@ -1,0 +1,3 @@
+# Keeps the website out of the root workspace, so it installs the published packages
+packages:
+  - '.'
