@@ -73,6 +73,8 @@ export default async function encode(
 
   let encodeData: Uint8Array;
   if (isUint16Array) {
+    // PNG stores 16-bit samples as big-endian, but Uint16Array uses the platform's
+    // byte order (little-endian on almost all devices).
     encodeData = new Uint8Array(pixels.byteLength);
     const view = new DataView(encodeData.buffer);
     for (let i = 0; i < pixels.length; i += 1) {
