@@ -23,9 +23,13 @@ npm install --save @jsquash/resize
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 3 runs in Chrome 96+, Firefox 79+ and Safari 15+. Node.js 20+, Deno, Bun and Cloudflare Workers are supported too.
+
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `resize` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### resize(data: ImageData, options: ResizeOptions): Promise<ImageData>
 
@@ -51,30 +55,48 @@ The resize options for the output image. [See default values](./meta.ts).
 import { decode } from '@jsquash/jpeg';
 import resize from '@jsquash/resize';
 
-const imageBuffer = fetch('/images/example.jpg').then(res => res.arrayBuffer());
+const imageBuffer = await fetch('/images/example.jpg').then(res => res.arrayBuffer());
 const originalImageData = await decode(imageBuffer);
-const resizedImageData = await resize(originalImageData, { height: 300, width: 400 };
+const resizedImageData = await resize(originalImageData, { height: 300, width: 400 });
 ```
 
-## Manual WASM initialisation (not recommended)
+## Where the Wasm comes from
 
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
+- **Browsers** fetch the Wasm files next to the package.
+- **Node.js, Deno and Bun** read the Wasm files from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker.
 
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
+Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
-The main module exports `initHqx` and `initResize` functions that can be used to manually load their respective wasm module.
+1. Keep `@jsquash/resize` external, so Node.js reads the files itself.
+2. Read the files yourself and pass them to `init({ module })`.
+
+| Function | File | Methods |
+|---|---|---|
+| `initResize` | `lib/resize/pkg/squoosh_resize_bg.wasm` | `triangle`, `catrom`, `mitchell`, `lanczos3`, `hqx` |
+| `initHqx` | `lib/hqx/pkg/squooshhqx_bg.wasm` | `hqx` |
+| `initMagicKernel` | `lib/magic-kernel/pkg/jsquash_magic_kernel_bg.wasm` | `magicKernel`, `magicKernelSharp2013`, `magicKernelSharp2021` |
+
+### init functions
+
+`initResize`, `initHqx` and `initMagicKernel` load a Wasm file you choose. Call one in a bundled server or an edge runtime other than Cloudflare Workers:
 
 ```js
-import resize, { initResize } from '@jsquash/resize';
+import resize, { initResize, initHqx, initMagicKernel } from '@jsquash/resize';
 
-initResize(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
+// Compiled from @jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm
+await initResize({ module: resizeModule });
 
-resize(image, options);
+// Only needed for the hqx method
+await initHqx({ module: hqxModule });
 
-// Optionally if you know you are using the hqx method or magicKernel method you can also initialise those modules
-import { initHqx, initMagicKernel } from '@jsquash/resize';
-
-initHqx(HQX_WASM_MODULE);
-initMagicKernel(MAGIC_KERNEL_WASM_MODULE);
+// Only needed for the magic kernel methods
+await initMagicKernel({ module: magicKernelModule });
 ```
+
+#### options
+Type: `object`
+  - `module`: a compiled `WebAssembly.Module`, bytes, a URL or a `Response`. If you have bytes, `WebAssembly.compile(bytes)` also works.
+
+If you call `resize` while an `init` function is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+
