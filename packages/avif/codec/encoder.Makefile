@@ -7,6 +7,10 @@
 
 THREADS ?= 0
 
+ifeq ($(THREADS),1)
+LINK_FLAGS = --js-library threads.js -s "PTHREAD_POOL_SIZE=Module['threads']"
+endif
+
 LIBAOM = $(BUILD_DIR)/$(basename $(OUT_JS))/libaom/libaom.a
 LIBSHARPYUV = $(BUILD_DIR)/$(basename $(OUT_JS))/libwebp/libsharpyuv.a
 LIBAVIF = $(BUILD_DIR)/$(basename $(OUT_JS))/libavif/libavif.a

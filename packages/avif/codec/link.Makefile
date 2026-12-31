@@ -3,7 +3,8 @@
 # The caller sets:
 #   OUT_JS       such as enc/avif_enc_simd.js
 #   BUILD_FLAGS  compiler flags to add to the defaults
-# The including file sets OUT_CPP, INCLUDES and LIBS.
+# The including file sets OUT_CPP, INCLUDES and LIBS. It can set LINK_FLAGS to
+# override the defaults in tools/cpp.Dockerfile.
 
 # Each output gets its own build folder, so builds can run in parallel
 OUT_DIR := $(BUILD_DIR)/$(basename $(OUT_JS))
@@ -20,6 +21,7 @@ $(OUT_JS): $(OUT_CPP) pre.js $(LIBS)
 		$(INCLUDES) \
 		$(CXXFLAGS) \
 		$(LDFLAGS) \
+		$(LINK_FLAGS) \
 		--pre-js pre.js \
 		--bind \
 		-s ERROR_ON_UNDEFINED_SYMBOLS=1 \

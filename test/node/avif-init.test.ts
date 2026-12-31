@@ -52,6 +52,18 @@ test.serial('removed options throw a TypeError that names them', async (t) => {
   }
 });
 
+test.serial('init({ threads }) rejects bad options', async (t) => {
+  const module = await importWasmModule(encoderPath);
+  for (const threads of [0, -1, 1.5, NaN]) {
+    await t.throwsAsync(initEncode({ threads }), { instanceOf: TypeError });
+  }
+  await t.throwsAsync(initEncode({ threads: 2, module }), {
+    instanceOf: TypeError,
+  });
+  // @ts-expect-error the decoder has no threads
+  await t.throwsAsync(initDecode({ threads: 2 }), { message: /one thread/ });
+});
+
 test.serial(
   'a failed encoder load rejects, and the next call can succeed',
   async (t) => {
