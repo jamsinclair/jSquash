@@ -1,13 +1,9 @@
-import type { EmscriptenWasm } from '../../emscripten-types.js';
+import type { ModuleFactory } from '../../codec.js';
 
-export interface QOIModule extends EmscriptenWasm.Module {
-    encode(
-        data: BufferSource,
-        width: number,
-        height: number
-    ): Uint8Array;
+export interface QOIModule {
+  encode(data: BufferSource, width: number, height: number): Uint8Array | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<QOIModule>;
+declare var moduleFactory: ModuleFactory<QOIModule>;
 
 export default moduleFactory;

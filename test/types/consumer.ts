@@ -140,40 +140,46 @@ jxlEncodeInit('codec.wasm');
 jxlEncodeInit(MODULE, { locateFile: 123 });
 
 qoiDecodeInit();
-qoiDecodeInit(MODULE);
-qoiDecodeInit(moduleOrUndefined);
+qoiDecodeInit({});
+qoiDecodeInit({ module: MODULE });
+qoiDecodeInit({ module: moduleOrUndefined });
 qoiDecodeInit(options);
-qoiDecodeInit(MODULE, options);
-qoiDecodeInit(null, options);
+qoiDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+qoiDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+qoiDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 qoiDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 qoiDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-qoiDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 qoiDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 qoiDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-qoiDecodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error qoi has no threads
+qoiDecodeInit({ threads: 4 });
 
 qoiEncodeInit();
-qoiEncodeInit(MODULE);
-qoiEncodeInit(moduleOrUndefined);
+qoiEncodeInit({});
+qoiEncodeInit({ module: MODULE });
+qoiEncodeInit({ module: moduleOrUndefined });
 qoiEncodeInit(options);
-qoiEncodeInit(MODULE, options);
-qoiEncodeInit(null, options);
+qoiEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+qoiEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+qoiEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 qoiEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 qoiEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-qoiEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 qoiEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 qoiEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-qoiEncodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error qoi has no threads
+qoiEncodeInit({ threads: 4 });
 
 webpDecodeInit();
 webpDecodeInit(MODULE);
