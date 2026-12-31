@@ -1,5 +1,14 @@
 # Changelog
 
+## @jsquash/resize@2.1.2
+
+### Fixes
+
+- Fixes `fitMethod: 'contain'` overwriting the pixels of the `ImageData` passed to `resize`.
+- Fixes `fitMethod: 'contain'` cropping the wrong region when used with the `hqx` method. The output of this combination will change.
+- Fixes the wrong pixels being read, or an error being thrown, when `ImageData.data` is a view into a larger buffer.
+- Magic kernel methods no longer load the resize wasm module. If you only use these methods, you only need to call `initMagicKernel`.
+
 ## @jsquash/resize@2.1.1
 
 ### Fixes

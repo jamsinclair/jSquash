@@ -61,6 +61,18 @@ function optsIsMagicKernelOpts(
   return MAGIC_KERNEL_METHODS.includes(opts.method);
 }
 
+// ImageData.data can be a view into a larger buffer, so keep its offset and length
+function asUint8(data: Uint8ClampedArray): Uint8Array {
+  return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+}
+
+// Uint32Array views need 4-byte alignment, so only copy when unaligned
+function asUint32(data: Uint8ClampedArray): Uint32Array {
+  return data.byteOffset % 4 === 0
+    ? new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4)
+    : new Uint32Array(asUint8(data).slice().buffer);
+}
+
 function crop(
   data: ImageData,
   sx: number,
@@ -68,19 +80,17 @@ function crop(
   sw: number,
   sh: number,
 ): ImageData {
-  const inputPixels = new Uint32Array(data.data.buffer);
+  const source = data.data;
+  const output = new Uint8ClampedArray(sw * sh * 4);
+  const rowBytes = sw * 4;
 
-  // Copy within the same buffer for speed and memory efficiency.
+  // Copy into a new buffer so the caller's ImageData is not modified
   for (let y = 0; y < sh; y += 1) {
-    const start = (y + sy) * data.width + sx;
-    inputPixels.copyWithin(y * sw, start, start + sw);
+    const start = ((y + sy) * data.width + sx) * 4;
+    output.set(source.subarray(start, start + rowBytes), y * rowBytes);
   }
 
-  return new ImageData(
-    new Uint8ClampedArray(inputPixels.buffer.slice(0, sw * sh * 4)),
-    sw,
-    sh,
-  );
+  return new ImageData(output, sw, sh);
 }
 
 interface ClampOpts {
@@ -117,7 +127,7 @@ async function hqx(
   if (factor === 1) return input;
 
   const result = wasmHqx(
-    new Uint32Array(input.data.buffer),
+    asUint32(input.data),
     input.width,
     input.height,
     factor,
@@ -136,16 +146,14 @@ async function magicKernel(
 ): Promise<ImageData> {
   await initMagicKernel();
 
-  const result = wasmMagicKernel(
-    new Uint8Array(input.data.buffer),
+  return wasmMagicKernel(
+    asUint8(input.data),
     input.width,
     input.height,
     opts.width,
     opts.height,
     opts.method,
   );
-
-  return result;
 }
 
 export default async function resize(
@@ -161,20 +169,17 @@ export default async function resize(
   };
   let input = data;
 
-  initResize();
-
   if (optsIsHqxOpts(options)) {
     input = await hqx(input, options);
     // Regular resize to make up the difference
     options = { ...options, method: 'catrom' };
   }
 
-  await resizeWasmReady;
-
   if (options.fitMethod === 'contain') {
+    // Use input, not data, as hqx may have already upscaled the image
     const { sx, sy, sw, sh } = getContainOffsets(
-      data.width,
-      data.height,
+      input.width,
+      input.height,
       options.width,
       options.height,
     );
@@ -191,8 +196,10 @@ export default async function resize(
     return magicKernel(input, options);
   }
 
+  await initResize();
+
   const result = wasmResize(
-    new Uint8Array(input.data.buffer),
+    asUint8(input.data),
     input.width,
     input.height,
     options.width,
