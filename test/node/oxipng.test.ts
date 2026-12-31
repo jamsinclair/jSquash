@@ -41,7 +41,7 @@ const pngInitModule = () =>
   importWasmModule('node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm');
 
 async function decodePng(png: ArrayBuffer) {
-  await initDecode(await pngInitModule());
+  await initDecode({ module: await pngInitModule() });
   return decode(png);
 }
 
