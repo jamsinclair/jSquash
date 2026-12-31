@@ -18,9 +18,9 @@ ENV CXXFLAGS="${CFLAGS} ${DEFAULT_CXX_FLAGS}"
 ENV LDFLAGS="${CFLAGS} ${DEFAULT_EMSCRIPTEN_SETTINGS}"
 
 # Build and cache standard libraries with these flags + Embind.
-RUN emcc ${CXXFLAGS} ${LDFLAGS} --bind -xc++ /dev/null -o /dev/null
+RUN em++ ${CXXFLAGS} ${LDFLAGS} --bind -xc++ /dev/null -o /dev/null
 # And another set for the pthread variant.
-RUN emcc ${CXXFLAGS} ${LDFLAGS} --bind -pthread -xc++ /dev/null -o /dev/null
+RUN em++ ${CXXFLAGS} ${LDFLAGS} --bind -pthread -xc++ /dev/null -o /dev/null
 
 WORKDIR /src
 CMD ["sh", "-c", "emmake make -j`nproc`"]
