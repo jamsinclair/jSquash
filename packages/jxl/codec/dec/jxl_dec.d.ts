@@ -1,3 +1,5 @@
+import type { EmscriptenWasm } from '../../emscripten-types.js';
+
 export interface JXLModule extends EmscriptenWasm.Module {
   decode(data: BufferSource): ImageData | null;
 }

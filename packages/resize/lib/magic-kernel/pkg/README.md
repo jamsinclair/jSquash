@@ -1,5 +1,5 @@
 # Magic Kernel
 
 - Source: https://github.com/SevInf/magic-kernel-rust
-- Version: v0.1.0
+- Version: v0.2.0
 - License: MIT

@@ -3,10 +3,10 @@
   "pipeline": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["./dist"]
+      "outputs": ["dist/**"]
     },
     "build:codec": {
-      "outputs": ["./codec"]
+      "cache": false
     }
   }
 }

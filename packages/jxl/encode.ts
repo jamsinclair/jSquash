@@ -22,6 +22,7 @@ import type { JXLModule } from './codec/enc/jxl_enc.js';
 import { defaultOptions } from './meta.js';
 import { simd, threads } from 'wasm-feature-detect';
 import { initEmscriptenModule } from './utils.js';
+import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<JXLModule>;
 
@@ -36,10 +37,14 @@ export async function init(
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<JXLModule>;
 export async function init(
-  module?: WebAssembly.Module,
+  module: WebAssembly.Module | null | undefined,
+  moduleOptionOverrides: Partial<EmscriptenWasm.ModuleOpts> | undefined,
+): Promise<JXLModule>;
+export async function init(
+  module?: WebAssembly.Module | null,
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ) {
-  let actualModule: WebAssembly.Module | undefined = module;
+  let actualModule: WebAssembly.Module | null | undefined = module;
   let actualOptions: Partial<EmscriptenWasm.ModuleOpts> | undefined =
     moduleOptionOverrides;
 

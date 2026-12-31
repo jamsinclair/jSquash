@@ -19,6 +19,7 @@ import type { WebPModule } from './codec/dec/webp_dec.js';
 
 import webp_dec from './codec/dec/webp_dec.js';
 import { initEmscriptenModule } from './utils.js';
+import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<WebPModule>;
 
@@ -26,10 +27,14 @@ export async function init(
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<void>;
 export async function init(
-  module?: WebAssembly.Module,
+  module: WebAssembly.Module | null | undefined,
+  moduleOptionOverrides: Partial<EmscriptenWasm.ModuleOpts> | undefined,
+): Promise<void>;
+export async function init(
+  module?: WebAssembly.Module | null,
   moduleOptionOverrides?: Partial<EmscriptenWasm.ModuleOpts>,
 ): Promise<void> {
-  let actualModule: WebAssembly.Module | undefined = module;
+  let actualModule: WebAssembly.Module | null | undefined = module;
   let actualOptions: Partial<EmscriptenWasm.ModuleOpts> | undefined =
     moduleOptionOverrides;
 

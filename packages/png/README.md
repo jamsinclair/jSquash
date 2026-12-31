@@ -55,6 +55,8 @@ Can optionally specify the bit depth of the output PNG. The default is 8-bit.
 #### data
 Type: `ImageData` or for 16-bit images `{ data: Uint16Array; width: number; height: number; }`
 
+For 16-bit images, pass each sample as a number from 0 to 65535. `encode` writes the big-endian bytes PNG requires, so don't swap them yourself.
+
 #### Example
 ```js
 import { encode } from '@jsquash/png';

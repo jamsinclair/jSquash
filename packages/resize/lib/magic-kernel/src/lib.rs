@@ -57,7 +57,7 @@ pub fn resize(
     );
 
     let buf: Vec<_> = resized.into();
-    let buf: Vec<u8> = buf.iter().map(|x| *x as u8).collect();
+    let buf: Vec<u8> = buf.iter().map(|x| x.round() as u8).collect();
 
     
     ImageData::new_with_owned_u8_clamped_array_and_sh(

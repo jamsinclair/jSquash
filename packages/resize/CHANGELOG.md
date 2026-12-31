@@ -1,5 +1,17 @@
 # Changelog
 
+## @jsquash/resize@2.1.2
+
+### Fixes
+
+- Updates magic-kernel rust dependency to v0.2.0, which applies the [December 2026 upscaling fix](https://johncostella.com/magic/#enlarge). Sharpening now always runs after the resize. Images upscaled with `magicKernelSharp2013` and `magicKernelSharp2021` will have less ringing and look softer than before.
+- Fixes `magicKernelSharp2013` and `magicKernelSharp2021` applying filters in the wrong order when only the height was reduced.
+- Fixes magic kernel methods truncating pixel values instead of rounding. Flat colours could come out one level too dark and opaque images could end up with alpha values of 254.
+- Fixes `fitMethod: 'contain'` overwriting the pixels of the `ImageData` passed to `resize`.
+- Fixes `fitMethod: 'contain'` cropping the wrong region when used with the `hqx` method. The output of this combination will change.
+- Fixes the wrong pixels being read, or an error being thrown, when `ImageData.data` is a view into a larger buffer.
+- Magic kernel methods no longer load the resize wasm module. If you only use these methods, you only need to call `initMagicKernel`.
+
 ## @jsquash/resize@2.1.1
 
 ### Fixes

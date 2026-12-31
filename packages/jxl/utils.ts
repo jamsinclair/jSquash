@@ -11,6 +11,8 @@
  * limitations under the License.
  */
 
+import type { EmscriptenWasm } from './emscripten-types.js';
+
 /**
  * Notice: I (Jamie Sinclair) have modified this file
  * - Allows manual instantiation of the Wasm Module.
@@ -18,7 +20,7 @@
 
 export function initEmscriptenModule<T extends EmscriptenWasm.Module>(
   moduleFactory: EmscriptenWasm.ModuleFactory<T>,
-  wasmModule?: WebAssembly.Module,
+  wasmModule?: WebAssembly.Module | null,
   moduleOptionOverrides: Partial<EmscriptenWasm.ModuleOpts> = {},
 ): Promise<T> {
   let instantiateWasm;

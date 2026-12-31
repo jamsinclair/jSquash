@@ -1,3 +1,5 @@
+import type { EmscriptenWasm } from '../../emscripten-types.js';
+
 export interface EncodeOptions {
   effort: number;
   quality: number;
