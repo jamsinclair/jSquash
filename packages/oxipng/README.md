@@ -15,6 +15,10 @@ npm install --save @jsquash/oxipng
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 3 runs in Chrome 96+, Firefox 79+ and Safari 15+. Multithreading also needs cross-origin isolation (see below).
+
 ## Usage
 
 Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.

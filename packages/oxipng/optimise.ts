@@ -27,7 +27,7 @@ async function initMT(moduleOrPath?: InitInput) {
     optimise,
     optimise_raw,
   } = await import('./codec/pkg-parallel/squoosh_oxipng.js');
-  await init(moduleOrPath);
+  await init({ module_or_path: moduleOrPath });
   await initThreadPool(globalThis.navigator.hardwareConcurrency);
   return { optimise, optimise_raw };
 }
@@ -38,7 +38,7 @@ async function initST(moduleOrPath?: InitInput) {
     optimise,
     optimise_raw,
   } = await import('./codec/pkg/squoosh_oxipng.js');
-  await init(moduleOrPath);
+  await init({ module_or_path: moduleOrPath });
   return { optimise, optimise_raw };
 }
 

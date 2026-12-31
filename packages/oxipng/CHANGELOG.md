@@ -1,5 +1,16 @@
 # Changelog
 
+## @jsquash/oxipng@3.0.0
+
+### Breaking Changes
+
+- Raises the minimum browser versions to Chrome 96, Firefox 79 and Safari 15. The Wasm uses reference types and bulk memory.
+- Optimised files no longer keep C2PA manifests (`caBX` chunks) or `iDOT` chunks. Any edit already invalidates them.
+
+### Changes
+
+- Upgrades oxipng to v10.2.1. Without multithreading, it optimises about 1.3x faster at the default level and about 2x faster at levels 3 and 4.
+
 ## @jsquash/oxipng@2.3.0
 
 ### Adds
