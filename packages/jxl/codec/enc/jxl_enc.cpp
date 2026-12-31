@@ -1,10 +1,14 @@
 #include <emscripten/bind.h>
 #include <emscripten/val.h>
 
-#include "lib/jxl/base/thread_pool_internal.h"
-#include "lib/jxl/enc_external_image.h"
-#include "lib/jxl/enc_file.h"
-#include "lib/jxl/enc_color_management.h"
+#include <jxl/encode.h>
+#include <jxl/encode_cxx.h>
+#ifdef __EMSCRIPTEN_PTHREADS__
+#include <jxl/thread_parallel_runner.h>
+#endif
+
+#include <string>
+#include <vector>
 
 using namespace emscripten;
 
@@ -16,100 +20,112 @@ struct JXLOptions {
   bool progressive;
   int epf;
   bool lossyPalette;
-  size_t decodingSpeedTier;
+  int decodingSpeedTier;
   float photonNoiseIso;
   bool lossyModular;
 };
 
-val encode(std::string image, int width, int height, JXLOptions options) {
-  jxl::CompressParams cparams;
-  jxl::PassesEncoderState passes_enc_state;
-  jxl::CodecInOut io;
-  jxl::PaddedBytes bytes;
-  jxl::ImageBundle* main = &io.Main();
-  jxl::ThreadPoolInternal* pool_ptr = nullptr;
-#ifdef __EMSCRIPTEN_PTHREADS__
-  jxl::ThreadPoolInternal pool;
-  pool_ptr = &pool;
-#endif
-
-  size_t st = 10 - options.effort;
-  cparams.speed_tier = jxl::SpeedTier(st);
-
-  cparams.epf = options.epf;
-  cparams.decoding_speed_tier = options.decodingSpeedTier;
-  cparams.photon_noise_iso = options.photonNoiseIso;
-
-  if (options.lossyPalette) {
-    cparams.lossy_palette = true;
-    cparams.palette_colors = 0;
-    cparams.options.predictor = jxl::Predictor::Zero;
-    // Near-lossless assumes -R 0
-    cparams.responsive = 0;
-    cparams.modular_mode = true;
+#define EXPECT_SUCCESS(a)      \
+  if ((a) != JXL_ENC_SUCCESS) { \
+    return val::null();        \
   }
 
-  float quality = options.quality;
+#ifdef __EMSCRIPTEN_PTHREADS__
+// Every encode uses the same threads. Stopping them after each one could leave
+// the next encode waiting for workers that haven't returned to the pool.
+void* GetRunner() {
+  static void* runner = JxlThreadParallelRunnerCreate(
+      nullptr, JxlThreadParallelRunnerDefaultNumWorkerThreads());
+  return runner;
+}
+#endif
 
-  // Quality settings roughly match libjpeg qualities.
-  if (options.lossyModular || quality == 100) {
-    cparams.modular_mode = true;
-    // Internal modular quality to roughly match VarDCT size.
-    if (quality < 7) {
-      cparams.quality_pair.first = cparams.quality_pair.second =
-          std::min(35 + (quality - 7) * 3.0f, 100.0f);
-    } else {
-      cparams.quality_pair.first = cparams.quality_pair.second =
-          std::min(35 + (quality - 7) * 65.f / 93.f, 100.0f);
-    }
+val encode(std::string image, int width, int height, JXLOptions options) {
+  auto encoder = JxlEncoderMake(nullptr);
+#ifdef __EMSCRIPTEN_PTHREADS__
+  EXPECT_SUCCESS(JxlEncoderSetParallelRunner(encoder.get(), JxlThreadParallelRunner, GetRunner()));
+#endif
+
+  const bool lossless = options.quality >= 100;
+  const bool modular = lossless || options.lossyModular || options.lossyPalette;
+
+  JxlBasicInfo info;
+  JxlEncoderInitBasicInfo(&info);
+  info.xsize = width;
+  info.ysize = height;
+  info.bits_per_sample = 8;
+  info.num_extra_channels = 1;
+  info.alpha_bits = 8;
+  // Lossless needs the original colors. Lossy uses JPEG XL's own color space.
+  info.uses_original_profile = lossless;
+  EXPECT_SUCCESS(JxlEncoderSetBasicInfo(encoder.get(), &info));
+
+  JxlColorEncoding color;
+  JxlColorEncodingSetToSRGB(&color, /*is_gray=*/JXL_FALSE);
+  EXPECT_SUCCESS(JxlEncoderSetColorEncoding(encoder.get(), &color));
+
+  JxlEncoderFrameSettings* settings = JxlEncoderFrameSettingsCreate(encoder.get(), nullptr);
+  auto set = [settings](JxlEncoderFrameSettingId id, int64_t value) {
+    return JxlEncoderFrameSettingsSetOption(settings, id, value);
+  };
+
+  EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_EFFORT, options.effort));
+  EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_EPF, options.epf));
+  EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_DECODING_SPEED, options.decodingSpeedTier));
+  EXPECT_SUCCESS(JxlEncoderFrameSettingsSetFloatOption(
+      settings, JXL_ENC_FRAME_SETTING_PHOTON_NOISE, options.photonNoiseIso));
+  // Turn off streaming. It skips the search for repeated shapes, such as
+  // letters, and makes some screenshots more than twice as large.
+  EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_BUFFERING, 0));
+  // At low quality, libjxl halves the image size by default. That blurs alpha.
+  EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_RESAMPLING, 1));
+
+  if (lossless) {
+    EXPECT_SUCCESS(JxlEncoderSetFrameLossless(settings, JXL_TRUE));
   } else {
-    cparams.modular_mode = false;
-    if (quality >= 30) {
-      cparams.butteraugli_distance = 0.1 + (100 - quality) * 0.09;
-    } else {
-      cparams.butteraugli_distance = 6.4 + pow(2.5, (30 - quality) / 5.0f) / 6.25f;
+    EXPECT_SUCCESS(
+        JxlEncoderSetFrameDistance(settings, JxlEncoderDistanceFromQuality(options.quality)));
+    // Keep alpha lossless
+    EXPECT_SUCCESS(JxlEncoderSetExtraChannelDistance(settings, 0, 0));
+    if (modular) {
+      EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_MODULAR, 1));
     }
+  }
+
+  if (options.lossyPalette) {
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_LOSSY_PALETTE, 1));
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_PALETTE_COLORS, 0));
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_MODULAR_PREDICTOR, 0));
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_RESPONSIVE, 0));
   }
 
   if (options.progressive) {
-    cparams.qprogressive_mode = true;
-    cparams.responsive = 1;
-    if (!cparams.modular_mode) {
-      cparams.progressive_dc = 1;
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_RESPONSIVE, 1));
+    EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_QPROGRESSIVE_AC, 1));
+    if (!modular) {
+      EXPECT_SUCCESS(set(JXL_ENC_FRAME_SETTING_PROGRESSIVE_DC, 1));
     }
   }
 
-  if (cparams.modular_mode) {
-    if (cparams.quality_pair.first != 100 || cparams.quality_pair.second != 100) {
-      cparams.color_transform = jxl::ColorTransform::kXYB;
-    } else {
-      cparams.color_transform = jxl::ColorTransform::kNone;
-    }
+  const JxlPixelFormat format = {4, JXL_TYPE_UINT8, JXL_NATIVE_ENDIAN, 0};
+  EXPECT_SUCCESS(JxlEncoderAddImageFrame(settings, &format, image.data(), image.size()));
+  JxlEncoderCloseInput(encoder.get());
+
+  std::vector<uint8_t> output(1 << 16);
+  uint8_t* next_out = output.data();
+  size_t avail_out = output.size();
+  JxlEncoderStatus status;
+  while ((status = JxlEncoderProcessOutput(encoder.get(), &next_out, &avail_out)) ==
+         JXL_ENC_NEED_MORE_OUTPUT) {
+    const size_t written = next_out - output.data();
+    output.resize(output.size() * 2);
+    next_out = output.data() + written;
+    avail_out = output.size() - written;
   }
+  EXPECT_SUCCESS(status);
 
-  io.metadata.m.SetAlphaBits(8);
-  if (!io.metadata.size.Set(width, height)) {
-    return val::null();
-  }
-
-  uint8_t* inBuffer = (uint8_t*)image.c_str();
-
-  auto result = jxl::ConvertFromExternal(
-      jxl::Span<const uint8_t>(reinterpret_cast<const uint8_t*>(image.data()), image.size()), width,
-      height, jxl::ColorEncoding::SRGB(/*is_gray=*/false), /*has_alpha=*/true,
-      /*alpha_is_premultiplied=*/false, /*bits_per_sample=*/8, /*endiannes=*/JXL_LITTLE_ENDIAN,
-      /*flipped_y=*/false, pool_ptr, main, /*(only true if bits_per_sample==32) float_in=*/false);
-
-  if (!result) {
-    return val::null();
-  }
-
-  auto js_result = val::null();
-  if (EncodeFile(cparams, &io, &passes_enc_state, &bytes, jxl::GetJxlCms(), /*aux=*/nullptr, pool_ptr)) {
-    js_result = Uint8Array.new_(typed_memory_view(bytes.size(), bytes.data()));
-  }
-
-  return js_result;
+  const size_t written = next_out - output.data();
+  return Uint8Array.new_(typed_memory_view(written, output.data()));
 }
 
 EMSCRIPTEN_BINDINGS(my_module) {

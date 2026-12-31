@@ -16,7 +16,8 @@
  * and modified it to decode JPEG XL images.
  */
 
-import jxlDecoder, { JXLModule } from './codec/dec/jxl_dec.js';
+import type { JXLModule } from './codec/dec/jxl_dec.js';
+import { simd } from 'wasm-feature-detect';
 import { initEmscriptenModule } from './utils.js';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
@@ -43,12 +44,18 @@ export async function init(
     actualOptions = module as unknown as Partial<EmscriptenWasm.ModuleOpts>;
   }
 
-  emscriptenModule = initEmscriptenModule(
-    jxlDecoder,
-    actualModule,
-    actualOptions,
+  emscriptenModule = loadFactory(!!actualModule).then((factory) =>
+    initEmscriptenModule(factory, actualModule, actualOptions),
   );
   return emscriptenModule;
+}
+
+async function loadFactory(hasModule: boolean) {
+  // A module passed to init is always the SIMD build
+  if (hasModule || (await simd())) {
+    return (await import('./codec/dec/jxl_dec_simd.js')).default;
+  }
+  return (await import('./codec/dec/jxl_dec.js')).default;
 }
 
 export default async function decode(buffer: ArrayBuffer): Promise<ImageData> {
