@@ -69,6 +69,23 @@ test('idle threads let the process exit', async (t) => {
   t.is(stdout.trim(), 'true');
 });
 
+test('uses at most 64 threads', async (t) => {
+  const script = `
+    import encode, { init } from '@jsquash/avif/encode';
+    let started = 0;
+    process.on('worker', () => started++);
+    await init({ threads: 65 });
+    const output = await encode(new ImageData(new Uint8ClampedArray(256), 8, 8));
+    console.log(started, output.byteLength > 0);
+  `;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--input-type=module', '--eval', script],
+    { timeout: 20000 },
+  );
+  t.is(stdout.trim(), '64 true');
+});
+
 test.serial(
   'init rejects when a thread cannot load, and can try again',
   async (t) => {

@@ -1,6 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import factory from './codec/enc/avif_enc_simd.js';
-import { createEncode } from './encode.core.js';
+import { createEncode, MAX_THREADS } from './encode.core.js';
 import { readWasm } from './read-wasm.node.js';
 import { shareThreads } from './threads.node.js';
 
@@ -22,7 +22,7 @@ const loadThreaded = shareThreads(
 );
 
 const core = createEncode(async ({ module, threads = 1 }) => {
-  if (threads > 1) return loadThreaded(threads);
+  if (threads > 1) return loadThreaded(Math.min(threads, MAX_THREADS));
   return {
     factory,
     module: module
