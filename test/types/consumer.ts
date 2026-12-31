@@ -6,6 +6,7 @@ import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
+import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
 import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
@@ -216,6 +217,16 @@ oxipngInit({ threads: 4 });
 oxipngInit({ threads: '4' });
 // @ts-expect-error misspelt option
 oxipngInit({ modul: MODULE });
+
+for (const init of [initResize, initHqx, initMagicKernel]) {
+  init();
+  init({ module: MODULE });
+  init({ module: buffer });
+  // @ts-expect-error resize has no threads
+  init({ threads: 4 });
+  // @ts-expect-error misspelt option
+  init({ modul: MODULE });
+}
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
 

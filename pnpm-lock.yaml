@@ -264,6 +264,9 @@ importers:
 
   packages/resize:
     devDependencies:
+      '@types/node':
+        specifier: ^20.9.2
+        version: 20.19.43
       typescript:
         specifier: ^4.4.4
         version: 4.9.5

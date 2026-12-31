@@ -6,11 +6,11 @@ import resize, { initMagicKernel } from '@jsquash/resize';
 // Kept in its own file as AVA runs each file in a separate process. This makes
 // sure no other test has already initialised the resize module.
 test('magic kernel works without initialising the resize module', async (t) => {
-  await initMagicKernel(
-    await importWasmModule(
+  await initMagicKernel({
+    module: await importWasmModule(
       'node_modules/@jsquash/resize/lib/magic-kernel/pkg/jsquash_magic_kernel_bg.wasm',
     ),
-  );
+  });
 
   const result = await resize(
     {
