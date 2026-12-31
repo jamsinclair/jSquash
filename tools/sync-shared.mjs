@@ -17,7 +17,7 @@ const targets = {
     'webp',
   ],
   'rust-codec.ts': ['oxipng', 'png', 'resize'],
-  'threads.node.ts': ['avif'],
+  'threads.node.ts': ['avif', 'jxl'],
   'wasm.d.ts': [
     'avif',
     'jpeg',

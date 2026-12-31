@@ -130,6 +130,9 @@ jxlEncodeInit({ module: MODULE });
 jxlEncodeInit({ module: moduleOrUndefined });
 jxlEncodeInit(options);
 jxlEncodeInit({ module: MODULE, ...options });
+jxlEncodeInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+jxlEncodeInit({ threads: '4' });
 // @ts-expect-error null is not an options object
 jxlEncodeInit(null);
 // @ts-expect-error the module goes inside the options
@@ -142,8 +145,6 @@ jxlEncodeInit({ locateFile: 123 });
 jxlEncodeInit({ locatefile: options.locateFile });
 // @ts-expect-error a path is not an options object
 jxlEncodeInit('codec.wasm');
-// @ts-expect-error jxl has no threads yet
-jxlEncodeInit({ threads: 4 });
 
 qoiDecodeInit();
 qoiDecodeInit({});
