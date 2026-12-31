@@ -27,6 +27,10 @@ test('can successfully decode 10-bit image', async (t) => {
   ]);
   initDecode(decodeWasmModule);
   const data = await decode(testImage, { bitDepth: 10 });
+  if (!data) {
+    t.fail('Failed to decode image');
+    return;
+  }
   t.is(data.width, 128);
   t.is(data.height, 128);
   t.is(data.data.length, 4 * 128 * 128);
@@ -50,6 +54,10 @@ test('can successfully decode 12-bit image', async (t) => {
   ]);
   initDecode(decodeWasmModule);
   const data = await decode(testImage, { bitDepth: 12 });
+  if (!data) {
+    t.fail('Failed to decode image');
+    return;
+  }
   t.is(data.width, 128);
   t.is(data.height, 128);
   t.is(data.data.length, 4 * 128 * 128);
@@ -73,6 +81,10 @@ test('can successfully decode 12-bit image to 10-bit precision', async (t) => {
   ]);
   initDecode(decodeWasmModule);
   const data = await decode(testImage, { bitDepth: 10 });
+  if (!data) {
+    t.fail('Failed to decode image');
+    return;
+  }
   t.is(data.width, 128);
   t.is(data.height, 128);
   t.is(data.data.length, 4 * 128 * 128);

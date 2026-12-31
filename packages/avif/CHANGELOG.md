@@ -1,5 +1,14 @@
 # Changelog
 
+## @jsquash/avif@2.1.2
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- Fixes `decode` returning `any` for 10, 12 and 16-bit images. TypeScript may now ask you to handle `null`.
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/avif/emscripten-types.js` instead.
+
 ## @jsquash/avif@2.1.1
 
 ### Fixes

@@ -1,9 +1,11 @@
 {
   "name": "integration-tests",
   "scripts": {
-    "test": "rm -rf dist && tsc && ava dist/node/*.test.js"
+    "test": "npm run test:types && rm -rf dist && tsc && ava dist/node/*.test.js",
+    "test:types": "node types/check-entries.mjs && tsc -p types/tsconfig.browser.json && tsc -p types/tsconfig.workers.json && tsc -p types/tsconfig.node.json"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@jsquash/avif": "file:../packages/avif/dist",
     "@jsquash/jpeg": "file:../packages/jpeg/dist",
     "@jsquash/jxl": "file:../packages/jxl/dist",

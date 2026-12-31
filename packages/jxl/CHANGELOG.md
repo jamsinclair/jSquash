@@ -1,5 +1,13 @@
 # Changelog
 
+## @jsquash/jxl@1.3.1
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/jxl/emscripten-types.js` instead.
+
 ## @jsquash/jxl@1.3.0
 
 ### Adds

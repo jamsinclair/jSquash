@@ -1,3 +1,5 @@
+import type { EmscriptenWasm } from '../../emscripten-types.js';
+
 export interface QOIModule extends EmscriptenWasm.Module {
     encode(
         data: BufferSource,
