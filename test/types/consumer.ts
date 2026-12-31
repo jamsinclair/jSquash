@@ -54,40 +54,46 @@ avifEncodeInit('codec.wasm');
 avifEncodeInit(MODULE, { locateFile: 123 });
 
 jpegDecodeInit();
-jpegDecodeInit(MODULE);
-jpegDecodeInit(moduleOrUndefined);
+jpegDecodeInit({});
+jpegDecodeInit({ module: MODULE });
+jpegDecodeInit({ module: moduleOrUndefined });
 jpegDecodeInit(options);
-jpegDecodeInit(MODULE, options);
-jpegDecodeInit(null, options);
+jpegDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jpegDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+jpegDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 jpegDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 jpegDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-jpegDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 jpegDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 jpegDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-jpegDecodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error jpeg has no threads
+jpegDecodeInit({ threads: 4 });
 
 jpegEncodeInit();
-jpegEncodeInit(MODULE);
-jpegEncodeInit(moduleOrUndefined);
+jpegEncodeInit({});
+jpegEncodeInit({ module: MODULE });
+jpegEncodeInit({ module: moduleOrUndefined });
 jpegEncodeInit(options);
-jpegEncodeInit(MODULE, options);
-jpegEncodeInit(null, options);
+jpegEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jpegEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+jpegEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 jpegEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 jpegEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-jpegEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 jpegEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 jpegEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-jpegEncodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error jpeg has no threads
+jpegEncodeInit({ threads: 4 });
 
 jxlDecodeInit();
 jxlDecodeInit(MODULE);

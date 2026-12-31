@@ -1,9 +1,9 @@
-import type { EmscriptenWasm } from '../../emscripten-types.js';
+import type { ModuleFactory } from '../../codec.js';
 
-export interface MozJPEGModule extends EmscriptenWasm.Module {
+export interface MozJPEGModule {
   decode(data: BufferSource, preserveOrientation: boolean): ImageData | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<MozJPEGModule>;
+declare var moduleFactory: ModuleFactory<MozJPEGModule>;
 
 export default moduleFactory;

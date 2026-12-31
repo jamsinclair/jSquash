@@ -9,7 +9,7 @@ test('can successfully decode image', async (t) => {
     getFixturesImage('test.jpeg'),
     importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage);
   t.is(data.width, 50);
   t.is(data.height, 50);
@@ -21,7 +21,7 @@ test('should decode pixel data orientation as is by default', async (t) => {
     getFixturesImage('exif-rotated-270.jpeg'),
     importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage);
   t.is(data.width, 100);
   t.is(data.height, 30);
@@ -37,7 +37,7 @@ test('should decode pixel data in respect to orientation when preserveOrientatio
     getFixturesImage('exif-rotated-270.jpeg'),
     importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage, { preserveOrientation: true });
   t.is(data.width, 30);
   t.is(data.height, 100);
@@ -53,7 +53,7 @@ test('[regression] should correctly decode pixel data for jpeg with orientation 
     getFixturesImage('exif-rotated-90.jpeg'),
     importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage, { preserveOrientation: true });
   t.is(data.width, 30);
   t.is(data.height, 100);
@@ -68,7 +68,7 @@ test('can successfully encode image', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm',
   );
-  await initEncode(encodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
   const data = await encode({
     data: new Uint8ClampedArray(4 * 50 * 50),
     height: 50,

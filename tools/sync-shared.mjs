@@ -4,9 +4,10 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
+  'codec.ts': ['jpeg'],
   'features.ts': ['oxipng'],
-  'read-wasm.node.ts': ['oxipng'],
-  'wasm.d.ts': ['oxipng'],
+  'read-wasm.node.ts': ['jpeg', 'oxipng'],
+  'wasm.d.ts': ['jpeg', 'oxipng'],
 };
 
 const root = new URL('../', import.meta.url);
