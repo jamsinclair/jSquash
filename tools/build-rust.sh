@@ -10,4 +10,5 @@ then
 fi
 IMG_NAME=squoosh-rust$IMG_SUFFIX
 docker build -t $IMG_NAME --build-arg RUST_IMG - < "$SCRIPTDIR/rust.Dockerfile"
-docker run -it --rm -v $PWD:/src $IMG_NAME "$@"
+# Use a TTY when there is one, so Ctrl-C works locally and CI can still run this.
+docker run $([ -t 0 ] && echo -it) --rm -v $PWD:/src $IMG_NAME "$@"
