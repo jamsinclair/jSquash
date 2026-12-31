@@ -23,7 +23,7 @@ import { createCodec, type CodecLoader } from './codec.js';
 import { defaultOptions } from './meta.js';
 
 export function createEncode(load: CodecLoader<AVIFModule>) {
-  const codec = createCodec(load);
+  const codec = createCodec(load, { threads: true });
 
   async function encode(data: ImageData): Promise<ArrayBuffer>;
   async function encode(

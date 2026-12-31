@@ -42,6 +42,9 @@ avifEncodeInit({ module: MODULE });
 avifEncodeInit({ module: moduleOrUndefined });
 avifEncodeInit(options);
 avifEncodeInit({ module: MODULE, ...options });
+avifEncodeInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+avifEncodeInit({ threads: '4' });
 // @ts-expect-error null is not an options object
 avifEncodeInit(null);
 // @ts-expect-error the module goes inside the options

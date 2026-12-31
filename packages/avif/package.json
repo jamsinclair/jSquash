@@ -63,6 +63,9 @@
     "typescript": "^4.4.4"
   },
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "sideEffects": false,
   "publishConfig": {
     "directory": "dist"

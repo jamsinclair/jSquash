@@ -7,6 +7,7 @@ const targets = {
   'codec.ts': ['avif', 'jpeg'],
   'features.ts': ['avif', 'oxipng'],
   'read-wasm.node.ts': ['avif', 'jpeg', 'oxipng'],
+  'threads.node.ts': ['avif'],
   'wasm.d.ts': ['avif', 'jpeg', 'oxipng'],
 };
 
