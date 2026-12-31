@@ -4,7 +4,7 @@
 
 An easy experience for encoding and decoding PNG images in the browser. Powered by WebAssembly ⚡️.
 
-Uses the [rust PNG crate](https://docs.rs/png/0.11.0/png/).
+Uses the [rust PNG crate](https://docs.rs/png/0.18.1/png/).
 
 A [jSquash](https://github.com/jamsinclair/jSquash) package. Codecs and supporting code derived from the [Squoosh](https://github.com/GoogleChromeLabs/squoosh) app.
 
@@ -15,14 +15,18 @@ npm install --save @jsquash/png
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 4 runs in Chrome 96+, Firefox 79+ and Safari 15+.
+
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer, options?: { bitDepth?: 8 | 16 }): Promise<ImageData | ImageDataRGBA16>
 
-Decodes PNG binary ArrayBuffer to raw image data. 
-By default, it decodes to 8-bit RGBA image data. 
+Decodes PNG binary ArrayBuffer to raw image data.
+By default, it decodes to 8-bit RGBA image data.
 If `options.bitDepth` is set to 16, it decodes to 16-bit RGBA image data.
 
 #### data
@@ -31,6 +35,8 @@ Type: `ArrayBuffer`
 #### options (optional)
 Type: `object`
 - `bitDepth` (optional): `8 | 16` - The desired bit depth of the output. Defaults to `8`.
+
+The 16-bit result is a plain object with `data` (a `Uint16Array`), `width` and `height`. Its pixels are a copy, so they stay valid after later calls.
 
 #### Example
 ```js
@@ -99,18 +105,39 @@ const rawImageData = await create16bitImage();
 const png16bitBuffer = await encode(rawImageData, { bitDepth: 16 });
 ```
 
-## Manual WASM initialisation (not recommended)
+## Where the Wasm comes from
 
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
+Both `encode` and `decode` load `codec/pkg/squoosh_png_bg.wasm`, so one load serves both.
 
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
+- **Browsers** fetch `squoosh_png_bg.wasm` next to the package.
+- **Node.js, Deno and Bun** read `codec/pkg/squoosh_png_bg.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker.
 
-The `encode` and `decode` modules both export an `init` function that can be used to manually load the wasm module.
+Bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
+
+1. Keep `@jsquash/png` external, so Node.js reads the file itself.
+2. Read the file yourself and pass it to `init({ module })`.
+
+### init({ module }): Promise<void>
+
+Call `init` only to load a Wasm file you choose. Pass a compiled `WebAssembly.Module`, or bytes, a URL or a `Response` for the file `codec/pkg/squoosh_png_bg.wasm`:
 
 ```js
-import decode, { init as initPngDecode } from '@jsquash/png/decode';
+import decode, { init as initDecode } from '@jsquash/png/decode';
+import encode, { init as initEncode } from '@jsquash/png/encode';
 
-initPngDecode(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
-const image = await fetch('./image.png').then(res => res.arrayBuffer()).then(decode);
+const module = await WebAssembly.compile(wasmBytes);
+await initDecode({ module });
+await initEncode({ module });
+const image = await decode(pngBuffer);
 ```
+
+- `encode` and `decode` each export their own `init`. Calling either one is enough, because both use the same Wasm.
+- Calling `encode` or `decode` while `init` is still running waits for it and uses its module.
+- If loading fails, `init` rejects and the next call tries again.
+- Passing the module directly, as in `init(module)`, throws a `TypeError`.
+- `init` takes no `threads` option. This codec always runs on one thread.
+
+## Known Issues
+
+See [jSquash Project README](https://github.com/jamsinclair/jSquash#known-issues)
