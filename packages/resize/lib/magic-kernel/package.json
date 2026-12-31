@@ -1,7 +1,7 @@
 {
   "name": "jsquash-magic-kernel",
   "scripts": {
-    "build": "RUST_IMG=rust:1.92 ../../../../tools/build-rust.sh && pnpm run patch-pre-script",
+    "build": "../../../../tools/build-rust.sh && pnpm run patch-pre-script",
     "patch-pre-script": "cat pre.js >> pkg/jsquash_magic_kernel.js"
   },
   "type": "module"
