@@ -6,3 +6,4 @@ target
 src
 Cargo.lock
 Cargo.toml
+codec/pre.js
