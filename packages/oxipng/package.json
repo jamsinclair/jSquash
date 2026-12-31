@@ -2,6 +2,28 @@
   "name": "@jsquash/oxipng",
   "version": "2.3.0",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./optimise": {
+      "types": "./optimise.d.ts",
+      "workerd": "./optimise.workerd.js",
+      "node": "./optimise.node.js",
+      "default": "./optimise.js"
+    },
+    "./optimise.js": {
+      "types": "./optimise.d.ts",
+      "workerd": "./optimise.workerd.js",
+      "node": "./optimise.node.js",
+      "default": "./optimise.js"
+    },
+    "./meta": "./meta.js",
+    "./*": "./*"
+  },
   "description": "Wasm png optimiser supporting the browser. Repackaged from Squoosh App.",
   "repository": "jamsinclair/jSquash/packages/oxipng",
   "author": {
@@ -25,6 +47,7 @@
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
+    "@types/node": "^20.9.2",
     "typescript": "^4.4.4"
   },
   "type": "module",

@@ -1,1 +1,1 @@
-export { default as optimise } from './optimise.js';
+export { default as optimise, init } from './optimise.js';

@@ -12,7 +12,7 @@ test('can successfully optimise png image', async (t) => {
       'node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm',
     ),
   ]);
-  await init(optimiseWasmModule);
+  await init({ module: optimiseWasmModule });
   const optimisedImage = await optimise(testImage);
   t.assert(optimisedImage instanceof ArrayBuffer);
   t.assert(optimisedImage.byteLength < testImage.byteLength);
@@ -22,7 +22,7 @@ test('can successfully optimise from raw image data and output png image', async
   const optimiseWasmModule = await importWasmModule(
     'node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm',
   );
-  await init(optimiseWasmModule);
+  await init({ module: optimiseWasmModule });
 
   const testRawImageData = new ImageData(
     new Uint8ClampedArray(4 * 50 * 50),
@@ -35,7 +35,7 @@ test('can successfully optimise from raw image data and output png image', async
 
 const oxipngReady = importWasmModule(
   'node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm',
-).then((module) => init(module));
+).then((module) => init({ module }));
 
 const pngInitModule = () =>
   importWasmModule('node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm');
@@ -97,11 +97,11 @@ for (const fixture of fixturePixelCases) {
   test(`keeps decoded pixels for ${fixture}`, async (t) => {
     await oxipngReady;
     const input = await getFixturesImage(fixture);
-    await init(
-      await importWasmModule(
+    await init({
+      module: await importWasmModule(
         'node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm',
       ),
-    );
+    });
     const output = await optimise(input);
     const before = await decodePng(input);
     const after = await decodePng(output);
