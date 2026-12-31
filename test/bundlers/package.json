@@ -1,0 +1,23 @@
+{
+  "name": "bundler-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds small apps with each bundler and checks the jSquash packages in headless Chromium",
+  "scripts": {
+    "test": "node run.mjs",
+    "test:webpack": "node run.mjs --only webpack"
+  },
+  "dependencies": {
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@web/rollup-plugin-import-meta-assets": "2.3.3",
+    "next": "16.5.3",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rollup": "4.71.1",
+    "vite": "7.3.8",
+    "webpack": "5.114.5",
+    "webpack-cli": "6.0.1"
+  }
+}
