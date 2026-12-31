@@ -1,4 +1,4 @@
-import type { EmscriptenWasm } from '../../emscripten-types.js';
+import type { ModuleFactory } from '../../codec.js';
 
 export const enum MozJpegColorSpace {
   GRAYSCALE = 1,
@@ -25,7 +25,7 @@ export interface EncodeOptions {
   chroma_quality: number;
 }
 
-export interface MozJPEGModule extends EmscriptenWasm.Module {
+export interface MozJPEGModule {
   encode(
     data: BufferSource,
     width: number,
@@ -34,6 +34,6 @@ export interface MozJPEGModule extends EmscriptenWasm.Module {
   ): Uint8Array;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<MozJPEGModule>;
+declare var moduleFactory: ModuleFactory<MozJPEGModule>;
 
 export default moduleFactory;

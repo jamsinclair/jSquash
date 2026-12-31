@@ -1,0 +1,58 @@
+import test from 'ava';
+import { importWasmModule, getFixturesImage } from './utils.js';
+
+import decode, { init as initDecode } from '@jsquash/jpeg/decode.js';
+import encode, { init as initEncode } from '@jsquash/jpeg/encode.js';
+
+const image = {
+  data: new Uint8ClampedArray(4 * 8 * 8).fill(128),
+  width: 8,
+  height: 8,
+  colorSpace: 'srgb' as const,
+};
+
+// Serial, and first in this file, so no codec has loaded yet
+
+test.serial(
+  'encodes without calling init, loading the file next to the package',
+  async (t) => {
+    const output = await encode(image);
+    t.true(output instanceof ArrayBuffer);
+    t.true(output.byteLength > 0);
+  },
+);
+
+test.serial(
+  'decodes without calling init, loading the file next to the package',
+  async (t) => {
+    const output = await decode(await getFixturesImage('test.jpeg'));
+    t.is(output.width, 50);
+    t.is(output.height, 50);
+  },
+);
+
+test.serial('init() with no options resolves to nothing', async (t) => {
+  t.is(await initEncode(), undefined);
+  t.is(await initDecode(), undefined);
+});
+
+test.serial('encode() started during init() waits for it', async (t) => {
+  const module = await importWasmModule(
+    'node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm',
+  );
+  const pending = initEncode({ module });
+  const output = encode(image);
+  await pending;
+  t.true((await output) instanceof ArrayBuffer);
+});
+
+test.serial('decode() started during init() waits for it', async (t) => {
+  const module = await importWasmModule(
+    'node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm',
+  );
+  const input = await getFixturesImage('test.jpeg');
+  const pending = initDecode({ module });
+  const output = decode(input);
+  await pending;
+  t.is((await output).width, 50);
+});
