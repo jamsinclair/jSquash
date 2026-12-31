@@ -6,6 +6,8 @@ import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
+import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
+import { init as pngEncodeInit } from '@jsquash/png/encode.js';
 import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
@@ -217,6 +219,26 @@ oxipngInit({ threads: 4 });
 oxipngInit({ threads: '4' });
 // @ts-expect-error misspelt option
 oxipngInit({ modul: MODULE });
+
+pngDecodeInit();
+pngDecodeInit({ module: MODULE });
+pngDecodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as png has no threads
+pngDecodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+pngDecodeInit({ modul: MODULE });
+pngEncodeInit();
+pngEncodeInit({ module: MODULE });
+pngEncodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as png has no threads
+pngEncodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+pngEncodeInit({ modul: MODULE });
+
+const png16 = await pngDecode(buffer, { bitDepth: 16 });
+const png16Pixels: Uint16Array | undefined = png16?.data;
+const png8Pixels: Uint8ClampedArray | undefined = (await pngDecode(buffer))
+  ?.data;
 
 for (const init of [initResize, initHqx, initMagicKernel]) {
   init();
