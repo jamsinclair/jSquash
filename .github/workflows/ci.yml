@@ -11,14 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v3
         with:
           node-version: 22
       - name: Install
-        run: npm install
+        run: pnpm install --frozen-lockfile
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
       - name: Build
-        run: npm run build
+        run: pnpm run build
       - name: Integration Tests
-        run: cd test && npm install && npm test
+        run: pnpm test
