@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Favif.svg)](https://badge.fury.io/js/@jsquash%2Favif)
 
-An easy experience for encoding and decoding AVIF images in the browser. Powered by WebAssembly ⚡️.
+An easy experience for encoding and decoding AVIF images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
 Uses the [libavif](https://github.com/AOMediaCodec/libavif) library.
 
@@ -19,13 +19,15 @@ npm install --save @jsquash/avif
 
 Version 3 runs in Chrome 93+, Firefox 92+ and Safari 15.4+. Multithreading also needs cross-origin isolation (see below).
 
+Upgrading from version 2? `init(module)` is now `init({ module })`, and the old form throws. See the [changelog](https://github.com/jamsinclair/jSquash/blob/main/packages/avif/CHANGELOG.md) for the other breaking changes.
+
 ## Usage
 
 Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
-### decode(data: ArrayBuffer): Promise<ImageData>
+### decode(data: ArrayBuffer, options?: DecodeOptions): Promise<ImageData | ImageData16bit>
 
-Decodes AVIF binary ArrayBuffer to raw RGB image data.
+Decodes AVIF binary ArrayBuffer to raw RGBA image data.
 
 #### data
 Type: `ArrayBuffer`
@@ -48,7 +50,7 @@ const imageData = await decode(await formData.get('image').arrayBuffer());
 
 ### encode(data: ImageData, options?: EncodeOptions): Promise<ArrayBuffer>
 
-Encodes raw RGB image data to AVIF format and resolves to an ArrayBuffer of binary data.
+Encodes raw RGBA image data to AVIF format and resolves to an ArrayBuffer of binary data.
 
 #### data
 Type: `ImageData`
@@ -56,7 +58,7 @@ Type: `ImageData`
 #### options
 Type: `Partial<EncodeOptions>`
 
-The AVIF encoder options for the output image. [See default values](./meta.ts).
+The AVIF encoder options for the output image. [See default values](https://github.com/jamsinclair/jSquash/blob/main/packages/avif/meta.ts).
 
 > [!NOTE]
 > To encode images with a bit depth greater than 8, the `data` property of the image object must be a `Uint16Array`. The pixel values will need to be in the appropriate range for the bit depth.
@@ -93,7 +95,7 @@ const avifBuffer = await encode(rawImageData, { lossless: true });
 
 - **Browsers** fetch the Wasm next to the package. `encode` picks a SIMD, multithreaded or basic build to suit the browser.
 - **Node.js, Deno and Bun** read `avif_enc_simd.wasm` and `avif_dec.wasm` from disk. Deno needs `--allow-read`.
-- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/avif/encode` or `@jsquash/avif/decode`, because `@jsquash/avif` adds both Wasm files to your Worker.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. `encode` uses one thread there. Import from `@jsquash/avif/encode` or `@jsquash/avif/decode`, because `@jsquash/avif` adds both Wasm files to your Worker.
 
 Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
@@ -118,9 +120,9 @@ await initDecode({ module: decoderModule });
 Type: `object`
   - `module`: a compiled `WebAssembly.Module`. If you have bytes, call `await WebAssembly.compile(bytes)` first. A custom module runs on one thread.
   - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only. `encode` doesn't use it for its worker file, because browsers block workers from another origin.
-  - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun).
+  - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun). You can't combine it with `module`.
 
-If you call `encode` while `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+If you call `encode` or `decode` while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
 
 ## Activate Multithreading
 
@@ -146,7 +148,7 @@ await init({ threads: 4 });
 const avifBuffer = await encode(rawImageData);
 ```
 
-- Call `init` once, before `encode`. You can't change the number of threads after they start.
+- Call `init` once, before `encode`. You can't change the number of threads after they start, and `init` throws if you try.
 - You can use up to 64 threads. If you ask for more, you get 64.
 - The encoded bytes differ from a single-threaded encode. In our test, the file was 0.1% bigger.
 - `encode` still blocks the thread that calls it. In a server, call it from a [worker thread](https://nodejs.org/api/worker_threads.html).

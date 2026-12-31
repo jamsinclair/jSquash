@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Fjpeg.svg)](https://badge.fury.io/js/@jsquash%2Fjpeg)
 
-An easy experience for encoding and decoding JPEG images in the browser. Powered by WebAssembly ⚡️.
+An easy experience for encoding and decoding JPEG images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
 Uses the [MozJPEG](https://github.com/mozilla/mozjpeg) library.
 
@@ -19,13 +19,15 @@ npm install --save @jsquash/jpeg
 
 Version 2 runs in Chrome 93+, Firefox 92+ and Safari 15.4+.
 
+Upgrading from version 1? `init(module)` is now `init({ module })`, and the old form throws. See the [changelog](https://github.com/jamsinclair/jSquash/blob/main/packages/jpeg/CHANGELOG.md) for the other breaking changes.
+
 ## Usage
 
 Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer, options?: DecodeOptions): Promise<ImageData>
 
-Decodes JPEG binary ArrayBuffer to raw RGB image data.
+Decodes JPEG binary ArrayBuffer to raw RGBA image data.
 
 #### data
 Type: `ArrayBuffer`
@@ -47,7 +49,7 @@ const imageData = await decode(await formData.get('image').arrayBuffer());
 
 ### encode(data: ImageData, options?: EncodeOptions): Promise<ArrayBuffer>
 
-Encodes raw RGB image data to JPEG format and resolves to an ArrayBuffer of binary data.
+Encodes raw RGBA image data to JPEG format and resolves to an ArrayBuffer of binary data.
 
 #### data
 Type: `ImageData`
@@ -55,7 +57,7 @@ Type: `ImageData`
 #### options
 Type: `Partial<EncodeOptions>`
 
-The MozJPEG encoder options for the output image. [See default values](./meta.ts).
+The MozJPEG encoder options for the output image. [See default values](https://github.com/jamsinclair/jSquash/blob/main/packages/jpeg/meta.ts).
 
 #### Example
 ```js
@@ -84,7 +86,7 @@ const jpegBuffer = await encode(rawImageData);
 
 Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
-1. Keep `@jsquash/jpeg` external, so Node.js reads the files itself.
+1. Keep `@jsquash/jpeg` external, so Node.js reads the files itself. In Next.js with webpack, add it to `serverExternalPackages`.
 2. Read the files yourself and pass them to `init({ module })`.
 
 ### init(options?: InitOptions): Promise<void>
@@ -107,6 +109,12 @@ Type: `object`
   - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only.
 
 If you call `encode` or `decode` while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+
+## Threads
+
+`encode` and `decode` run on one thread and block the thread that calls them. To keep a page or server responsive, or to process several images at once, call them from [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) or Node.js [worker threads](https://nodejs.org/api/worker_threads.html).
+
+There is no multithreaded build, so `init` throws if you pass `threads`. [@jsquash/avif](https://github.com/jamsinclair/jSquash/tree/main/packages/avif#activate-multithreading), [@jsquash/jxl](https://github.com/jamsinclair/jSquash/tree/main/packages/jxl#activate-multithreading) and [@jsquash/oxipng](https://github.com/jamsinclair/jSquash/tree/main/packages/oxipng#activate-multithreading) have one.
 
 ## Known Issues
 

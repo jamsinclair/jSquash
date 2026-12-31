@@ -1,18 +1,36 @@
 # jSquash 🥝
 
-> Collection of WebAssembly image codecs that support the browser and are derived from the [Squoosh App](https://github.com/GoogleChromeLabs/squoosh)
+> Collection of WebAssembly image codecs for browsers and JavaScript servers, derived from the [Squoosh App](https://github.com/GoogleChromeLabs/squoosh)
 
-The aim of this library is to provide an easy experience to encode, decode and modify images with the tools you know and love from Squoosh in the **Browser** and **Web Worker** environments.
+The aim of this library is to provide an easy experience to encode, decode and modify images with the tools you know and love from Squoosh.
 
-jSquash name is inspired by jQuery and Squoosh. It symbolizes the browser support focus of these packages.
+The name jSquash combines jQuery and Squoosh, because browser support is the focus of these packages.
 
-⚠️ There is limited support for Node.js environments. The experimental Node.js support is provided for convenience and is not the primary focus of this project. For much better Node based alternatives please check out the [Squoosh Node.js library](https://github.com/GoogleChromeLabs/squoosh/tree/918c596cba36a46ff3d7aa8ffd69580bd22528e2/libsquoosh) and [Sharp](https://github.com/lovell/sharp).
+If you only need Node.js, look at [Sharp](https://github.com/lovell/sharp) too. It uses native code instead of WebAssembly.
+
+## Works without setup
+
+You can use the latest version of each package as is in:
+
+- Browsers and Web Workers
+- Node.js 20+, Deno and Bun
+- Cloudflare Workers
+
+Import a function and call it. You no longer need to call `init` or point to a `.wasm` file, because jSquash loads the Wasm on first use. If you bundle your server with esbuild, Rollup or Vite SSR, [keep the packages external](#usage-in-nodejs).
+
+```js
+import { decode } from '@jsquash/jpeg';
+import { encode } from '@jsquash/webp';
+
+const imageData = await decode(jpegBuffer);
+const webpBuffer = await encode(imageData);
+```
 
 ## Differences with Squoosh
 
-- The codecs and tools are built for both Web and Web Worker environments
-- No dynamic code execution, the packages can be run in strict environments that do not allow code evaluation. Like Cloudflare Workers.
-- Does not rely on TextEncoder/TextDecoder API (could reduce performance) but allows it to be run in simpler V8 runtimes that only support UTF-8 (Cloudflare Workers, Vercel Edge Functions etc.)
+- You can install each codec as its own npm package
+- The packages run on servers and in Web Workers, as well as on web pages
+- The packages run in environments that block code evaluation, such as Cloudflare Workers
 
 ## Packages
 
@@ -20,17 +38,17 @@ jSquash name is inspired by jQuery and Squoosh. It symbolizes the browser suppor
 - [@jSquash/jpeg](/packages/jpeg) - An encoder and decoder for JPEG images using the [MozJPEG](https://github.com/mozilla/mozjpeg) library
 - [@jSquash/jxl](/packages/jxl) - An encoder and decoder for JPEG XL images using the [libjxl](https://github.com/libjxl/libjxl) library
 - [@jSquash/oxipng](/packages/oxipng) - A PNG image optimiser using [Oxipng](https://github.com/shssoichiro/oxipng)
-- [@jSquash/png](/packages/png) - An encoder and decoder for PNG images using the [rust PNG crate](https://docs.rs/png/0.11.0/png/)
+- [@jSquash/png](/packages/png) - An encoder and decoder for PNG images using the [rust PNG crate](https://docs.rs/png/0.18.1/png/)
 - [@jSquash/qoi](/packages/qoi) - An encoder and decoder for the "Quite Ok Image Format" using the [official library](https://github.com/phoboslab/qoi)
-- [@jSquash/resize](/packages/resize) - An image resizer tool using rust [resize](https://github.com/PistonDevelopers/resize), [hqx](https://github.com/CryZe/wasmboy-rs/tree/master/hqx) and [magic-kernel](https://github.com/SevInf/magic-kernel-rust) libraries. Supports both downscaling and upscaling.
+- [@jSquash/resize](/packages/resize) - An image resizer using the Rust [resize](https://github.com/PistonDevelopers/resize), [hqx](https://github.com/CryZe/wasmboy-rs/tree/master/hqx) and [magic-kernel](https://github.com/SevInf/magic-kernel-rust) libraries. Supports both downscaling and upscaling.
 - [@jSquash/webp](/packages/webp) - An encoder and decoder for WebP images using [libwebp](https://github.com/webmproject/libwebp)
 - ...more to come
 
-⚠️ All packages are ESM modules. You may need to manually transpile the packages if your build environment still relies on Commonjs formats.
+⚠️ All packages are ES modules. If your build environment still relies on CommonJS, you may need to transpile them.
 
 ## Usage in the Browser
 
-You can use the packages directly from the Unpkg CDN and can be the easiest way to get started.
+The easiest way to get started is to import the packages from the esm.sh CDN.
 
 ```js
 import { decode } from "https://esm.sh/@jsquash/jpeg";
@@ -42,29 +60,65 @@ const webpImageBuffer = await encode(imageData);
 ```
 
 To target a specific version, you can use the `@version` syntax.
+
 ```js
-import { encode } from "https://esm.sh/@jsquash/webp@1.2.0";
+import { encode } from "https://esm.sh/@jsquash/webp@2.0.0";
 ```
 
-Checkout the [with CDN](/examples/with-cdn) example for a working demo.
+Check out the [with CDN](/examples/with-cdn) example for a working demo.
 
 ## Usage in Node.js
 
-Using jSquash modules with Node.js requires some additional steps so that the WASM binaries can be included.
-The support is limited and the WASM modules are not optimized for speed with Node.js.
+```js
+import { readFile, writeFile } from 'node:fs/promises';
+import { decode } from '@jsquash/jpeg';
+import { encode } from '@jsquash/webp';
+
+const imageData = await decode(await readFile('example.jpg'));
+const webpBuffer = await encode(imageData);
+await writeFile('example.webp', new Uint8Array(webpBuffer));
+```
+
+The same code runs in Deno and Bun. Deno needs `--allow-read` to load the Wasm, and `--allow-write` to save the file.
+
+If you bundle your server with esbuild, Rollup or Vite SSR, keep the jSquash packages external. If you can't, pass the Wasm to `init({ module })`. Each package's README names the files.
 
 Check out the [with Node.js](/examples/with-node) example for a working demo.
 
 ## Usage in Cloudflare Workers
 
-Using jSquash modules with Cloudflare Workers requires some additional steps so that the WASM binaries get included.
+Wrangler bundles the Wasm when it builds your Worker. Import from `/encode` or `/decode` to leave out the Wasm you don't use.
 
-Depending on which format you are using check the examples below:
-- [Cloudflare Worker (ES Module Format) function that upgrades images to webp](/examples/cloudflare-worker-esm-format)
-- [Cloudflare Worker (Legacy Service Worker Format) function that upgrades images to webp](/examples/cloudflare-worker)
+```js
+import decode from '@jsquash/jpeg/decode';
+import encode from '@jsquash/webp/encode';
+
+export default {
+  async fetch(request) {
+    const imageData = await decode(await request.arrayBuffer());
+    const webpBuffer = await encode(imageData);
+    return new Response(webpBuffer, { headers: { 'Content-Type': 'image/webp' } });
+  },
+};
+```
+
+These examples convert images to WebP as you request them:
+- [Cloudflare Worker (ES Module Format)](/examples/cloudflare-worker-esm-format)
+- [Cloudflare Worker (Legacy Service Worker Format)](/examples/cloudflare-worker)
+
+## Multithreading
+
+`@jsquash/avif`, `@jsquash/jxl` and `@jsquash/oxipng` can use several threads. The other packages use one.
+
+- **Browsers** need a Web Worker and cross-origin isolation headers. `@jsquash/jxl` uses one thread in Safari.
+- **Node.js, Deno and Bun** use one thread until you call `init({ threads: 4 })`.
+- **Cloudflare Workers** use one thread.
+
+See the setup steps for [avif](/packages/avif#activate-multithreading), [jxl](/packages/jxl#activate-multithreading) and [oxipng](/packages/oxipng#activate-multithreading).
 
 ## Other Examples
 
+- [Web App that runs the image codecs in Web Workers](/examples/web-workers)
 - [Web App using image codecs bundled with Rollup](/examples/with-rollup)
 - [Web App using image codecs bundled with Vite](/examples/with-vite)
 - [Web App using image codecs bundled with Webpack](/examples/with-webpack)
@@ -79,7 +133,7 @@ This may present itself as any of the following errors:
 - `RuntimeError: Aborted(both async and sync fetching of the wasm failed). Build with -sASSERTIONS for more info.`
 - Other console errors could also be related to this issue
 
-As a workaround, update your `vite.config.js` file with the `optimizeDeps` property. Put affected module names in the exclude array. Vites dependency optimizer seems to be causing issues with the WASM modules.
+As a workaround, update your `vite.config.js` file with the `optimizeDeps` property. Put the affected package names in the `exclude` array. Vite's dependency optimizer seems to cause issues with the Wasm modules.
 
 ```js
 import { defineConfig } from 'vite'
@@ -93,7 +147,7 @@ export default defineConfig({
 
 ### Issues with Nuxt build environments
 
-This may present itself as a `Cannot find module` error. This is likely because Nuxt is anticipating third party modules to be in the Commonjs format.
+This may present itself as a `Cannot find module` error. This is likely because Nuxt is anticipating third party modules to be in the CommonJS format.
 
 Setting the following Nuxt config with the jSquash packages that your app uses seems to resolve it.
 
