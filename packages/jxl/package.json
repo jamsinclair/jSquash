@@ -26,9 +26,6 @@
     "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md *.d.ts .npmignore ../../LICENSE dist && rm -rf dist/codec/node_modules",
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
-  "dependencies": {
-    "wasm-feature-detect": "^1.5.1"
-  },
   "devDependencies": {
     "@types/node": "^20.9.2",
     "typescript": "^4.4.4"

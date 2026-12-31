@@ -17,7 +17,7 @@
  */
 
 import type { JXLModule } from './codec/dec/jxl_dec.js';
-import { simd } from 'wasm-feature-detect';
+import { simd } from './features.js';
 import { initEmscriptenModule } from './utils.js';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
@@ -52,7 +52,7 @@ export async function init(
 
 async function loadFactory(hasModule: boolean) {
   // A module passed to init is always the SIMD build
-  if (hasModule || (await simd())) {
+  if (hasModule || simd()) {
     return (await import('./codec/dec/jxl_dec_simd.js')).default;
   }
   return (await import('./codec/dec/jxl_dec.js')).default;
