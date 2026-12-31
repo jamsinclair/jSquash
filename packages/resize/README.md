@@ -98,5 +98,7 @@ await initMagicKernel({ module: magicKernelModule });
 Type: `object`
   - `module`: a compiled `WebAssembly.Module`, bytes, a URL or a `Response`. If you have bytes, `WebAssembly.compile(bytes)` also works.
 
+Call the `init` functions before `resize`. Once a Wasm file starts loading, later `init` calls for it have no effect.
+
 If you call `resize` while an `init` function is still running, it waits. If loading fails, `init` rejects and the next call tries again.
 
