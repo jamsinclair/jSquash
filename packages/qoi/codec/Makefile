@@ -17,7 +17,7 @@ $(filter dec/%,$(OUT_JS)): dec/qoi_dec.o
 
 # ALL .js FILES
 $(OUT_JS):
-	$(LD) \
+	$(CXX) \
 		$(LDFLAGS) \
 		--pre-js $(PRE_JS) \
 		--bind \
