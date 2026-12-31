@@ -20,7 +20,7 @@ import type { EncodeOptions } from './meta.js';
 import type { JXLModule } from './codec/enc/jxl_enc.js';
 
 import { defaultOptions } from './meta.js';
-import { simd, threads } from 'wasm-feature-detect';
+import { simd, threads } from './features.js';
 import { initEmscriptenModule } from './utils.js';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
@@ -65,12 +65,8 @@ export async function init(
 async function loadFactory(hasModule: boolean): Promise<Factory> {
   // A module passed to init is always the single-threaded SIMD build
   if (hasModule) return loadSingle();
-  if (!(await simd())) return (await import('./codec/enc/jxl_enc.js')).default;
-  if (
-    !isRunningInNode() &&
-    !isRunningInCloudflareWorker() &&
-    (await threads())
-  ) {
+  if (!simd()) return (await import('./codec/enc/jxl_enc.js')).default;
+  if (!isRunningInNode() && !isRunningInCloudflareWorker() && threads()) {
     const { default: factory } = await import('./codec/enc/jxl_enc_mt_simd.js');
     return (options) =>
       startThreaded(factory, options).catch(async () =>
