@@ -12,6 +12,7 @@ thread_local const val ImageData = val::global("ImageData");
 val decode(std::string qoiimage) {
   qoi_desc desc;
   uint8_t* rgba = (uint8_t*)qoi_decode(qoiimage.c_str(), qoiimage.length(), &desc, 4);
+  if (rgba == NULL) return val::null();
 
   // Resultant width and height stored in descriptor
   int decodedWidth = desc.width;
