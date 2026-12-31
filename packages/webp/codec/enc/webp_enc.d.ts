@@ -1,4 +1,4 @@
-import type { EmscriptenWasm } from '../../emscripten-types.js';
+import type { ModuleFactory } from '../../codec.js';
 
 export interface EncodeOptions {
   quality: number;
@@ -32,7 +32,7 @@ export interface EncodeOptions {
   qmax: number;
 }
 
-export interface WebPModule extends EmscriptenWasm.Module {
+export interface WebPModule {
   encode(
     data: BufferSource,
     width: number,
@@ -41,6 +41,6 @@ export interface WebPModule extends EmscriptenWasm.Module {
   ): Uint8Array | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<WebPModule>;
+declare var moduleFactory: ModuleFactory<WebPModule>;
 
 export default moduleFactory;
