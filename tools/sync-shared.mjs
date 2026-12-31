@@ -6,9 +6,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 const targets = {
   'codec.ts': ['jpeg'],
   'features.ts': ['oxipng'],
-  'read-wasm.node.ts': ['jpeg', 'oxipng'],
-  'rust-codec.ts': ['oxipng'],
-  'wasm.d.ts': ['jpeg', 'oxipng'],
+  'read-wasm.node.ts': ['jpeg', 'oxipng', 'png'],
+  'rust-codec.ts': ['oxipng', 'png'],
+  'wasm.d.ts': ['jpeg', 'oxipng', 'png'],
 };
 
 const root = new URL('../', import.meta.url);
