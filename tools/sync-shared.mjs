@@ -7,6 +7,7 @@ const targets = {
   'codec.ts': ['jpeg'],
   'features.ts': ['oxipng'],
   'read-wasm.node.ts': ['jpeg', 'oxipng'],
+  'rust-codec.ts': ['oxipng'],
   'wasm.d.ts': ['jpeg', 'oxipng'],
 };
 

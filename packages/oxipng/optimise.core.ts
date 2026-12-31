@@ -1,5 +1,5 @@
 import { defaultOptions, OptimiseOptions } from './meta.js';
-import { createRustCodec, InitOptions, Loader } from './rust-codec.js';
+import { createRustCodec, Loader, ThreadedInitOptions } from './rust-codec.js';
 
 export interface Codec {
   optimise(
@@ -18,10 +18,10 @@ export interface Codec {
   ): Uint8Array;
 }
 
-export type { InitOptions };
+export type { ThreadedInitOptions as InitOptions };
 
 export function createOptimise(load: Loader<Codec>) {
-  const codec = createRustCodec(load);
+  const codec = createRustCodec(load, { threads: true });
 
   async function optimise(
     data: ArrayBuffer | ImageData,
