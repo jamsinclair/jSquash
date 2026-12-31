@@ -1,5 +1,18 @@
 # Changelog
 
+## @jsquash/webp@1.6.0
+
+### Adds
+
+- Adds `qmin` and `qmax` encode options to limit the quality range. TypeScript users who build a full `EncodeOptions` object need to add both.
+
+### Changes
+
+- Updates libwebp from a 2020 snapshot to v1.6.0. This includes the security fixes for CVE-2023-4863 and CVE-2023-1999.
+- Raises the minimum browser versions to Chrome 85, Firefox 79 and Safari 15
+- Lossless and `use_sharp_yuv` images may differ in size from previous versions
+- The module returned by the encoder's `init` no longer has `HEAPU8` and the other `HEAP*` properties
+
 ## @jsquash/webp@1.5.1
 
 ### Fixes
