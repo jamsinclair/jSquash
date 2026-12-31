@@ -18,9 +18,9 @@ const MAGIC_KERNEL_METHODS = [
   'magicKernelSharp2021',
 ];
 
-let resizeWasmReady: Promise<unknown> | undefined;
-let hqxWasmReady: Promise<unknown> | undefined;
-let magicKernelWasmReady: Promise<unknown> | undefined;
+let resizeWasmReady: Promise<unknown>;
+let hqxWasmReady: Promise<unknown>;
+let magicKernelWasmReady: Promise<unknown>;
 
 export function initResize(moduleOrPath?: InitResizeInput) {
   if (!resizeWasmReady) {
@@ -61,26 +61,16 @@ function optsIsMagicKernelOpts(
   return MAGIC_KERNEL_METHODS.includes(opts.method);
 }
 
-/**
- * A Uint8Array over the same bytes as the given pixel buffer.
- *
- * `ImageData.data` is not guaranteed to start at offset 0 of its backing
- * ArrayBuffer — it may be a view into a larger allocation. Reading
- * `.buffer` alone would silently pick up the wrong bytes.
- */
-function asUint8(data: Uint8ClampedArray | Uint8Array): Uint8Array {
+// ImageData.data can be a view into a larger buffer, so keep its offset and length
+function asUint8(data: Uint8ClampedArray): Uint8Array {
   return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
 }
 
-/**
- * A Uint32Array over the same pixels as the given buffer. Uint32Array views
- * require 4-byte alignment, so an unaligned source is copied instead.
- */
-function asUint32(data: Uint8ClampedArray | Uint8Array): Uint32Array {
-  if (data.byteOffset % 4 === 0 && data.byteLength % 4 === 0) {
-    return new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4);
-  }
-  return new Uint32Array(asUint8(data).slice().buffer);
+// Uint32Array views need 4-byte alignment, so only copy when unaligned
+function asUint32(data: Uint8ClampedArray): Uint32Array {
+  return data.byteOffset % 4 === 0
+    ? new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4)
+    : new Uint32Array(asUint8(data).slice().buffer);
 }
 
 function crop(
@@ -94,8 +84,7 @@ function crop(
   const output = new Uint8ClampedArray(sw * sh * 4);
   const rowBytes = sw * 4;
 
-  // Copy row by row into a fresh buffer. Copying within the source buffer
-  // would be marginally cheaper but destroys the caller's ImageData.
+  // Copy into a new buffer so the caller's ImageData is not modified
   for (let y = 0; y < sh; y += 1) {
     const start = ((y + sy) * data.width + sx) * 4;
     output.set(source.subarray(start, start + rowBytes), y * rowBytes);
@@ -145,7 +134,7 @@ async function hqx(
   );
 
   return new ImageData(
-    new Uint8ClampedArray(result.buffer, result.byteOffset, result.byteLength),
+    new Uint8ClampedArray(result.buffer),
     input.width * factor,
     input.height * factor,
   );
@@ -180,11 +169,6 @@ export default async function resize(
   };
   let input = data;
 
-  // Magic kernel resizes never touch the resize module, so only warm it up
-  // when this call will actually reach it. An hqx resize still does, because
-  // it falls through to catrom to make up the remaining difference.
-  const resizeReady = optsIsMagicKernelOpts(options) ? undefined : initResize();
-
   if (optsIsHqxOpts(options)) {
     input = await hqx(input, options);
     // Regular resize to make up the difference
@@ -192,23 +176,19 @@ export default async function resize(
   }
 
   if (options.fitMethod === 'contain') {
-    // Offsets must come from the image we are about to crop, which is not
-    // necessarily the caller's — hqx has already upscaled it by this point.
+    // Use input, not data, as hqx may have already upscaled the image
     const { sx, sy, sw, sh } = getContainOffsets(
       input.width,
       input.height,
       options.width,
       options.height,
     );
-    const cropX = clamp(Math.round(sx), { min: 0, max: input.width });
-    const cropY = clamp(Math.round(sy), { min: 0, max: input.height });
-
     input = crop(
       input,
-      cropX,
-      cropY,
-      Math.min(Math.round(sw), input.width - cropX),
-      Math.min(Math.round(sh), input.height - cropY),
+      Math.round(sx),
+      Math.round(sy),
+      Math.round(sw),
+      Math.round(sh),
     );
   }
 
@@ -216,7 +196,7 @@ export default async function resize(
     return magicKernel(input, options);
   }
 
-  await resizeReady;
+  await initResize();
 
   const result = wasmResize(
     asUint8(input.data),
@@ -230,7 +210,7 @@ export default async function resize(
   );
 
   return new ImageData(
-    new Uint8ClampedArray(result.buffer, result.byteOffset, result.byteLength),
+    new Uint8ClampedArray(result.buffer),
     options.width,
     options.height,
   );

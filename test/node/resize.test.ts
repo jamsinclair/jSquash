@@ -107,7 +107,9 @@ test("contain fit does not mutate the caller's image", async (t) => {
     ),
   );
 
-  const testImage = gradientImage(64, 64);
+  // The gradient repeats every 256 pixels, so use a size where the crop does
+  // not shift by a multiple of 256, which would hide any mutation.
+  const testImage = gradientImage(50, 50);
   const before = Uint8ClampedArray.from(testImage.data);
 
   // A non-matching aspect ratio forces the crop path.
@@ -148,4 +150,69 @@ test('resize reads the correct bytes from an offset view', async (t) => {
   ]);
 
   t.deepEqual(Array.from(fromOffset.data), Array.from(fromSolid.data));
+});
+
+test('hqx reads the correct pixels from an unaligned view', async (t) => {
+  await Promise.all([
+    initHqx(
+      await importWasmModule(
+        'node_modules/@jsquash/resize/lib/hqx/pkg/squooshhqx_bg.wasm',
+      ),
+    ),
+    initResize(
+      await importWasmModule(
+        'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
+      ),
+    ),
+  ]);
+
+  const image = gradientImage(16, 16);
+  const backing = new Uint8ClampedArray(image.data.length + 1);
+  backing.set(image.data, 1);
+  const unaligned = { ...image, data: backing.subarray(1) };
+  const options = { width: 32, height: 32, method: 'hqx' as const };
+
+  const expected = await resize(image, options);
+  const actual = await resize(unaligned, options);
+
+  t.deepEqual(Array.from(actual.data), Array.from(expected.data));
+});
+
+test('contain fit with hqx crops the centre of the image', async (t) => {
+  await Promise.all([
+    initHqx(
+      await importWasmModule(
+        'node_modules/@jsquash/resize/lib/hqx/pkg/squooshhqx_bg.wasm',
+      ),
+    ),
+    initResize(
+      await importWasmModule(
+        'node_modules/@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm',
+      ),
+    ),
+  ]);
+
+  // Red | green | blue columns, where only the green should survive the crop
+  const testImage = gradientImage(16, 8);
+  for (let i = 0; i < 16 * 8; i += 1) {
+    const x = i % 16;
+    const colour = x < 4 ? [255, 0, 0] : x < 12 ? [0, 255, 0] : [0, 0, 255];
+    testImage.data.set(colour, i * 4);
+  }
+
+  const result = await resize(testImage, {
+    width: 16,
+    height: 16,
+    method: 'hqx',
+    fitMethod: 'contain',
+  });
+
+  // Skip the outer columns, where hqx blends in the neighbouring colours
+  for (let y = 0; y < 16; y += 1) {
+    for (let x = 3; x < 13; x += 1) {
+      const i = (y * 16 + x) * 4;
+      const [r, g, b] = result.data.subarray(i, i + 3);
+      t.true(r < 8 && g > 247 && b < 8, `${x},${y} is ${r},${g},${b}`);
+    }
+  }
 });
