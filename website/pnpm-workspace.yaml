@@ -1,3 +1,6 @@
 # Keeps the website out of the root workspace, so it installs the published packages
 packages:
   - '.'
+# Lets the website use new jSquash releases straight away
+minimumReleaseAgeExclude:
+  - '@jsquash/*'

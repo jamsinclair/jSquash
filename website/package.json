@@ -10,13 +10,13 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@jsquash/avif": "^2.1.1",
-    "@jsquash/jpeg": "^1.6.0",
-    "@jsquash/jxl": "^1.3.0",
-    "@jsquash/oxipng": "^2.3.0",
-    "@jsquash/png": "^3.1.1",
-    "@jsquash/resize": "^2.1.1",
-    "@jsquash/webp": "^1.5.0",
+    "@jsquash/avif": "^3.0.0",
+    "@jsquash/jpeg": "^2.0.0",
+    "@jsquash/jxl": "^2.0.0",
+    "@jsquash/oxipng": "^3.0.0",
+    "@jsquash/png": "^4.0.0",
+    "@jsquash/resize": "^3.0.0",
+    "@jsquash/webp": "^2.0.0",
     "astro": "^7.5.5"
   }
 }

@@ -162,7 +162,7 @@ async function convert() {
     if (run !== currentRun) return;
     message.textContent = failed
       ? `${failed} of ${formats.length} formats failed. Try a smaller width.`
-      : `Encoded at ${image.width} × ${image.height} on one thread. Select a format to preview it.`;
+      : `Encoded at ${image.width} × ${image.height}${crossOriginIsolated ? '' : ' on one thread'}. Select a format to preview it.`;
   } catch {
     if (run === currentRun) message.textContent = 'Could not decode this image. Try another file.';
   } finally {

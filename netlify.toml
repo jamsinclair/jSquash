@@ -6,6 +6,13 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Turns on threads for avif, jxl and oxipng. Files from other sites need to allow it
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+
 [[headers]]
   for = "/_astro/*"
   [headers.values]

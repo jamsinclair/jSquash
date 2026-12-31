@@ -186,26 +186,26 @@ importers:
   .:
     dependencies:
       '@jsquash/avif':
-        specifier: ^2.1.1
-        version: 2.1.1
+        specifier: ^3.0.0
+        version: 3.0.0
       '@jsquash/jpeg':
-        specifier: ^1.6.0
-        version: 1.6.0
+        specifier: ^2.0.0
+        version: 2.0.0
       '@jsquash/jxl':
-        specifier: ^1.3.0
-        version: 1.3.0
+        specifier: ^2.0.0
+        version: 2.0.0
       '@jsquash/oxipng':
-        specifier: ^2.3.0
-        version: 2.3.0
+        specifier: ^3.0.0
+        version: 3.0.0
       '@jsquash/png':
-        specifier: ^3.1.1
-        version: 3.1.1
+        specifier: ^4.0.0
+        version: 4.0.0
       '@jsquash/resize':
-        specifier: ^2.1.1
-        version: 2.1.1
+        specifier: ^3.0.0
+        version: 3.0.0
       '@jsquash/webp':
-        specifier: ^1.5.0
-        version: 1.5.0
+        specifier: ^2.0.0
+        version: 2.0.0
       astro:
         specifier: ^7.5.5
         version: 7.5.5(yaml@2.9.1)
@@ -579,26 +579,32 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@jsquash/avif@2.1.1':
-    resolution: {integrity: sha512-LMRxd0fMgfCLtobDh0/sFYJMMiRJTNYSEEWvRDKXlAeZ08t3gI5V+1thIT0XjXJ+SVG7Zug9B0XPyx0Ti5VRNA==}
+  '@jsquash/avif@3.0.0':
+    resolution: {integrity: sha512-fs+mp/UWZ7+6G0+FUMlvjOoj/gK1zAy1RRU1rt/4zp/C0T+C6BttWwOVb/l2FIqgF+n54T9Oy/vfyMZVA9gD6w==}
+    engines: {node: '>=20'}
 
-  '@jsquash/jpeg@1.6.0':
-    resolution: {integrity: sha512-zwN46Awh1VM6gXlIcALwb5WzqK5H2e6+Awcs1QP8AvS8ohsK/sbE4esvmH4jhlhW7+CgiUUww66vg0aTnlSIMA==}
+  '@jsquash/jpeg@2.0.0':
+    resolution: {integrity: sha512-jCWZuNr67xYnMdoM4N09hJ+c1G/5lhsMpdVgzWpcgGK26QIeNK6P2CYGuPePPzhygspeoWqYnw5phROJBlKa4g==}
+    engines: {node: '>=20'}
 
-  '@jsquash/jxl@1.3.0':
-    resolution: {integrity: sha512-IVOPTneyOd9eBAuow+FnCYIP6wkIc7CjrCDnZGiqAPyJ63vMVxv3zoWiucGiZVh6u9vi/l40AkcS9QwkoVSAqA==}
+  '@jsquash/jxl@2.0.0':
+    resolution: {integrity: sha512-1YNuaIMSEfDCY++4pluEqirJkPo28/Q+wZid3jy0JFCx0AyKy+jn5YjhQwguWOc0IxllSIeZEsOpsp3/6BmYSQ==}
+    engines: {node: '>=20'}
 
-  '@jsquash/oxipng@2.3.0':
-    resolution: {integrity: sha512-aQ8wiEp6ztlTMXc+RMt/CG8crU3mEHDU+h+JYkIi6ctMhlh8+Ltj5XwQFfBuyzKYrp8NxaFW80Dp824bqjr+zA==}
+  '@jsquash/oxipng@3.0.0':
+    resolution: {integrity: sha512-DF3VK/VAZ9W08kuuF1u7sAmhUWv1vZtn4tDhvViqP6M1amiDVUapgM6h79tTZbz0HZVpnpwK4vY0f2cBSip8WA==}
 
-  '@jsquash/png@3.1.1':
-    resolution: {integrity: sha512-C10pc+0H6j0h8fENOfnGOvkXCmvpSQTDGlfGd0sHphZhPSGTyLjIrHba0FaZZdsKqA/wlmhYicUHb92vfZphaw==}
+  '@jsquash/png@4.0.0':
+    resolution: {integrity: sha512-BxCMbTinrnyQzYdSr0Cam9PK7uUeVs83smGo7HTXt8FTRDOronjd2ce6qjNpn9c1A6vy39jX0KOeocTQVPT58w==}
+    engines: {node: '>=20'}
 
-  '@jsquash/resize@2.1.1':
-    resolution: {integrity: sha512-0R5UL1ZLHUT+carjVikcE1QfA+kfNQ2YamYyGVRmhfh4zttU5EY3bQBGxPIPtY2xIAw1P4Kgyxm2xrceRw1r2w==}
+  '@jsquash/resize@3.0.0':
+    resolution: {integrity: sha512-3sOlnXx+85NDZN4M/C8H+qFBdeyufOVxY6JRRp1Tq3GHuDtdNMtZDOExljgV5opGRcDoFWaY+51ljFOzMm9skQ==}
+    engines: {node: '>=20'}
 
-  '@jsquash/webp@1.5.0':
-    resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
+  '@jsquash/webp@2.0.0':
+    resolution: {integrity: sha512-4zq+VRKY3p9rP+5JgnB034/juJofsDbwzjbSoYrBR2iuWQz0hDsZDIgCCgQ6haZ+g/uEpb6KSm9/+5nOmd9aqw==}
+    engines: {node: '>=20'}
 
   '@napi-rs/wasm-runtime@1.3.1':
     resolution: {integrity: sha512-HwDMQm8QfcE7bkg1ufyYB6N+cQ6weleHcU7WDwqviUmO5NLdxQCVd+TSXuLuor5moiGiH74mYsJUNhyI21wjzQ==}
@@ -1570,9 +1576,6 @@ packages:
       vite:
         optional: true
 
-  wasm-feature-detect@1.10.1:
-    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
-
   xxhash-wasm@1.1.0:
     resolution: {integrity: sha512-147y/6YNh+tlp6nd/2pWq38i9h6mz/EuQ6njIrmW8D1BS5nCqs0P6DG+m6zTGnNz5I+uhZ0SHxBs9BsPrwcKDA==}
 
@@ -1909,27 +1912,19 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@jsquash/avif@2.1.1':
-    dependencies:
-      wasm-feature-detect: 1.10.1
+  '@jsquash/avif@3.0.0': {}
 
-  '@jsquash/jpeg@1.6.0': {}
+  '@jsquash/jpeg@2.0.0': {}
 
-  '@jsquash/jxl@1.3.0':
-    dependencies:
-      wasm-feature-detect: 1.10.1
+  '@jsquash/jxl@2.0.0': {}
 
-  '@jsquash/oxipng@2.3.0':
-    dependencies:
-      wasm-feature-detect: 1.10.1
+  '@jsquash/oxipng@3.0.0': {}
 
-  '@jsquash/png@3.1.1': {}
+  '@jsquash/png@4.0.0': {}
 
-  '@jsquash/resize@2.1.1': {}
+  '@jsquash/resize@3.0.0': {}
 
-  '@jsquash/webp@1.5.0':
-    dependencies:
-      wasm-feature-detect: 1.10.1
+  '@jsquash/webp@2.0.0': {}
 
   '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
@@ -2827,8 +2822,6 @@ snapshots:
   vitefu@1.1.4(vite@8.4.6(yaml@2.9.1)):
     optionalDependencies:
       vite: 8.4.6(yaml@2.9.1)
-
-  wasm-feature-detect@1.10.1: {}
 
   xxhash-wasm@1.1.0: {}
 
