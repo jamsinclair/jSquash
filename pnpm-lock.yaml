@@ -240,10 +240,6 @@ importers:
     publishDirectory: dist
 
   packages/oxipng:
-    dependencies:
-      wasm-feature-detect:
-        specifier: ^1.2.11
-        version: 1.10.1
     devDependencies:
       typescript:
         specifier: ^4.4.4
