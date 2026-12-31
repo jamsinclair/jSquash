@@ -21,7 +21,7 @@ Version 3 runs in Chrome 96+, Firefox 79+ and Safari 15+. Multithreading also ne
 
 ## Usage
 
-Import `optimise` and call it. In browsers, Node.js, Deno and Cloudflare Workers, the Wasm loads on first use with no setup.
+Import `optimise` and call it. In browsers, Node.js, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### optimise(data: ArrayBuffer | ImageData, options?: OptimiseOptions): Promise<ArrayBuffer>
 
@@ -53,7 +53,7 @@ const optimisedPngBuffer = await optimise(pngImageBuffer, { level: 3 });
 ### Where the Wasm comes from
 
 - **Browsers** fetch `squoosh_oxipng_bg.wasm` next to the package.
-- **Node.js and Deno** read `codec/pkg/squoosh_oxipng_bg.wasm` from disk. Deno needs `--allow-read`.
+- **Node.js, Deno and Bun** read `codec/pkg/squoosh_oxipng_bg.wasm` from disk. Deno needs `--allow-read`.
 - **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker.
 
 Bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
@@ -87,4 +87,4 @@ By default, the optimise function will use a single thread to optimise the image
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode. Threads are not used in Node.js, Deno or Cloudflare Workers, and not when you pass your own module to `init`.
+This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode. Threads are not used in Node.js, Deno, Bun or Cloudflare Workers, and not when you pass your own module to `init`.
