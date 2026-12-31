@@ -133,6 +133,7 @@ const image = await decode(pngBuffer);
 ```
 
 - `encode` and `decode` each export their own `init`. Calling either one is enough, because both use the same Wasm.
+- Call `init` before `encode` or `decode`. Once the Wasm file starts loading, later `init` calls have no effect.
 - Calling `encode` or `decode` while `init` is still running waits for it and uses its module.
 - If loading fails, `init` rejects and the next call tries again.
 - Passing the module directly, as in `init(module)`, throws a `TypeError`.
