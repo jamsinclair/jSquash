@@ -1,5 +1,14 @@
 # Changelog
 
+## @jsquash/png@3.1.2
+
+### Fixes
+
+- Fixes swapped bytes in 16-bit PNGs (Fixes [#117](https://github.com/jamsinclair/jSquash/issues/117))
+    - Re-encode any PNGs you created with `bitDepth: 16` in 3.1.0 or 3.1.1
+    - Remove your workaround if you swap the bytes before calling `encode`
+- Fixes the error `encode` threw for 16-bit data from `decode` or a `Uint16Array` subarray
+
 ## @jsquash/png@3.1.1
 
 ### Fixes
