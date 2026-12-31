@@ -1,0 +1,100 @@
+import test from 'ava';
+import { readFile, readdir } from 'node:fs/promises';
+import { Worker as NodeWorker } from 'node:worker_threads';
+
+// Runs the browser builds of the threaded encoders, with Node.js workers in
+// place of browser ones
+
+let started = 0;
+let failNext = false;
+
+class BrowserWorker {
+  onmessage?: (event: { data: unknown }) => void;
+  worker: NodeWorker;
+
+  constructor(url: URL) {
+    started++;
+    const file = failNext ? './missing.js' : '../../encode-thread.node.js';
+    this.worker = new NodeWorker(new URL(file, url), { execArgv: [] });
+    this.worker.on('message', (data) => this.onmessage?.({ data }));
+    this.worker.once('message', () => this.worker.unref());
+  }
+  addEventListener(type: string, listener: (event: unknown) => void) {
+    this.worker.on(type, listener);
+  }
+  postMessage(data: unknown) {
+    this.worker.postMessage(data);
+  }
+  terminate() {
+    this.worker.terminate();
+  }
+}
+
+const scope = globalThis as any;
+scope.Worker = BrowserWorker;
+scope.fetch = async (url: string | URL) =>
+  new Response(new Uint8Array(await readFile(new URL(url))), {
+    headers: { 'Content-Type': 'application/wasm' },
+  });
+Object.defineProperty(scope, 'navigator', {
+  value: { hardwareConcurrency: 2, userAgent: 'Chrome' },
+});
+// The browser builds don't start threads when they detect Node.js
+Object.defineProperty(process, 'release', { value: { name: 'browser' } });
+
+const packageFile = (file: string) =>
+  new URL(`../../node_modules/@jsquash/${file}`, import.meta.url);
+
+const image = {
+  data: new Uint8ClampedArray(4 * 64 * 64).map((_, i) => (i * 7) % 251),
+  width: 64,
+  height: 64,
+  colorSpace: 'srgb' as const,
+};
+
+for (const name of ['avif', 'jxl']) {
+  test.serial(`${name}: calling init() again reuses the threads`, async (t) => {
+    const { default: encode, init } = await import(
+      packageFile(`${name}/encode.js`).href
+    );
+    started = 0;
+
+    // A failed start falls back to one thread, and the next init() tries again
+    failNext = true;
+    await init();
+    failNext = false;
+    t.is(started, 2);
+    const single = await encode(image);
+    t.true(single.byteLength > 0);
+
+    started = 0;
+    await Promise.all([init(), init()]);
+    const first = await encode(image);
+    t.is(started, 2);
+
+    await init();
+    const second = await encode(image);
+    t.is(started, 2);
+    t.deepEqual(new Uint8Array(second), new Uint8Array(first));
+  });
+}
+
+test('avif and jxl give webpack different names for their workers', async (t) => {
+  const names = await Promise.all(
+    ['avif', 'jxl'].map(async (name) => {
+      const source = await readFile(packageFile(`${name}/encode.js`), 'utf8');
+      return source.match(/webpackChunkName: "([^"]+)"/)?.[1];
+    }),
+  );
+  t.deepEqual(names, ['jsquash-avif-worker', 'jsquash-jxl-worker']);
+});
+
+test('the oxipng worker imports a file that webpack can resolve', async (t) => {
+  const snippets = packageFile('oxipng/codec/pkg-parallel/snippets/');
+  const [folder] = await readdir(snippets);
+  const helpers = new URL(`${folder}/src/workerHelpers.js`, snippets);
+  const source = await readFile(helpers, 'utf8');
+  const file = source.match(/await import\('([^']+)'\)/)?.[1] ?? '';
+  t.regex(file, /\.js$/);
+  await t.notThrowsAsync(readFile(new URL(file, helpers)));
+});
