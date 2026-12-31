@@ -10,10 +10,5 @@ then
 fi
 IMG_NAME=squoosh-rust$IMG_SUFFIX
 docker build -t $IMG_NAME --build-arg RUST_IMG - < "$SCRIPTDIR/rust.Dockerfile"
-# Only allocate a TTY when there is one, so this works under CI.
-DOCKER_FLAGS="--rm"
-if [ -t 0 ]; then
-  DOCKER_FLAGS="$DOCKER_FLAGS -it"
-fi
-
-docker run $DOCKER_FLAGS -v $PWD:/src $IMG_NAME "$@"
+# Use a TTY when there is one, so Ctrl-C works locally and CI can still run this.
+docker run $([ -t 0 ] && echo -it) --rm -v $PWD:/src $IMG_NAME "$@"
