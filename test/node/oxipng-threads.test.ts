@@ -1,5 +1,9 @@
 import test from 'ava';
 import { execFile } from 'node:child_process';
+import { cp, mkdtemp, rename, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { getFixturesImage } from './utils.js';
 
@@ -56,4 +60,34 @@ test('idle threads let the process exit', async (t) => {
     { timeout: 20000 },
   );
   t.is(stdout.trim(), 'true');
+});
+
+test('init rejects when a thread cannot load, and can try again', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'jsquash-oxipng-'));
+  t.teardown(() => rm(dir, { recursive: true, force: true }));
+  await cp('node_modules/@jsquash/oxipng/', dir, {
+    recursive: true,
+    dereference: true,
+    filter: (source) => path.basename(source) !== 'node_modules',
+  });
+  const worker = path.join(dir, 'thread-worker.node.js');
+  await rename(worker, `${worker}.missing`);
+
+  const copy: typeof import('@jsquash/oxipng/optimise.js') = await import(
+    pathToFileURL(path.join(dir, 'optimise.node.js')).href
+  );
+  const input = await getFixturesImage('test.png');
+
+  // `any`, because AVA doesn't recognise an error sent from a worker
+  await t.throwsAsync(copy.init({ threads: 2 }), {
+    any: true,
+    message: /thread-worker/,
+  });
+  const single = await copy.default(input);
+  t.true(single instanceof ArrayBuffer);
+
+  await rename(`${worker}.missing`, worker);
+  await copy.init({ threads: 2 });
+  const threaded = await copy.default(input);
+  t.deepEqual(new Uint8Array(threaded), new Uint8Array(single));
 });
