@@ -32,6 +32,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - `init` options are no longer ignored when `encode` runs before `init` finishes
 
 ## @jsquash/webp@1.6.0

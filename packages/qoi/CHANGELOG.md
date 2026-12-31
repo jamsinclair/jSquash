@@ -29,6 +29,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - `decode` throws `Decoding error` for an empty file or bytes that aren't QOI. Before, an empty file decoded to a 0x0 image, and other bad bytes threw a `RangeError`.
 - `encode` throws `Encoding error.` when the encoder fails. Before, it threw a `TypeError`.
 

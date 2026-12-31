@@ -30,6 +30,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - Fixes `init` starting another set of threads in browsers each time you call it
 
 ## @jsquash/jxl@1.3.1

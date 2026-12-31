@@ -217,19 +217,13 @@ async function __wbg_init_once(module_or_path) {
 }
 
 export { initSync, __wbg_init as default };
-const isServiceWorker = globalThis.ServiceWorkerGlobalScope !== undefined;
-const isRunningInCloudFlareWorkers = isServiceWorker && typeof self !== 'undefined' && globalThis.caches && globalThis.caches.default !== undefined;
-const isRunningInNode = typeof process === 'object' && process.release && process.release.name === 'node';
-
-if (isRunningInCloudFlareWorkers || isRunningInNode) {
-  if (!globalThis.ImageData) {
-    // Simple Polyfill for ImageData Object
-    globalThis.ImageData = class ImageData {
-      constructor(data, width, height) {
-        this.data = data;
-        this.width = width;
-        this.height = height;
-      }
-    };
-  }
+// Node.js, Cloudflare Workers and some edge runtimes have no ImageData
+if (!globalThis.ImageData) {
+  globalThis.ImageData = class ImageData {
+    constructor(data, width, height) {
+      this.data = data;
+      this.width = width;
+      this.height = height;
+    }
+  };
 }

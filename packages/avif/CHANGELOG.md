@@ -26,6 +26,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - Fixes `init` starting another set of threads in browsers each time you call it
 - Fixes `next build` hanging with Turbopack when a client component imports `encode`
 

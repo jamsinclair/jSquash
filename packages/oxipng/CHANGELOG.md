@@ -31,6 +31,7 @@
 
 ### Fixes
 
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
 - Fixes webpack and Turbopack failing to build the multithreaded code. Turbopack hung without an error.
 
 ## @jsquash/oxipng@2.3.0
