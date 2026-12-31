@@ -1,8 +1,8 @@
-import * as avif from 'https://unpkg.com/@jsquash/avif@latest?module';
-import * as jpeg from 'https://unpkg.com/@jsquash/jpeg@latest?module';
-import * as jxl from 'https://unpkg.com/@jsquash/jxl@latest?module';
-import * as png from 'https://unpkg.com/@jsquash/png@latest?module';
-import * as webp from 'https://unpkg.com/@jsquash/webp@latest?module';
+import * as avif from 'https://esm.sh/@jsquash/avif@2.1.2';
+import * as jpeg from 'https://esm.sh/@jsquash/jpeg@1.6.1';
+import * as jxl from 'https://esm.sh/@jsquash/jxl@1.3.1';
+import * as png from 'https://esm.sh/@jsquash/png@3.1.2';
+import * as webp from 'https://esm.sh/@jsquash/webp@1.6.0';
 
 async function decode (sourceType, fileBuffer) {
   switch (sourceType) {

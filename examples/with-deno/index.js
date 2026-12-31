@@ -1,11 +1,11 @@
 /**
  * To run this example with Deno, run the following command:
- * deno run --allow-net --allow-read --allow-write index.js
+ * deno run --allow-import --allow-net --allow-read --allow-write index.js
  *
  * Note: Requires Deno versions greater than v1.39.0, which introduced the ImageData Web API
  */
-import { decode } from 'https://unpkg.com/@jsquash/jpeg@latest?module';
-import { encode } from 'https://unpkg.com/@jsquash/webp@latest?module';
+import { decode } from 'https://esm.sh/@jsquash/jpeg@1.6.1';
+import { encode } from 'https://esm.sh/@jsquash/webp@1.6.0';
 
 const jpegBuffer = await Deno.readFile('example.jpg');
 const imageData = await decode(jpegBuffer);
