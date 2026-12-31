@@ -15,9 +15,13 @@ npm install --save @jsquash/jpeg
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 2 runs in Chrome 93+, Firefox 92+ and Safari 15.4+.
+
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer, options?: DecodeOptions): Promise<ImageData>
 
@@ -72,33 +76,37 @@ const rawImageData = await loadImage('/example.png');
 const jpegBuffer = await encode(rawImageData);
 ```
 
-## Manual WASM initialisation (not recommended)
+## Where the Wasm comes from
 
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
+- **Browsers** fetch the Wasm next to the package.
+- **Node.js, Deno and Bun** read `mozjpeg_enc.wasm` and `mozjpeg_dec.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/jpeg/encode` or `@jsquash/jpeg/decode`, because `@jsquash/jpeg` adds both Wasm files to your Worker.
 
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
+Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
-The `encode` and `decode` modules both export an `init` function that can be used to manually load the wasm module.
+1. Keep `@jsquash/jpeg` external, so Node.js reads the files itself.
+2. Read the files yourself and pass them to `init({ module })`.
 
-```js
-import decode, { init as initJpegDecode } from '@jsquash/jpeg/decode';
+### init(options?: InitOptions): Promise<void>
 
-initJpegDecode(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
-const image = await fetch('./image.jpeg').then(res => res.arrayBuffer()).then(decode);
-```
-
-You can also pass custom options to the `init` function to customise the behaviour of the module. See the [Emscripten documentation](https://emscripten.org/docs/api_reference/module.html#Module) for more information.
+`encode` and `decode` each have their own `init`. Call it to load a Wasm file you choose, for example in a bundled server or an edge runtime other than Cloudflare Workers:
 
 ```js
-import decode, { init as initJpegDecode } from '@jsquash/jpeg/decode';
+import encode, { init as initEncode } from '@jsquash/jpeg/encode';
+import decode, { init as initDecode } from '@jsquash/jpeg/decode';
 
-initJpegDecode(null, {
-  // Customise the path to load the wasm file
-  locateFile: (path, prefix) => `https://example.com/${prefix}/${path}`,
-});
-const image = await fetch('./image.jpeg').then(res => res.arrayBuffer()).then(decode);
+// Compiled from @jsquash/jpeg/codec/enc/mozjpeg_enc.wasm
+await initEncode({ module: encoderModule });
+// Compiled from @jsquash/jpeg/codec/dec/mozjpeg_dec.wasm
+await initDecode({ module: decoderModule });
 ```
+
+#### options
+Type: `object`
+  - `module`: a compiled `WebAssembly.Module`. If you have bytes, call `await WebAssembly.compile(bytes)` first.
+  - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only.
+
+If you call `encode` or `decode` while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
 
 ## Known Issues
 
