@@ -58,7 +58,7 @@ enc/avif_enc_simd.js: enc/avif_enc.cpp $(ENC_SOURCES)
 		LIBAOM_FLAGS="$(SIMD_LIBAOM_FLAGS)" \
 		LIBAOM_BUILD_TYPE=$(SIMD_LIBAOM_BUILD_TYPE)
 
-enc/avif_enc_mt_simd.js: enc/avif_enc.cpp $(ENC_SOURCES)
+enc/avif_enc_mt_simd.js: enc/avif_enc.cpp threads.js $(ENC_SOURCES)
 	$(MAKE) -f encoder.Makefile OUT_JS=$@ \
 		BUILD_FLAGS="$(SIMD_FLAGS) -pthread" \
 		LIBAOM_FLAGS="$(SIMD_LIBAOM_FLAGS)" \
