@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://jsquash.netlify.app',
+  site: 'https://getjsquash.netlify.app',
   compressHTML: true, // The default drops the space between a line of text and a link
   build: { inlineStylesheets: 'always' },
   vite: {
