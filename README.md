@@ -71,6 +71,8 @@ The same code runs in Deno and Bun. Deno needs `--allow-read` to load the Wasm, 
 
 If you bundle your server with esbuild, Rollup or Vite SSR, keep the jSquash packages external. If you can't, pass the Wasm to `init({ module })`. Each package's README names the files.
 
+Check out the [with Node.js](/examples/with-node) example for a working demo.
+
 ## Usage in Cloudflare Workers
 
 Wrangler bundles the Wasm when it builds your Worker. Import from `/encode` or `/decode` to leave out the Wasm you don't use.
