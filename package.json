@@ -11,6 +11,7 @@
     "test": "pnpm --filter integration-tests test",
     "lint": "prettier -l \"packages/**/*.{js,ts}\" \"shared/**/*.ts\" \"test/**/*.ts\" && eslint \"packages/**/*.{js,ts}\"",
     "format": "prettier -lw \"packages/**/*.{js,ts}\" \"shared/**/*.ts\" \"test/**/*.ts\"",
+    "website": "pnpm --dir website dev",
     "release": "pnpm run build && pnpm run test && pnpm publish -r"
   },
   "license": "Apache-2.0",

@@ -1,0 +1,125 @@
+---
+const { id, name } = Astro.props;
+---
+
+<li data-format={id} data-state="idle">
+  <button type="button" aria-pressed="false" disabled>
+    <span class="name"><span data-name>{name}</span> <small data-time></small></span>
+    <span data-size></span>
+    <span data-change></span>
+    <span class="track"><span data-bar></span></span>
+  </button>
+  {
+    id !== 'original' && (
+      <a hidden aria-label={`Download ${name}`} title={`Download ${name}`}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+        </svg>
+      </a>
+    )
+  }
+</li>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.25rem;
+    align-items: center;
+  }
+  li button {
+    display: grid;
+    grid-template-columns: 1fr auto 3.75rem;
+    gap: 0.35rem 0.5rem;
+    padding: 0.5rem 0.6rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  li button:disabled {
+    cursor: default;
+  }
+  li button:enabled:hover,
+  li button[aria-pressed='true'] {
+    background: var(--selected);
+  }
+  .name {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  [data-time] {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-size],
+  [data-change] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-change] {
+    color: var(--muted);
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  [data-bar] {
+    display: block;
+    height: 100%;
+    background: var(--kiwi);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 0.4s ease-out;
+  }
+  li[data-format='original'] [data-bar] {
+    background: var(--muted);
+  }
+  li[data-larger] [data-bar] {
+    background: var(--skin);
+  }
+  li[data-state='busy'] .track {
+    animation: busy 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes busy {
+    to {
+      opacity: 0.35;
+    }
+  }
+  li a {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    border-radius: 8px;
+    color: var(--accent);
+  }
+  li a[hidden] {
+    display: none;
+  }
+  li a:hover {
+    background: var(--selected);
+  }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 760px) {
+    li button {
+      grid-template-columns: 1fr auto 3rem;
+      column-gap: 0.35rem;
+    }
+  }
+</style>
