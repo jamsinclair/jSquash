@@ -135,6 +135,8 @@ If you call `encode` or `decode` while its `init` is still running, it waits. If
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
+With Vite 7, set [`worker.format` to `'es'`](https://github.com/jamsinclair/jSquash#issues-with-vite-7-and-web-workers), or the build fails when your worker imports this package.
+
 Browsers without multithreading or SIMD fall back to one thread. So does a page that can't load the encoder's worker file.
 
 ### Node.js, Deno and Bun
