@@ -21,7 +21,7 @@ import type { AVIFModule } from './codec/enc/avif_enc.js';
 
 import { defaultOptions } from './meta.js';
 import { initEmscriptenModule } from './utils.js';
-import { threads } from 'wasm-feature-detect';
+import { simd, threads } from 'wasm-feature-detect';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<AVIFModule>;
@@ -54,26 +54,26 @@ export async function init(
     actualOptions = module as unknown as Partial<EmscriptenWasm.ModuleOpts>;
   }
 
+  emscriptenModule = initEmscriptenModule(
+    await loadFactory(!!actualModule),
+    actualModule,
+    actualOptions,
+  );
+  return emscriptenModule;
+}
+
+async function loadFactory(hasModule: boolean) {
+  // A module passed to init is always the single-threaded SIMD build
+  if (hasModule) return (await import('./codec/enc/avif_enc_simd.js')).default;
+  if (!(await simd())) return (await import('./codec/enc/avif_enc.js')).default;
   if (
     !isRunningInNode() &&
     !isRunningInCloudflareWorker() &&
     (await threads())
   ) {
-    const avifEncoder = await import('./codec/enc/avif_enc_mt.js');
-    emscriptenModule = initEmscriptenModule(
-      avifEncoder.default,
-      actualModule,
-      actualOptions,
-    );
-    return emscriptenModule;
+    return (await import('./codec/enc/avif_enc_mt_simd.js')).default;
   }
-  const avifEncoder = await import('./codec/enc/avif_enc.js');
-  emscriptenModule = initEmscriptenModule(
-    avifEncoder.default,
-    actualModule,
-    actualOptions,
-  );
-  return emscriptenModule;
+  return (await import('./codec/enc/avif_enc_simd.js')).default;
 }
 
 export default async function encode(data: ImageData): Promise<ArrayBuffer>;
