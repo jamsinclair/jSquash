@@ -2,11 +2,29 @@
 
 > Collection of WebAssembly image codecs for browsers and JavaScript servers, derived from the [Squoosh App](https://github.com/GoogleChromeLabs/squoosh)
 
-The aim of this library is to provide an easy experience to encode, decode and modify images with the tools you know and love from Squoosh in browsers, Web Workers, Node.js, Deno, Bun and Cloudflare Workers.
+The aim of this library is to provide an easy experience to encode, decode and modify images with the tools you know and love from Squoosh.
 
 The name jSquash combines jQuery and Squoosh, because browser support is the focus of these packages.
 
 If you only need Node.js, look at [Sharp](https://github.com/lovell/sharp) too. It uses native code instead of WebAssembly.
+
+## Works without setup
+
+The latest version of each package runs as is in:
+
+- Browsers and Web Workers
+- Node.js 20+, Deno and Bun
+- Cloudflare Workers
+
+Import a function and call it. jSquash loads the Wasm on first use, so you no longer need to call `init` or point to a `.wasm` file. If you [bundle your server](#usage-in-nodejs), you may need one extra step.
+
+```js
+import { decode } from '@jsquash/jpeg';
+import { encode } from '@jsquash/webp';
+
+const imageData = await decode(jpegBuffer);
+const webpBuffer = await encode(imageData);
+```
 
 ## Differences with Squoosh
 
@@ -27,10 +45,6 @@ If you only need Node.js, look at [Sharp](https://github.com/lovell/sharp) too. 
 - ...more to come
 
 ⚠️ All packages are ES modules. If your build environment still relies on CommonJS, you may need to transpile them.
-
-## Usage
-
-Import a function and call it. The Wasm loads on first use with no setup in browsers, Node.js 20+, Deno, Bun and Cloudflare Workers.
 
 ## Usage in the Browser
 
