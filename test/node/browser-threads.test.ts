@@ -1,5 +1,5 @@
 import test from 'ava';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { Worker as NodeWorker } from 'node:worker_threads';
 
 // Runs the browser builds of the threaded encoders, with Node.js workers in
@@ -89,12 +89,19 @@ test('avif and jxl give webpack different names for their workers', async (t) =>
   t.deepEqual(names, ['jsquash-avif-worker', 'jsquash-jxl-worker']);
 });
 
-test('the oxipng worker imports a file that webpack can resolve', async (t) => {
-  const snippets = packageFile('oxipng/codec/pkg-parallel/snippets/');
-  const [folder] = await readdir(snippets);
-  const helpers = new URL(`${folder}/src/workerHelpers.js`, snippets);
-  const source = await readFile(helpers, 'utf8');
-  const file = source.match(/await import\('([^']+)'\)/)?.[1] ?? '';
-  t.regex(file, /\.js$/);
-  await t.notThrowsAsync(readFile(new URL(file, helpers)));
+test('the oxipng worker never leads back to a file that starts it', async (t) => {
+  // Turbopack hangs on that loop, and webpack needs full file names
+  const seen = new Set<string>();
+  const visit = async (url: URL): Promise<void> => {
+    if (seen.has(url.href)) return;
+    seen.add(url.href);
+    const source = await readFile(url, 'utf8');
+    t.notRegex(source, /new Worker\(/, url.href);
+    const imports = source.matchAll(/(?:from |import\()'(\.[^']+)'/g);
+    await Promise.all(
+      [...imports].map(([, file]) => visit(new URL(file, url))),
+    );
+  };
+  await visit(packageFile('oxipng/thread-worker.js'));
+  t.is(seen.size, 3);
 });

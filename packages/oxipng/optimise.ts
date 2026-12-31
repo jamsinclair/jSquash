@@ -20,6 +20,7 @@
 import type { InitInput } from './codec/pkg/squoosh_oxipng.js';
 import { createOptimise, Codec } from './optimise.core.js';
 import { threads } from './features.js';
+import { setCreateWorker } from './threads.js';
 
 async function loadSingle(module: InitInput | undefined): Promise<Codec> {
   const {
@@ -30,6 +31,14 @@ async function loadSingle(module: InitInput | undefined): Promise<Codec> {
   await init({ module_or_path: module });
   return { optimise, optimise_raw };
 }
+
+// Keep the URL inside new Worker(). Bundlers look for that pattern.
+setCreateWorker(
+  () =>
+    new Worker(new URL('./thread-worker.js', import.meta.url), {
+      type: 'module',
+    }),
+);
 
 let threaded: Promise<Codec> | undefined;
 

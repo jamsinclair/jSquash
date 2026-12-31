@@ -31,7 +31,7 @@
 
 ### Fixes
 
-- Fixes webpack failing to build the multithreaded code with its default settings
+- Fixes webpack and Turbopack failing to build the multithreaded code. Turbopack hung without an error.
 
 ## @jsquash/oxipng@2.3.0
 
