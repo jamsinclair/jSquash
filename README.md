@@ -10,13 +10,13 @@ If you only need Node.js, look at [Sharp](https://github.com/lovell/sharp) too. 
 
 ## Works without setup
 
-The latest version of each package runs as is in:
+You can use the latest version of each package as is in:
 
 - Browsers and Web Workers
 - Node.js 20+, Deno and Bun
 - Cloudflare Workers
 
-Import a function and call it. jSquash loads the Wasm on first use, so you no longer need to call `init` or point to a `.wasm` file. If you [bundle your server](#usage-in-nodejs), you may need one extra step.
+Import a function and call it. You no longer need to call `init` or point to a `.wasm` file, because jSquash loads the Wasm on first use. If you bundle your server with esbuild, Rollup or Vite SSR, [keep the packages external](#usage-in-nodejs).
 
 ```js
 import { decode } from '@jsquash/jpeg';
