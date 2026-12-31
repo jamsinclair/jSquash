@@ -95,7 +95,11 @@ If you call `optimise` while `init` is still running, it waits. If loading fails
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-Browsers without multithreading fall back to one thread. Cloudflare Workers use one thread too.
+With Vite 7, set [`worker.format` to `'es'`](https://github.com/jamsinclair/jSquash#issues-with-vite-7-and-web-workers), or the build fails when your worker imports this package.
+
+Browsers without multithreading fall back to one thread. So does a page that can't load the worker files. Cloudflare Workers use one thread too.
+
+Rollup builds that use `@web/rollup-plugin-import-meta-assets` run `optimise` on one thread, because the plugin doesn't bundle the worker's imports.
 
 ### Node.js, Deno and Bun
 

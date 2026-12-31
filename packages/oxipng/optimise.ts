@@ -82,7 +82,8 @@ const core = createOptimise(({ module }) => {
     hasHardwareConcurrency &&
     threads()
   ) {
-    return loadThreaded();
+    // Some bundlers copy the worker file without the file it imports
+    return loadThreaded().catch(() => loadSingle(module));
   }
   return loadSingle(module);
 });

@@ -145,6 +145,28 @@ export default defineConfig({
 })
 ```
 
+### Issues with Vite 7 and Web Workers
+
+If you import `@jsquash/avif`, `@jsquash/jxl`, `@jsquash/oxipng` or `@jsquash/webp` in your own Web Worker, the build fails with this error:
+
+```
+Invalid value "iife" for option "worker.format" - UMD and IIFE output formats are not supported for code-splitting builds.
+```
+
+Set the worker format to `es` in your `vite.config.js` file:
+
+```js
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  worker: {
+    format: 'es'
+  }
+})
+```
+
+Vite 8 builds these packages without it.
+
 ### Issues with Nuxt build environments
 
 This may present itself as a `Cannot find module` error. This is likely because Nuxt is anticipating third party modules to be in the CommonJS format.
