@@ -182,40 +182,46 @@ qoiEncodeInit('codec.wasm');
 qoiEncodeInit({ threads: 4 });
 
 webpDecodeInit();
-webpDecodeInit(MODULE);
-webpDecodeInit(moduleOrUndefined);
+webpDecodeInit({});
+webpDecodeInit({ module: MODULE });
+webpDecodeInit({ module: moduleOrUndefined });
 webpDecodeInit(options);
-webpDecodeInit(MODULE, options);
-webpDecodeInit(null, options);
+webpDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+webpDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+webpDecodeInit(MODULE, {});
+// @ts-expect-error removed option
 webpDecodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 webpDecodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-webpDecodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 webpDecodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 webpDecodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-webpDecodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error webp has no threads
+webpDecodeInit({ threads: 4 });
 
 webpEncodeInit();
-webpEncodeInit(MODULE);
-webpEncodeInit(moduleOrUndefined);
+webpEncodeInit({});
+webpEncodeInit({ module: MODULE });
+webpEncodeInit({ module: moduleOrUndefined });
 webpEncodeInit(options);
-webpEncodeInit(MODULE, options);
-webpEncodeInit(null, options);
+webpEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+webpEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+webpEncodeInit(MODULE, {});
+// @ts-expect-error removed option
 webpEncodeInit({ wasmBinary: new Uint8Array() });
 // @ts-expect-error locateFile must be a function
 webpEncodeInit({ locateFile: 123 });
-// @ts-expect-error wasmBinary must be bytes
-webpEncodeInit({ wasmBinary: 'codec.wasm' });
 // @ts-expect-error misspelt option
 webpEncodeInit({ locatefile: options.locateFile });
-// @ts-expect-error a path is not a module
+// @ts-expect-error a path is not an options object
 webpEncodeInit('codec.wasm');
-// @ts-expect-error locateFile must be a function
-webpEncodeInit(MODULE, { locateFile: 123 });
+// @ts-expect-error webp has no threads
+webpEncodeInit({ threads: 4 });
 
 oxipngInit();
 oxipngInit({ module: MODULE });
