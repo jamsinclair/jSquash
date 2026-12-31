@@ -117,7 +117,7 @@ await initDecode({ module: decoderModule });
 #### options
 Type: `object`
   - `module`: a compiled `WebAssembly.Module`. If you have bytes, call `await WebAssembly.compile(bytes)` first. A custom module runs on one thread.
-  - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only.
+  - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only. `encode` doesn't use it for its worker file, because browsers block workers from another origin.
   - `threads`: the number of threads for `encode` in Node.js, Deno and Bun. See [below](#nodejs-deno-and-bun).
 
 If you call `encode` while `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
@@ -133,7 +133,7 @@ If you call `encode` while `init` is still running, it waits. If loading fails, 
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-Browsers without multithreading or SIMD fall back to one thread.
+Browsers without multithreading or SIMD fall back to one thread. So does a page that can't load the encoder's worker file.
 
 ### Node.js, Deno and Bun
 
@@ -147,6 +147,7 @@ const avifBuffer = await encode(rawImageData);
 ```
 
 - Call `init` once, before `encode`. You can't change the number of threads after they start.
+- You can use up to 64 threads. If you ask for more, you get 64.
 - The encoded bytes differ from a single-threaded encode. In our test, the file was 0.1% bigger.
 - `encode` still blocks the thread that calls it. In a server, call it from a [worker thread](https://nodejs.org/api/worker_threads.html).
 - If you bundle your server with esbuild, Rollup or Vite SSR, keep `@jsquash/avif` external. The threads load their own files from the package.
