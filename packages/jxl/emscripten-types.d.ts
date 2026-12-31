@@ -12,6 +12,8 @@ export declare namespace EmscriptenWasm {
   interface ModuleOpts {
     mainScriptUrlOrBlob?: string;
     noInitialRun?: boolean;
+    threads?: number;
+    createWorker?: () => unknown;
     wasmBinary?: ArrayBuffer | Uint8Array;
     locateFile?:
       ((path: string) => string) | ((path: string, prefix: string) => string);

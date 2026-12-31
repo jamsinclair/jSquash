@@ -24,6 +24,8 @@ import { simd, threads } from 'wasm-feature-detect';
 import { initEmscriptenModule } from './utils.js';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
+type Factory = EmscriptenWasm.ModuleFactory<JXLModule>;
+
 let emscriptenModule: Promise<JXLModule>;
 
 const isRunningInNode = () =>
@@ -54,35 +56,63 @@ export async function init(
     actualOptions = module as unknown as Partial<EmscriptenWasm.ModuleOpts>;
   }
 
+  emscriptenModule = loadFactory(!!actualModule).then((factory) =>
+    initEmscriptenModule(factory, actualModule, actualOptions),
+  );
+  return emscriptenModule;
+}
+
+async function loadFactory(hasModule: boolean): Promise<Factory> {
+  // A module passed to init is always the single-threaded SIMD build
+  if (hasModule) return loadSingle();
+  if (!(await simd())) return (await import('./codec/enc/jxl_enc.js')).default;
   if (
     !isRunningInNode() &&
     !isRunningInCloudflareWorker() &&
     (await threads())
   ) {
-    if (await simd()) {
-      const jxlEncoder = await import('./codec/enc/jxl_enc_mt_simd.js');
-      emscriptenModule = initEmscriptenModule(
-        jxlEncoder.default,
-        actualModule,
-        actualOptions,
+    const { default: factory } = await import('./codec/enc/jxl_enc_mt_simd.js');
+    return (options) =>
+      startThreaded(factory, options).catch(async () =>
+        (await loadSingle())(options),
       );
-      return emscriptenModule;
-    }
-    const jxlEncoder = await import('./codec/enc/jxl_enc_mt.js');
-    emscriptenModule = initEmscriptenModule(
-      jxlEncoder.default,
-      actualModule,
-      actualOptions,
-    );
-    return emscriptenModule;
   }
-  const jxlEncoder = await import('./codec/enc/jxl_enc.js');
-  emscriptenModule = initEmscriptenModule(
-    jxlEncoder.default,
-    actualModule,
-    actualOptions,
-  );
-  return emscriptenModule;
+  return loadSingle();
+}
+
+const loadSingle = async () =>
+  (await import('./codec/enc/jxl_enc_simd.js')).default;
+
+// Keep the URL inside new Worker(). Bundlers look for that pattern.
+const createWorker = () =>
+  new Worker(new URL('./codec/enc/jxl_enc_mt_simd.js', import.meta.url), {
+    type: 'module',
+    name: 'em-pthread',
+  });
+
+// The codec JS waits forever for a worker that can't start, so reject instead
+async function startThreaded(
+  factory: Factory,
+  options?: EmscriptenWasm.ModuleOpts,
+): Promise<JXLModule> {
+  const workers: Worker[] = [];
+  try {
+    return await new Promise<JXLModule>((resolve, reject) => {
+      factory({
+        ...options,
+        threads: navigator.hardwareConcurrency,
+        createWorker() {
+          const worker = createWorker();
+          workers.push(worker);
+          worker.addEventListener('error', reject);
+          return worker;
+        },
+      }).then(resolve, reject);
+    });
+  } catch (error) {
+    workers.forEach((worker) => worker.terminate());
+    throw error;
+  }
 }
 
 export default async function encode(

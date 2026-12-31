@@ -1,95 +1,51 @@
-CODEC_URL = https://github.com/libjxl/libjxl.git
-CODEC_VERSION = 9f544641ec83f6abd9da598bdd08178ee8a003e0
-CODEC_DIR = node_modules/jxl
-CODEC_BUILD_ROOT := $(CODEC_DIR)/build
-CODEC_MT_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt
-CODEC_MT_SIMD_BUILD_DIR := $(CODEC_BUILD_ROOT)/mt-simd
-ENVIRONMENT = web,worker
+# libjxl v0.13.0
+export LIBJXL_URL = https://github.com/libjxl/libjxl.git
+export LIBJXL_COMMIT = 5a7da83447212fe4900fc29ce97430b881caa67e
 
-PRE_JS = pre.js
-OUT_JS = enc/jxl_enc.js enc/jxl_enc_mt.js enc/jxl_enc_mt_simd.js dec/jxl_dec.js
-OUT_WASM = $(OUT_JS:.js=.wasm)
-OUT_WORKER = $(OUT_JS:.js=.worker.js)
+export BUILD_DIR = node_modules/build
+export LIBJXL_DIR = node_modules/libjxl
+SOURCES = $(LIBJXL_DIR)/.fetched
+
+# The decoder only returns pixels. It skips the code that rebuilds JPEG files
+# and reads metadata, which saves about 60 KB with brotli.
+DEC_CMAKE_FLAGS = -DJPEGXL_ENABLE_TRANSCODE_JPEG=0 -DJPEGXL_ENABLE_BOXES=0
+
+OUTPUTS = \
+	enc/jxl_enc.js \
+	enc/jxl_enc_simd.js \
+	enc/jxl_enc_mt_simd.js \
+	dec/jxl_dec.js \
+	dec/jxl_dec_simd.js
 
 .PHONY: all clean
 
-all: $(OUT_JS)
+all: $(OUTPUTS)
 
-# Define dependencies for all variations of build artifacts.
-$(filter enc/%,$(OUT_JS)): enc/jxl_enc.cpp
-$(filter dec/%,$(OUT_JS)): dec/jxl_dec.cpp
+enc/jxl_enc.js: enc/jxl_enc.cpp $(SOURCES)
+	$(MAKE) -f build.Makefile OUT_JS=$@ OUT_CPP=$<
 
-# For single-threaded build, we compile with threads enabled, but then just don't use them nor link them in.
-enc/jxl_enc.js enc/jxl_enc_mt.js dec/jxl_dec.js: CODEC_BUILD_DIR:=$(CODEC_MT_BUILD_DIR)
-enc/jxl_enc_mt_simd.js: CODEC_BUILD_DIR:=$(CODEC_MT_SIMD_BUILD_DIR)
+enc/jxl_enc_simd.js: enc/jxl_enc.cpp $(SOURCES)
+	$(MAKE) -f build.Makefile OUT_JS=$@ OUT_CPP=$< SIMD=1
 
-enc/jxl_enc.js dec/jxl_dec.js: $(CODEC_MT_BUILD_DIR)/lib/libjxl.a
-enc/jxl_enc_mt.js: $(CODEC_MT_BUILD_DIR)/lib/libjxl.a $(CODEC_MT_BUILD_DIR)/lib/libjxl_threads.a
-enc/jxl_enc_mt_simd.js: $(CODEC_MT_SIMD_BUILD_DIR)/lib/libjxl.a $(CODEC_MT_SIMD_BUILD_DIR)/lib/libjxl_threads.a
+enc/jxl_enc_mt_simd.js: enc/jxl_enc.cpp threads.js $(SOURCES)
+	$(MAKE) -f build.Makefile OUT_JS=$@ OUT_CPP=$< SIMD=1 THREADS=1
 
-# Disable errors on deprecated SIMD intrinsics.
-# JPEG-XL & Highway need to catch up, once they do, we can remove this suppression.
-export CXXFLAGS += -Wno-deprecated-declarations
+# -Os makes this build four times slower on lossy images, but not the SIMD one
+dec/jxl_dec.js: dec/jxl_dec.cpp $(SOURCES)
+	$(MAKE) -f build.Makefile OUT_JS=$@ OUT_CPP=$< CMAKE_FLAGS="$(DEC_CMAKE_FLAGS)"
 
-# Compile multithreaded wrappers with -pthread.
-enc/jxl_enc_mt.js enc/jxl_enc_mt_simd.js: CXXFLAGS+=-pthread
+dec/jxl_dec_simd.js: dec/jxl_dec.cpp $(SOURCES)
+	$(MAKE) -f build.Makefile OUT_JS=$@ OUT_CPP=$< SIMD=1 \
+		BUILD_FLAGS=-Os CMAKE_FLAGS="$(DEC_CMAKE_FLAGS)"
 
-$(OUT_JS):
-	$(CXX) \
-		$(CXXFLAGS) \
-		$(LDFLAGS) \
-		-I $(CODEC_DIR) \
-		-I $(CODEC_DIR)/lib \
-		-I $(CODEC_DIR)/lib/include \
-		-I $(CODEC_BUILD_DIR)/lib/include \
-		-I $(CODEC_DIR)/third_party/highway \
-		-I $(CODEC_DIR)/third_party/skcms \
-		--pre-js $(PRE_JS) \
-		--bind \
-		-s ENVIRONMENT=$(ENVIRONMENT) \
-		-s EXPORT_ES6=1 \
-		-s DYNAMIC_EXECUTION=0 \
-		-s MODULARIZE=1 \
-		-o $@ \
-		$+ \
-		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlidec-static.a \
-		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlienc-static.a \
-		$(CODEC_BUILD_DIR)/third_party/brotli/libbrotlicommon-static.a \
-		$(CODEC_BUILD_DIR)/third_party/libskcms.a \
-		$(CODEC_BUILD_DIR)/third_party/highway/libhwy.a
-
-%/lib/libjxl.a: %/Makefile
-	$(MAKE) -C $(<D) jxl-static
-
-%/lib/libjxl_threads.a: %/Makefile
-	$(MAKE) -C $(<D) jxl_threads-static
-
-# Enable SIMD on a SIMD build.
-$(CODEC_MT_SIMD_BUILD_DIR)/Makefile: CXXFLAGS+=-msimd128
-
-%/Makefile: $(CODEC_DIR)/CMakeLists.txt
-	emcmake cmake \
-	$(CMAKE_FLAGS) \
-	-DBUILD_SHARED_LIBS=0 \
-	-DJPEGXL_ENABLE_BENCHMARK=0 \
-	-DJPEGXL_ENABLE_EXAMPLES=0 \
-	-DBUILD_TESTING=0 \
-	-DCMAKE_CROSSCOMPILING_EMULATOR=node \
-	-B $(@D) \
-	$(<D)
-	emcc -Wall -O3 -o $(CODEC_DIR)/third_party/skcms/skcms.cc.o -I$(CODEC_DIR)/third_party/skcms -c $(CODEC_DIR)/third_party/skcms/skcms.cc
-	llvm-ar rc $(CODEC_BUILD_DIR)/third_party/libskcms.a $(CODEC_DIR)/third_party/skcms/skcms.cc.o
-	rm $(CODEC_DIR)/third_party/skcms/skcms.cc.o
-
-$(CODEC_DIR)/CMakeLists.txt:
-	$(RM) -r $(@D)
+$(LIBJXL_DIR)/.fetched:
 	git init $(@D)
-	git -C $(@D) fetch $(CODEC_URL) $(CODEC_VERSION) --depth 1
+	git -C $(@D) fetch --depth 1 $(LIBJXL_URL) $(LIBJXL_COMMIT)
 	git -C $(@D) checkout FETCH_HEAD
-	git -C $(@D) submodule update --init --depth 1 --recursive --jobs `nproc`
+	git -C $(@D) submodule update --init --depth 1 \
+		third_party/brotli third_party/highway third_party/skcms
+	touch $@
 
 clean:
-	$(RM) $(OUT_JS) $(OUT_WASM) $(OUT_WORKER)
-	$(MAKE) -C $(CODEC_BUILD_DIR) clean
-	$(MAKE) -C $(CODEC_MT_BUILD_DIR) clean
-	$(MAKE) -C $(CODEC_MT_SIMD_BUILD_DIR) clean
+	$(RM) $(OUTPUTS) $(OUTPUTS:.js=.wasm)
+	$(RM) -r $(BUILD_DIR)
