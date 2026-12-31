@@ -1,4 +1,5 @@
-CODEC_URL = https://github.com/webmproject/libwebp/archive/d2e245ea9e959a5a79e1db0ed2085206947e98f2.tar.gz
+CODEC_VERSION = 1.6.0
+CODEC_URL = https://github.com/webmproject/libwebp/archive/refs/tags/v$(CODEC_VERSION).tar.gz
 CODEC_DIR = node_modules/libwebp
 CODEC_BUILD_ROOT := $(CODEC_DIR)/build
 CODEC_BASELINE_BUILD_DIR := $(CODEC_BUILD_ROOT)/baseline
@@ -18,6 +19,10 @@ $(filter enc/%,$(OUT_JS)): enc/webp_enc.o
 $(filter dec/%,$(OUT_JS)): dec/webp_dec.o
 enc/webp_enc.js dec/webp_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebp.a
 enc/webp_enc_simd.js: $(CODEC_SIMD_BUILD_DIR)/libwebp.a
+# The encoder needs libsharpyuv, a separate library since libwebp 1.3.0.
+# Keep it after libwebp.a in the link order.
+enc/webp_enc.js: $(CODEC_BASELINE_BUILD_DIR)/libsharpyuv.a
+enc/webp_enc_simd.js: $(CODEC_SIMD_BUILD_DIR)/libsharpyuv.a
 
 $(OUT_JS):
 	$(LD) \
@@ -38,16 +43,27 @@ $(OUT_JS):
 		-o $@ \
 		$<
 
-%/libwebp.a: %/Makefile
+# One CMake invocation produces both archives.
+%/libwebp.a %/libsharpyuv.a: %/Makefile
 	$(MAKE) -C $(@D)
 
-# Enable SIMD on a SIMD build.
-$(CODEC_SIMD_BUILD_DIR)/Makefile: CMAKE_FLAGS+=-DWEBP_ENABLE_SIMD=1
+# Enable SIMD on a SIMD build. libwebp 1.6.0 needs help to pick the right extensions:
+# - WEBP_HAVE_SSE2: its CMake check skips SSE2 on Emscripten. Remove this once a
+#   release includes https://github.com/webmproject/libwebp/commit/453a18c4
+# - -U__AVX2__: the AVX2 sources don't compile with Emscripten 4.0.16, and libwebp
+#   doesn't use them in wasm builds.
+# - DONT_USE_COMBINED_SHANNON_ENTROPY_SSE2_FUNC: the SSE2 version is slower than
+#   the C one in wasm. Check if lossless still needs this when updating libwebp.
+# Emscripten 5.0.4+ also needs -DEMSCRIPTEN here, or libwebp builds without
+# errors but doesn't use any of its SIMD code.
+SIMD_CFLAGS = -msimd128 -msse4.1 -DWEBP_HAVE_SSE2 -U__AVX2__ \
+	-DDONT_USE_COMBINED_SHANNON_ENTROPY_SSE2_FUNC
+$(CODEC_SIMD_BUILD_DIR)/Makefile: CMAKE_FLAGS+=-DWEBP_ENABLE_SIMD=1 -DCMAKE_C_FLAGS="$(CFLAGS) $(SIMD_CFLAGS)"
 
 %/Makefile: $(CODEC_DIR)/CMakeLists.txt
 	emcmake cmake \
 		$(CMAKE_FLAGS) \
-		-DCMAKE_DISABLE_FIND_PACKAGE_Threads=1 \
+		-DWEBP_USE_THREAD=0 \
 		-DWEBP_BUILD_ANIM_UTILS=0 \
 		-DWEBP_BUILD_CWEBP=0 \
 		-DWEBP_BUILD_DWEBP=0 \
