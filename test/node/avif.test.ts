@@ -371,6 +371,36 @@ test('encodes lossless (YUV444) even with conflicting subsample option', async (
   );
 });
 
+test('encodes data from a view into a larger buffer', async (t) => {
+  const [encodeWasmModule, decodeWasmModule] = await Promise.all([
+    importWasmModule('node_modules/@jsquash/avif/codec/enc/avif_enc.wasm'),
+    importWasmModule('node_modules/@jsquash/avif/codec/dec/avif_dec.wasm'),
+  ]);
+  await Promise.all([
+    initEncode(encodeWasmModule),
+    initDecode(decodeWasmModule),
+  ]);
+
+  const size = { width: 2, height: 1 };
+  const pixels = new Uint8ClampedArray([10, 20, 30, 255, 40, 50, 60, 255]);
+  const larger = new Uint8ClampedArray(pixels.length + 8).fill(99);
+  larger.set(pixels, 4);
+  const encoded = await encode(
+    { data: larger.subarray(4, 12), ...size, colorSpace: 'srgb' },
+    { lossless: true },
+  );
+  t.deepEqual((await decode(encoded))?.data, pixels);
+
+  const pixels10 = new Uint16Array([100, 200, 300, 1023, 400, 500, 600, 1023]);
+  const larger10 = new Uint16Array(pixels10.length + 8).fill(99);
+  larger10.set(pixels10, 4);
+  const encoded10 = await encode(
+    { data: larger10.subarray(4, 12), ...size },
+    { lossless: true, bitDepth: 10 },
+  );
+  t.deepEqual((await decode(encoded10, { bitDepth: 10 }))?.data, pixels10);
+});
+
 test('throws error for invalid bitDepth setting', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/avif/codec/enc/avif_enc.wasm',
