@@ -29,3 +29,12 @@ test('can successfully encode image', async (t) => {
   });
   t.assert(data instanceof ArrayBuffer);
 });
+
+test('rejects an empty file and garbage bytes with a decoding error', async (t) => {
+  await t.throwsAsync(decode(new ArrayBuffer(0)), {
+    message: 'Decoding error',
+  });
+  await t.throwsAsync(decode(new Uint8Array(100).fill(7).buffer), {
+    message: 'Decoding error',
+  });
+});
