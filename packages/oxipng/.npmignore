@@ -5,7 +5,7 @@ codec/**/*package.json
 *.d.ts.map
 codec/src
 codec/rust-toolchain
-codec/build.sh
+codec/*.sh
 Cargo.lock
 Cargo.toml
 tsconfig.tsbuildinfo

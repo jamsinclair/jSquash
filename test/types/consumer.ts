@@ -200,6 +200,9 @@ webpEncodeInit(MODULE, { locateFile: 123 });
 oxipngInit();
 oxipngInit({ module: MODULE });
 oxipngInit({ module: buffer });
+oxipngInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+oxipngInit({ threads: '4' });
 // @ts-expect-error misspelt option
 oxipngInit({ modul: MODULE });
 

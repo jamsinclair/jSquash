@@ -54,7 +54,7 @@ function loadThreaded(): Promise<Codec> {
   return threaded;
 }
 
-const core = createOptimise((module) => {
+const core = createOptimise(({ module }) => {
   const hasHardwareConcurrency = globalThis.navigator?.hardwareConcurrency > 1;
   const isWorker =
     typeof self !== 'undefined' &&

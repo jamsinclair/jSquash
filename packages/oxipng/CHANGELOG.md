@@ -22,6 +22,7 @@
 
 - Loads the Wasm automatically in browsers, Node.js, Deno, Bun and Cloudflare Workers. Node.js, Deno, Bun and Workers need no setup. Bundlers that don't copy the Wasm (esbuild, Rollup, Vite SSR) need the package kept external or `init({ module })`.
 - `init` is exported from the package root.
+- Multithreading in Node.js, Deno and Bun. Call `init({ threads: 4 })` before `optimise` to turn it on.
 
 ### Changes
 

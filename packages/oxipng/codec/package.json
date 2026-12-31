@@ -1,7 +1,7 @@
 {
   "name": "oxipng",
   "scripts": {
-    "build": "./build.sh && pnpm run patch-pre-script",
+    "build": "./build.sh && pnpm run patch-pre-script && ./node-threads.sh",
     "patch-pre-script": "cat pre.js >> pkg/squoosh_oxipng.js && cat pre.js >> pkg-parallel/squoosh_oxipng.js"
   },
   "type": "module"
