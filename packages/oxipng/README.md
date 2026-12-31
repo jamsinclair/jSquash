@@ -77,8 +77,11 @@ const optimised = await optimise(pngImageBuffer);
 - Calling `optimise` while `init` is still running waits for it and uses its module.
 - If loading fails, `init` rejects and the next call tries again.
 - Passing the module directly, as in `init(module)`, throws a `TypeError`.
+- To use threads in Node.js, Deno or Bun, call `init({ threads })`. See [Node.js, Deno and Bun](#nodejs-deno-and-bun).
 
 ## Activate Multithreading
+
+### Browsers
 
 By default, the optimise function will use a single thread to optimise the image. If you want to speed this up you can enable multithreading with the following.
 
@@ -87,4 +90,19 @@ By default, the optimise function will use a single thread to optimise the image
     - `Cross-Origin-Opener-Policy: same-origin`
     - `Cross-Origin-Embedder-Policy: require-corp`
 
-This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode. Threads are not used in Node.js, Deno, Bun or Cloudflare Workers, and not when you pass your own module to `init`.
+This will still only take effect in browsers that support multithreading. If the browser does not support it, it will fallback to single threaded mode. Threads are not used in Cloudflare Workers, and not when you pass your own module to `init`.
+
+### Node.js, Deno and Bun
+
+These use one thread unless you ask for more:
+
+```js
+import { init, optimise } from '@jsquash/oxipng';
+
+await init({ threads: 4 });
+const optimised = await optimise(pngImageBuffer);
+```
+
+- Call `init` once, before `optimise`. You can't change the number of threads after they start.
+- `optimise` still blocks the thread that calls it. In a server, call it from a [worker thread](https://nodejs.org/api/worker_threads.html).
+- If you bundle your server, keep `@jsquash/oxipng` external. The threads load their own files from the package.
