@@ -21,7 +21,7 @@ import type { AVIFModule } from './codec/enc/avif_enc.js';
 
 import { defaultOptions } from './meta.js';
 import { initEmscriptenModule } from './utils.js';
-import { simd, threads } from 'wasm-feature-detect';
+import { simd, threads } from './features.js';
 import type { EmscriptenWasm } from './emscripten-types.js';
 
 let emscriptenModule: Promise<AVIFModule>;
@@ -65,12 +65,8 @@ export async function init(
 async function loadFactory(hasModule: boolean) {
   // A module passed to init is always the single-threaded SIMD build
   if (hasModule) return (await import('./codec/enc/avif_enc_simd.js')).default;
-  if (!(await simd())) return (await import('./codec/enc/avif_enc.js')).default;
-  if (
-    !isRunningInNode() &&
-    !isRunningInCloudflareWorker() &&
-    (await threads())
-  ) {
+  if (!simd()) return (await import('./codec/enc/avif_enc.js')).default;
+  if (!isRunningInNode() && !isRunningInCloudflareWorker() && threads()) {
     return (await import('./codec/enc/avif_enc_mt_simd.js')).default;
   }
   return (await import('./codec/enc/avif_enc_simd.js')).default;

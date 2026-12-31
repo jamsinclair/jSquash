@@ -30,9 +30,6 @@
   },
   "type": "module",
   "sideEffects": false,
-  "dependencies": {
-    "wasm-feature-detect": "^1.2.11"
-  },
   "publishConfig": {
     "directory": "dist"
   }

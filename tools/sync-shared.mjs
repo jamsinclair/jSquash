@@ -5,7 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
   'codec.ts': ['jpeg'],
-  'features.ts': ['oxipng'],
+  'features.ts': ['avif', 'oxipng'],
   'read-wasm.node.ts': ['jpeg', 'oxipng'],
   'wasm.d.ts': ['jpeg', 'oxipng'],
 };
