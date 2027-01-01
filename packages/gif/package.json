@@ -71,6 +71,7 @@
   },
   "sideEffects": false,
   "publishConfig": {
+    "access": "public",
     "directory": "dist"
   }
 }
