@@ -1,3 +1,5 @@
+import { formatChange, formatSize, formatTime, setRow } from './rows.js';
+
 const root = document.querySelector('#demo');
 const $ = (selector) => root.querySelector(selector);
 
@@ -56,36 +58,6 @@ function formatOf(file) {
   return formats.includes(format) ? format : undefined;
 }
 
-function formatSize(bytes) {
-  return bytes < 1e6 ? `${(bytes / 1e3).toFixed(bytes < 1e4 ? 1 : 0)} kB` : `${(bytes / 1e6).toFixed(1)} MB`;
-}
-
-function formatTime(ms) {
-  return ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`;
-}
-
-function formatChange(ratio) {
-  if (ratio >= 10) return `${Math.round(ratio)}×`;
-  const percent = Math.round((ratio - 1) * 100);
-  return percent > 0 ? `+${percent}%` : `${percent}%`.replace('-', '−');
-}
-
-function setRow(format, { size = '', change = '', time = '', bar = 0, state = 'idle', url }) {
-  const row = rows.get(format);
-  row.dataset.state = state;
-  row.toggleAttribute('data-larger', bar > 1);
-  row.querySelector('[data-size]').textContent = size;
-  row.querySelector('[data-change]').textContent = change;
-  row.querySelector('[data-time]').textContent = time;
-  row.querySelector('[data-bar]').style.scale = `${Math.min(1, bar)} 1`;
-  row.querySelector('button').disabled = state !== 'done';
-  const link = row.querySelector('a');
-  if (!link) return;
-  link.hidden = !url;
-  if (url) link.href = url;
-  else link.removeAttribute('href');
-}
-
 function draw(image, format) {
   canvas.width = image.width;
   canvas.height = image.height;
@@ -114,7 +86,7 @@ async function convert() {
   const run = ++currentRun;
   results.forEach(({ url }) => url && URL.revokeObjectURL(url));
   results = new Map();
-  rows.forEach((_, format) => setRow(format, { state: 'idle' }));
+  rows.forEach((row) => setRow(row, { state: 'idle' }));
   plainSizeLabel.textContent = '';
   // Stop work left over from the previous run
   workers.forEach(({ pending }, name) => pending.size && dropWorker(name));
@@ -137,7 +109,7 @@ async function convert() {
     if (run !== currentRun) return;
 
     results.set('original', { image });
-    setRow('original', { size: formatSize(file.size), bar: 1, state: 'done' });
+    setRow(rows.get('original'), { size: formatSize(file.size), bar: 1, state: 'done' });
     draw(image, 'original');
     message.textContent = 'Loading codecs…';
 
@@ -158,7 +130,7 @@ async function convert() {
       const ok = loaded[i] && (await encode(name, image, file, run));
       if (!ok) {
         failed++;
-        setRow(name, { size: 'Failed' });
+        setRow(rows.get(name), { size: 'Failed' });
       }
     }
     if (run !== currentRun) return;
@@ -173,7 +145,7 @@ async function convert() {
 }
 
 async function encode(format, image, file, run) {
-  setRow(format, { size: '…', state: 'busy' });
+  setRow(rows.get(format), { size: '…', state: 'busy' });
   try {
     const { buffer, time, plainSize } = await call(format, 'encode', { format, image });
     if (run !== currentRun) return true;
@@ -181,7 +153,7 @@ async function encode(format, image, file, run) {
     results.set(format, { buffer, url });
     if (plainSize) plainSizeLabel.textContent = ` (${formatSize(plainSize)})`;
     const ratio = buffer.byteLength / (plainSize ?? file.size);
-    setRow(format, {
+    setRow(rows.get(format), {
       size: formatSize(buffer.byteLength),
       change: formatChange(ratio),
       time: formatTime(time),

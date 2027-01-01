@@ -11,12 +11,13 @@
   },
   "dependencies": {
     "@jsquash/avif": "^3.0.0",
-    "@jsquash/jpeg": "^2.0.0",
+    "@jsquash/gif": "^1.0.0",
+    "@jsquash/jpeg": "^2.1.0",
     "@jsquash/jxl": "^2.0.0",
     "@jsquash/oxipng": "^3.0.0",
     "@jsquash/png": "^4.0.0",
     "@jsquash/resize": "^3.0.0",
-    "@jsquash/webp": "^2.0.0",
+    "@jsquash/webp": "^2.1.0",
     "astro": "^7.5.5"
   }
 }

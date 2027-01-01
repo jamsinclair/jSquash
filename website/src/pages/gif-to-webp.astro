@@ -1,0 +1,167 @@
+---
+import { Code } from 'astro:components';
+import GifDemo from '../components/GifDemo.astro';
+import Layout from '../layouts/Layout.astro';
+import { author, licenses, packages } from '../data.js';
+
+const title = 'Convert animated GIF to WebP in JavaScript | jSquash';
+const description =
+  'Convert an animated GIF to WebP in the browser or Node.js. Try the demo with your own GIF, copy the code, or make an animation from canvas frames.';
+const home = new URL('/', Astro.site).href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const themes = { light: 'github-light', dark: 'github-dark' };
+
+const convert = `import { decodeAnimated } from '@jsquash/gif';
+import { encodeAnimated } from '@jsquash/webp';
+
+const response = await fetch('/animation.gif');
+const animation = await decodeAnimated(await response.arrayBuffer());
+const webp = await encodeAnimated(animation, { quality: 75 }); // ArrayBuffer
+
+const img = document.querySelector('img');
+img.src = URL.createObjectURL(new Blob([webp], { type: 'image/webp' }));`;
+
+const read = `const { frames } = await decodeAnimated(buffer);
+const ctx = document.querySelector('canvas').getContext('2d');
+
+for (const { imageData, duration } of frames) {
+  ctx.putImageData(imageData, 0, 0);
+  await new Promise((resolve) => setTimeout(resolve, duration));
+}`;
+
+const create = `import { encodeAnimated } from '@jsquash/webp'; // Or '@jsquash/gif'
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const frames = [];
+
+for (let x = 0; x < canvas.width; x += 10) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(x, 20, 40, 40);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  frames.push({ imageData, duration: 50 }); // Milliseconds
+}
+
+const animation = await encodeAnimated({ frames });`;
+
+const used = packages.filter(({ id }) => ['@jsquash/gif', '@jsquash/webp'].includes(id));
+const structuredData = [
+  {
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: 'Convert an animated GIF to WebP in JavaScript',
+    description,
+    url,
+    mainEntityOfPage: url,
+    image: new URL('/og.png', Astro.site).href,
+    datePublished: '2027-01-01',
+    inLanguage: 'en',
+    isPartOf: { '@id': `${home}#website` },
+    author: { '@id': author['@id'] },
+    about: used.map(({ id, summary, docs, npm }) => ({
+      '@type': 'SoftwareSourceCode',
+      name: id,
+      description: summary,
+      url: npm,
+      codeRepository: docs,
+      license: licenses.apache,
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'jSquash', item: home },
+      { '@type': 'ListItem', position: 2, name: 'GIF to WebP', item: url },
+    ],
+  },
+];
+---
+
+<Layout title={title} description={description} structuredData={structuredData}>
+  <section class="intro">
+    <h1>Convert an animated GIF to WebP in JavaScript</h1>
+    <p>
+      Decode the GIF with <code>@jsquash/gif</code>, then encode it with <code>@jsquash/webp</code>.
+      The WebP keeps the timing and loop count of your GIF. You can run the same two calls in
+      browsers, Node.js, Deno, Bun and Cloudflare Workers.
+    </p>
+  </section>
+
+  <section aria-labelledby="demo-title">
+    <h2 id="demo-title">Try it with your GIF</h2>
+    <p>
+      See how small your GIF gets as a WebP. jSquash converts it in your browser and your GIF stays on
+      your device. The lossy WebP uses quality 75. The lossless one keeps the colours of your GIF.
+    </p>
+    <GifDemo />
+  </section>
+
+  <section aria-labelledby="code-title">
+    <h2 id="code-title">GIF to WebP code</h2>
+    <p>Install both packages, then pass the decoded animation to the WebP encoder.</p>
+    <Code code="npm install @jsquash/gif @jsquash/webp" lang="sh" themes={themes} />
+    <Code code={convert} lang="js" themes={themes} />
+    <p>
+      For a lossless WebP, pass <code>{'{ lossless: 1 }'}</code> instead of <code>quality</code>.
+      Compare both in the demo to see which suits your GIF.
+    </p>
+  </section>
+
+  <section aria-labelledby="read-title">
+    <h2 id="read-title">Read the frames of a GIF or WebP</h2>
+    <p>
+      Both packages have a <code>decodeAnimated</code> function. It returns each frame as a whole
+      picture with its duration in milliseconds. This example plays the frames on a canvas:
+    </p>
+    <Code code={read} lang="js" themes={themes} />
+    <p>
+      To check if a file has more than one frame, call <code>isAnimated</code>. It skips the pixels, so
+      it's much faster than <code>decodeAnimated</code>.
+    </p>
+  </section>
+
+  <section aria-labelledby="create-title">
+    <h2 id="create-title">Make an animation from canvas frames</h2>
+    <p>
+      Draw each frame on a canvas, then pass the frames to <code>encodeAnimated</code>. The animation
+      loops forever unless you set <code>loopCount</code>.
+    </p>
+    <Code code={create} lang="js" themes={themes} />
+  </section>
+
+  <section aria-labelledby="memory-title">
+    <h2 id="memory-title">Large animations</h2>
+    <p>
+      <code>decodeAnimated</code> keeps the frames in memory. A GIF with 100 frames at 640 × 480 needs
+      123 MB, which is too much for a Cloudflare Worker with its 128 MB limit. In a browser, run the
+      conversion in a Web Worker so your page stays responsive.
+    </p>
+  </section>
+
+  <section aria-labelledby="docs-title">
+    <h2 id="docs-title">Package docs</h2>
+    <ul class="packages">
+      {
+        used.map(({ id, summary, docs, npm }) => (
+          <li>
+            <a class="package" href={docs}>{id}</a>
+            <span>{summary}</span>
+            <a href={npm} aria-label={`${id} on npm`}>npm</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="more"><a href="/#packages">See the other jSquash packages</a></p>
+  </section>
+
+  <Fragment slot="credits">
+    Fruit salad clip from
+    <a href="https://mixkit.co/free-stock-video/rotating-bowl-with-fruit-on-a-white-background-10424/">Mixkit</a>.
+  </Fragment>
+</Layout>
+
+<style>
+  .more {
+    margin-top: 1rem;
+  }
+</style>

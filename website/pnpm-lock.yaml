@@ -188,9 +188,12 @@ importers:
       '@jsquash/avif':
         specifier: ^3.0.0
         version: 3.0.0
+      '@jsquash/gif':
+        specifier: ^1.0.0
+        version: 1.0.0
       '@jsquash/jpeg':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       '@jsquash/jxl':
         specifier: ^2.0.0
         version: 2.0.0
@@ -204,8 +207,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
       '@jsquash/webp':
-        specifier: ^2.0.0
-        version: 2.0.0
+        specifier: ^2.1.0
+        version: 2.1.0
       astro:
         specifier: ^7.5.5
         version: 7.5.5(yaml@2.9.1)
@@ -583,8 +586,12 @@ packages:
     resolution: {integrity: sha512-fs+mp/UWZ7+6G0+FUMlvjOoj/gK1zAy1RRU1rt/4zp/C0T+C6BttWwOVb/l2FIqgF+n54T9Oy/vfyMZVA9gD6w==}
     engines: {node: '>=20'}
 
-  '@jsquash/jpeg@2.0.0':
-    resolution: {integrity: sha512-jCWZuNr67xYnMdoM4N09hJ+c1G/5lhsMpdVgzWpcgGK26QIeNK6P2CYGuPePPzhygspeoWqYnw5phROJBlKa4g==}
+  '@jsquash/gif@1.0.0':
+    resolution: {integrity: sha512-+orinDiQUhvoFHa0NPGXBSQvfFHh0a0sAFS2svE76ZzFXKwYy8oP0k9e3GpHgBAK2g699aCiSnazsEHsvdFwlg==}
+    engines: {node: '>=20'}
+
+  '@jsquash/jpeg@2.1.0':
+    resolution: {integrity: sha512-2ItDglA5j5ASm00U4X3DP4BYk3EMUWpjGAE2XRQDDd3knqQRk6EQBCFzE59RvhT7avwxcm+/voa3oFvA7ai32g==}
     engines: {node: '>=20'}
 
   '@jsquash/jxl@2.0.0':
@@ -602,8 +609,8 @@ packages:
     resolution: {integrity: sha512-3sOlnXx+85NDZN4M/C8H+qFBdeyufOVxY6JRRp1Tq3GHuDtdNMtZDOExljgV5opGRcDoFWaY+51ljFOzMm9skQ==}
     engines: {node: '>=20'}
 
-  '@jsquash/webp@2.0.0':
-    resolution: {integrity: sha512-4zq+VRKY3p9rP+5JgnB034/juJofsDbwzjbSoYrBR2iuWQz0hDsZDIgCCgQ6haZ+g/uEpb6KSm9/+5nOmd9aqw==}
+  '@jsquash/webp@2.1.0':
+    resolution: {integrity: sha512-mlt1U6XOF3m1szcs2f70ZuwRZxqC5un52uMVYazJyEq+TERi/hQPQKHSZbBSr2TbfIB2eJxTgpTh8G8brcfiaw==}
     engines: {node: '>=20'}
 
   '@napi-rs/wasm-runtime@1.3.1':
@@ -1914,7 +1921,9 @@ snapshots:
 
   '@jsquash/avif@3.0.0': {}
 
-  '@jsquash/jpeg@2.0.0': {}
+  '@jsquash/gif@1.0.0': {}
+
+  '@jsquash/jpeg@2.1.0': {}
 
   '@jsquash/jxl@2.0.0': {}
 
@@ -1924,7 +1933,7 @@ snapshots:
 
   '@jsquash/resize@3.0.0': {}
 
-  '@jsquash/webp@2.0.0': {}
+  '@jsquash/webp@2.1.0': {}
 
   '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
