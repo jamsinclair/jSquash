@@ -145,9 +145,24 @@ for (const frame of animation.frames) frame.duration *= 2;
 const slowerGif = await encodeAnimated(animation);
 ```
 
+#### Smoother colours with gifski-wasm
+
+For video clips, photos and gradients, try [gifski-wasm](https://github.com/jamsinclair/gifski-wasm). It uses dithering to hide the bands you can get from `encodeAnimated`, but takes longer to encode. You can pass it the `frames` from the canvas example above:
+
+```js
+import encodeGifski from 'gifski-wasm';
+
+const gif = await encodeGifski({
+  frames,
+  resizeWidth: canvas.width, // gifski shrinks large animations unless you set a size
+});
+```
+
+gifski-wasm uses the AGPL-3.0 license, and `@jsquash/gif` uses Apache-2.0. [Check what the AGPL means for your project](https://github.com/jamsinclair/gifski-wasm#license) before you use it.
+
 ## Limits of the GIF format
 
-- **Colours:** each frame can use up to 256. `encode` and `encodeAnimated` keep your colours if they fit, and pick the closest ones if they don't. There is no dithering, so photos and gradients can show bands.
+- **Colours:** each frame can use up to 256. `encode` and `encodeAnimated` keep your colours if they fit, and pick the closest ones if they don't. There is no dithering, so photos and gradients can show bands. For animations, [gifski-wasm](#smoother-colours-with-gifski-wasm) can hide them.
 - **Transparency:** a pixel is either transparent or opaque. Pixels under 50% opacity become transparent and the others opaque.
 - **Timing:** durations are in steps of 10ms. The encoder rounds yours and spreads the difference over the next frames, so the total time stays right. The shortest is 20ms, because browsers slow down anything shorter.
 
