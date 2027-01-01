@@ -1,5 +1,61 @@
 # Changelog
 
+## @jsquash/webp@2.0.0
+
+### Breaking Changes
+
+- `init(module)` is now `init({ module })`. In Node.js and Cloudflare Workers you can delete the call. TypeScript doesn't report the old form, so check your code for it.
+
+  ```js
+  // Before
+  await init(wasmModule);
+  await init(null, { locateFile });
+  // After
+  await init({ module: wasmModule });
+  await init({ locateFile });
+  ```
+- Removes the `wasmBinary`, `instantiateWasm` and `mainScriptUrlOrBlob` options. Use `init({ module })`.
+- `init({ module })` takes the SIMD build in every environment. If you pass your own encoder Wasm, compile `webp_enc_simd.wasm`, not `webp_enc.wasm`.
+- The encoder's `init` no longer returns the codec module.
+- Deep imports need the file extension, e.g. `@jsquash/webp/codec/enc/webp_enc_simd.js`
+- Removes `emscripten-types.d.ts` and `utils.js`. The codec's own JS files no longer have types for Emscripten's other options and helpers.
+- Requires Node.js 20 or later
+
+### Adds
+
+- Loads the Wasm automatically in Node.js, Deno, Bun and Cloudflare Workers
+
+### Changes
+
+- Removes the `wasm-feature-detect` dependency. The browser build checks for SIMD support itself.
+- Removes the `import.meta.url` and `self.location` shims from the codec JS. The Wasm files are unchanged.
+
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+- `init` options are no longer ignored when `encode` runs before `init` finishes
+
+## @jsquash/webp@1.6.0
+
+### Adds
+
+- Adds `qmin` and `qmax` encode options to limit the quality range. TypeScript users who build a full `EncodeOptions` object need to add both.
+
+### Changes
+
+- Updates libwebp from a 2020 snapshot to v1.6.0. This includes the security fixes for CVE-2023-4863 and CVE-2023-1999.
+- Raises the minimum browser versions to Chrome 85, Firefox 79 and Safari 15
+- Lossless and `use_sharp_yuv` images may differ in size from previous versions
+- The module returned by the encoder's `init` no longer has `HEAPU8` and the other `HEAP*` properties
+
+## @jsquash/webp@1.5.1
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/webp/emscripten-types.js` instead.
+
 ## @jsquash/webp@1.5.0
 
 ### Adds

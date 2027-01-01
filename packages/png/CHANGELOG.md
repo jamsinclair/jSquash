@@ -1,5 +1,41 @@
 # Changelog
 
+## @jsquash/png@4.0.0
+
+### Breaking Changes
+
+- `init(module)` is now `init({ module })`. In Node.js and Cloudflare Workers you can delete the call. TypeScript doesn't report the old form, so check your code for it. The old form throws a `TypeError` that names `init({ module })`.
+- `init` no longer returns the codec's Wasm exports
+- `decode` with `bitDepth: 16` returns a plain object, without a `free()` method
+- Deep imports need the file extension, e.g. `@jsquash/png/codec/pkg/squoosh_png.js`
+- Raises the minimum versions to Chrome 96, Firefox 79, Safari 15 and Node.js 20
+
+### Adds
+
+- Loads the Wasm automatically in Node.js, Deno, Bun and Cloudflare Workers
+
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+- Fixes 16-bit pixels from `decode` disappearing after you decode another image
+- Fixes a memory leak when decoding to 16-bit
+
+### Changes
+
+- Upgrades the png crate to 0.18.1. File sizes change, and pixels stay the same.
+- Encodes with `Fastest` compression. The 0.18 default is much slower.
+- Builds the codecs with Rust 1.101
+
+## @jsquash/png@3.1.2
+
+### Fixes
+
+- Fixes swapped bytes in 16-bit PNGs (Fixes [#117](https://github.com/jamsinclair/jSquash/issues/117))
+    - Re-encode any PNGs you created with `bitDepth: 16` in 3.1.0 or 3.1.1
+    - Remove your workaround if you swap the bytes before calling `encode`
+- Fixes the error `encode` threw for 16-bit data from `decode` or a `Uint16Array` subarray
+- Fixes the error `encode` threw for 8-bit data from a `Uint8Array` or `Uint8ClampedArray` subarray
+
 ## @jsquash/png@3.1.1
 
 ### Fixes

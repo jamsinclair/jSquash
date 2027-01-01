@@ -124,3 +124,18 @@ target
 
 # Ignore deno tests for now
 test/deno
+
+# Local editor settings and scratch files
+/.vscode/
+/benchmark/
+/tmp/
+
+# Local AI agent settings
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.gemini/
+/.opencode/
+CLAUDE.local.md
+AGENTS.override.md

@@ -7,9 +7,9 @@ import encode, { init as initEncode } from '@jsquash/jxl/encode.js';
 test('can successfully decode image', async (t) => {
   const [testImage, decodeWasmModule] = await Promise.all([
     getFixturesImage('test.jxl'),
-    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm'),
+    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage);
   t.is(data.width, 50);
   t.is(data.height, 50);
@@ -18,9 +18,9 @@ test('can successfully decode image', async (t) => {
 
 test('can successfully encode image', async (t) => {
   const encodeWasmModule = await importWasmModule(
-    'node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm',
+    'node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm',
   );
-  await initEncode(encodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
   const data = await encode({
     data: new Uint8ClampedArray(4 * 50 * 50),
     height: 50,
@@ -32,11 +32,11 @@ test('can successfully encode image', async (t) => {
 
 test('can successfully encode and decode lossless image', async (t) => {
   const [encodeWasmModule, decodeWasmModule] = await Promise.all([
-    importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm'),
-    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm'),
+    importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm'),
+    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  await initEncode(encodeWasmModule);
-  initDecode(decodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
+  await initDecode({ module: decodeWasmModule });
 
   const originalImageData = {
     width: 10,
@@ -69,11 +69,11 @@ test('can successfully encode and decode lossless image', async (t) => {
 
 test('encodes lossless even with conflicting quality option', async (t) => {
   const [encodeWasmModule, decodeWasmModule] = await Promise.all([
-    importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm'),
-    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm'),
+    importWasmModule('node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm'),
+    importWasmModule('node_modules/@jsquash/jxl/codec/dec/jxl_dec_simd.wasm'),
   ]);
-  await initEncode(encodeWasmModule);
-  initDecode(decodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
+  await initDecode({ module: decodeWasmModule });
 
   const originalImageData = {
     width: 8,
@@ -103,4 +103,40 @@ test('encodes lossless even with conflicting quality option', async (t) => {
     originalImageData.data,
     'Decoded data should match original even with conflicting quality',
   );
+});
+
+// Draws lines of repeated 8x12 shapes, like the text in a screenshot
+function createTextImage(width: number, height: number) {
+  const data = new Uint8ClampedArray(4 * width * height).fill(255);
+  let seed = 1;
+  const random = (max: number) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % max;
+  };
+  const shapes = Array.from({ length: 40 }, () =>
+    Array.from({ length: 96 }, () => random(2) === 1),
+  );
+  for (let top = 8; top + 12 < height; top += 20) {
+    for (let left = 8; left + 8 < width; left += 10) {
+      shapes[random(shapes.length)].forEach((filled, i) => {
+        if (!filled) return;
+        const x = left + (i % 8);
+        const y = top + Math.floor(i / 8);
+        data.fill(30, 4 * (y * width + x), 4 * (y * width + x) + 3);
+      });
+    }
+  }
+  return { data, width, height, colorSpace: 'srgb' as const };
+}
+
+test('keeps images with repeated shapes small', async (t) => {
+  const encodeWasmModule = await importWasmModule(
+    'node_modules/@jsquash/jxl/codec/enc/jxl_enc_simd.wasm',
+  );
+  await initEncode({ module: encodeWasmModule });
+  const { byteLength } = await encode(createTextImage(1280, 800), {
+    lossless: true,
+  });
+  // About 37 KB, or 82 KB if the encoder streams. See jxl_enc.cpp.
+  t.true(byteLength < 50_000, `${byteLength} bytes`);
 });

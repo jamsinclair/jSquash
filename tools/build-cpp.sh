@@ -14,5 +14,8 @@ SCRIPTDIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 echo "EMSDK_VERSION: $EMSDK_VERSION"
 echo "BUILD_DIR: $BUILD_DIR"
 echo "SCRIPTDIR: $SCRIPTDIR"
-docker build --build-arg EMSDK_VERSION=$EMSDK_VERSION --build-arg DEFAULT_CFLAGS="$DEFAULT_CFLAGS" -t jsquash-cpp-build - < $SCRIPTDIR/cpp.Dockerfile
-docker run --rm -v $BUILD_DIR:/src jsquash-cpp-build "$@"
+# Codecs use different Emscripten versions and flags. Tag each combination so
+# parallel builds don't run in each other's image.
+IMAGE="jsquash-cpp-build:$EMSDK_VERSION${DEFAULT_CFLAGS// /}"
+docker build --build-arg EMSDK_VERSION=$EMSDK_VERSION --build-arg DEFAULT_CFLAGS="$DEFAULT_CFLAGS" -t "$IMAGE" - < $SCRIPTDIR/cpp.Dockerfile
+docker run --rm -v $BUILD_DIR:/src "$IMAGE" "$@"

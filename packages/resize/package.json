@@ -1,7 +1,23 @@
 {
   "name": "@jsquash/resize",
-  "version": "2.1.1",
+  "version": "3.0.0",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./index.js": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./meta": "./meta.js",
+    "./*": "./*"
+  },
   "description": "Wasm image resize methods supporting the browser and V8 environments. Repackaged from Squoosh App.",
   "repository": "jamsinclair/jSquash/packages/resize",
   "author": {
@@ -23,12 +39,20 @@
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "npm run clean && tsc && cp -r lib package.json README.md .npmignore ../../LICENSE dist && (rm dist/lib/*/pkg/package.json dist/lib/*/pkg/.gitignore || true)",
-    "prepublishOnly": "[[ \"$PWD\" == *'/dist' ]] && exit 0 || (echo 'Please run npm publish from the dist directory' && exit 1)"
+    "build:codec": "pnpm --dir lib/resize run build && pnpm --dir lib/hqx run build && pnpm --dir lib/magic-kernel run build",
+    "build": "pnpm run clean && tsc && cp -r lib package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/lib/*/target && rm -f dist/lib/*/pkg/package.json dist/lib/*/pkg/.gitignore",
+    "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
+    "@types/node": "^20.9.2",
     "typescript": "^4.4.4"
   },
   "type": "module",
-  "sideEffects": false
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "directory": "dist"
+  }
 }

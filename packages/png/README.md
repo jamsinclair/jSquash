@@ -2,9 +2,9 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Fpng.svg)](https://badge.fury.io/js/@jsquash%2Fpng)
 
-An easy experience for encoding and decoding PNG images in the browser. Powered by WebAssembly ⚡️.
+An easy experience for encoding and decoding PNG images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
-Uses the [rust PNG crate](https://docs.rs/png/0.11.0/png/).
+Uses the [rust PNG crate](https://docs.rs/png/0.18.1/png/).
 
 A [jSquash](https://github.com/jamsinclair/jSquash) package. Codecs and supporting code derived from the [Squoosh](https://github.com/GoogleChromeLabs/squoosh) app.
 
@@ -15,14 +15,20 @@ npm install --save @jsquash/png
 # Or your favourite package manager alternative
 ```
 
+## Browser support
+
+Version 4 runs in Chrome 96+, Firefox 79+ and Safari 15+.
+
+Upgrading from version 3? `init(module)` is now `init({ module })`, and the old form throws. See the [changelog](https://github.com/jamsinclair/jSquash/blob/main/packages/png/CHANGELOG.md) for the other breaking changes.
+
 ## Usage
 
-Note: You will need to either manually include the wasm files from the codec directory or use a bundler like WebPack or Rollup to include them in your app/server.
+Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer, options?: { bitDepth?: 8 | 16 }): Promise<ImageData | ImageDataRGBA16>
 
-Decodes PNG binary ArrayBuffer to raw image data. 
-By default, it decodes to 8-bit RGBA image data. 
+Decodes PNG binary ArrayBuffer to raw image data.
+By default, it decodes to 8-bit RGBA image data.
 If `options.bitDepth` is set to 16, it decodes to 16-bit RGBA image data.
 
 #### data
@@ -31,6 +37,8 @@ Type: `ArrayBuffer`
 #### options (optional)
 Type: `object`
 - `bitDepth` (optional): `8 | 16` - The desired bit depth of the output. Defaults to `8`.
+
+The 16-bit result is a plain object with `data` (a `Uint16Array`), `width` and `height`. Its pixels are a copy, so they stay valid after later calls.
 
 #### Example
 ```js
@@ -46,14 +54,18 @@ const imageData16bit = await decode(await formData.get('image').arrayBuffer(), {
 
 ### encode(data: ImageData | ImageDataRGBA16, options?: { bitDepth?: 8 | 16 }): Promise<ArrayBuffer>
 
-> ℹ️ You may want to use the [@jsquash/oxipng](/packages/oxipng) package instead. It can both optimise and encode to PNG directly from raw image data (8-bit images only).
+> ℹ️ You may want to use the [@jsquash/oxipng](https://github.com/jamsinclair/jSquash/tree/main/packages/oxipng) package instead. It can both optimise and encode to PNG directly from raw image data (8-bit images only).
 
-Encodes raw RGB image data to PNG format and resolves to an ArrayBuffer of binary data.
-
-Can optionally specify the bit depth of the output PNG. The default is 8-bit.
+Encodes raw RGBA image data to PNG format and resolves to an ArrayBuffer of binary data.
 
 #### data
 Type: `ImageData` or for 16-bit images `{ data: Uint16Array; width: number; height: number; }`
+
+For 16-bit images, pass each sample as a number from 0 to 65535. `encode` writes the big-endian bytes PNG requires, so don't swap them yourself.
+
+#### options (optional)
+Type: `object`
+- `bitDepth` (optional): `8 | 16` - The bit depth of the output PNG. Defaults to `8`. Set it to `16` when `data` holds a `Uint16Array`.
 
 #### Example
 ```js
@@ -97,18 +109,47 @@ const rawImageData = await create16bitImage();
 const png16bitBuffer = await encode(rawImageData, { bitDepth: 16 });
 ```
 
-## Manual WASM initialisation (not recommended)
+## Where the Wasm comes from
 
-In most situations there is no need to manually initialise the provided WebAssembly modules.
-The generated glue code takes care of this and supports most web bundlers.
+Both `encode` and `decode` load `codec/pkg/squoosh_png_bg.wasm`, so one load serves both.
 
-One situation where this arises is when using the modules in Cloudflare Workers ([See the README for more info](/README.md#usage-in-cloudflare-workers)).
+- **Browsers** fetch `squoosh_png_bg.wasm` next to the package.
+- **Node.js, Deno and Bun** read `codec/pkg/squoosh_png_bg.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker.
 
-The `encode` and `decode` modules both export an `init` function that can be used to manually load the wasm module.
+Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
+
+1. Keep `@jsquash/png` external, so Node.js reads the file itself. In Next.js with webpack, add it to `serverExternalPackages`.
+2. Read the file yourself and pass it to `init({ module })`.
+
+### init(options?: InitOptions): Promise<void>
+
+Call `init` to load a Wasm file you choose, for example in a bundled server or an edge runtime other than Cloudflare Workers:
 
 ```js
-import decode, { init as initPngDecode } from '@jsquash/png/decode';
+import decode, { init as initDecode } from '@jsquash/png/decode';
 
-initPngDecode(WASM_MODULE); // The `WASM_MODULE` variable will need to be sourced by yourself and passed as an ArrayBuffer.
-const image = await fetch('./image.png').then(res => res.arrayBuffer()).then(decode);
+// Compiled from @jsquash/png/codec/pkg/squoosh_png_bg.wasm
+await initDecode({ module: pngModule });
+const image = await decode(pngBuffer);
 ```
+
+#### options
+Type: `object`
+  - `module`: a compiled `WebAssembly.Module`, bytes, a URL or a `Response`. Pass a URL if you host the file somewhere else.
+
+`encode` and `decode` each have their own `init`. You only need to call one, because both use the same Wasm.
+
+Call `init` before `encode` or `decode`. Once the Wasm file starts loading, later `init` calls have no effect.
+
+If you call `encode` or `decode` while `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+
+## Threads
+
+`encode` and `decode` run on one thread and block the thread that calls them. To keep a page or server responsive, or to process several images at once, call them from [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) or Node.js [worker threads](https://nodejs.org/api/worker_threads.html).
+
+There is no multithreaded build, so `init` throws if you pass `threads`. [@jsquash/avif](https://github.com/jamsinclair/jSquash/tree/main/packages/avif#activate-multithreading), [@jsquash/jxl](https://github.com/jamsinclair/jSquash/tree/main/packages/jxl#activate-multithreading) and [@jsquash/oxipng](https://github.com/jamsinclair/jSquash/tree/main/packages/oxipng#activate-multithreading) have one.
+
+## Known Issues
+
+See [jSquash Project README](https://github.com/jamsinclair/jSquash#known-issues)

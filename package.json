@@ -2,14 +2,17 @@
   "name": "jsquash",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "repository": "git@github.com:jamsinclair/jSquash.git",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "build": "turbo run build",
-    "lint": "prettier -l \"packages/**/*.{js,ts}\" test/**/*.ts && eslint \"packages/**/*.{js,ts}\"",
-    "format": "prettier -lw \"packages/**/*.{js,ts}\" test/**/*.ts"
+    "sync": "node tools/sync-shared.mjs",
+    "sync:check": "node tools/sync-shared.mjs --check",
+    "build": "pnpm run sync && pnpm -r run build",
+    "test": "pnpm --filter integration-tests test",
+    "lint": "prettier -l \"packages/**/*.{js,ts}\" \"shared/**/*.ts\" \"test/**/*.ts\" && eslint \"packages/**/*.{js,ts}\"",
+    "format": "prettier -lw \"packages/**/*.{js,ts}\" \"shared/**/*.ts\" \"test/**/*.ts\"",
+    "website": "pnpm --dir website dev",
+    "release": "pnpm run build && pnpm run test && pnpm publish -r"
   },
   "license": "Apache-2.0",
   "devDependencies": {
@@ -17,8 +20,7 @@
     "@typescript-eslint/parser": "^6.11.0",
     "eslint": "^8.54.0",
     "eslint-plugin-import": "^2.29.0",
-    "prettier": "^3.1.0",
-    "turbo": "^1.10.2",
+    "prettier": "3.10.3",
     "typescript": "^5.8.3"
   }
 }

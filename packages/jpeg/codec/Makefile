@@ -35,7 +35,10 @@ $(filter dec/%,$(OUT_JS)): dec/mozjpeg_dec.cpp
 $(CODEC_DIR)/.libs/libjpeg.a: $(CODEC_DIR)/Makefile
 	$(MAKE) -C $(CODEC_DIR) libjpeg.la
 
-$(CODEC_DIR)/rdswitch.o: $(CODEC_DIR)/Makefile
+# rdswitch.o doesn't use libjpeg.a. We list it to stop `make -j` running two
+#  sub-makes in $(CODEC_DIR) at once. Both can re-run configure and overwrite
+#  each other's files, which drops defines from jconfigint.h.
+$(CODEC_DIR)/rdswitch.o: $(CODEC_DIR)/.libs/libjpeg.a
 	$(MAKE) -C $(CODEC_DIR) rdswitch.o
 
 $(CODEC_DIR)/Makefile: $(CODEC_DIR)/configure

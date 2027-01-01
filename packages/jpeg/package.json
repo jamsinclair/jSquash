@@ -1,7 +1,41 @@
 {
   "name": "@jsquash/jpeg",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "main": "index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./index.workerd.js",
+      "node": "./index.node.js",
+      "default": "./index.js"
+    },
+    "./encode": {
+      "types": "./encode.d.ts",
+      "workerd": "./encode.workerd.js",
+      "node": "./encode.node.js",
+      "default": "./encode.js"
+    },
+    "./encode.js": {
+      "types": "./encode.d.ts",
+      "workerd": "./encode.workerd.js",
+      "node": "./encode.node.js",
+      "default": "./encode.js"
+    },
+    "./decode": {
+      "types": "./decode.d.ts",
+      "workerd": "./decode.workerd.js",
+      "node": "./decode.node.js",
+      "default": "./decode.js"
+    },
+    "./decode.js": {
+      "types": "./decode.d.ts",
+      "workerd": "./decode.workerd.js",
+      "node": "./decode.node.js",
+      "default": "./decode.js"
+    },
+    "./meta": "./meta.js",
+    "./*": "./*"
+  },
   "description": "Wasm jpeg encoder and decoder supporting the browser. Repackaged from Squoosh App.",
   "repository": "jamsinclair/jSquash",
   "author": {
@@ -20,13 +54,20 @@
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf dist",
-    "build:codec": "cd codec && npm run build",
-    "build": "npm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md *.d.ts .npmignore ../../LICENSE dist",
-    "prepublishOnly": "[[ \"$PWD\" == *'/dist' ]] && exit 0 || (echo 'Please run npm publish from the dist directory' && exit 1)"
+    "build:codec": "cd codec && pnpm run build",
+    "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/codec/node_modules",
+    "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
   "devDependencies": {
+    "@types/node": "^20.9.2",
     "typescript": "^4.4.4"
   },
   "type": "module",
-  "sideEffects": false
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "directory": "dist"
+  }
 }

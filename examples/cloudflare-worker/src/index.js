@@ -1,20 +1,14 @@
-import decodeJpeg, { init as initJpegWasm } from '@jsquash/jpeg/decode';
-import decodePng, { init as initPngWasm } from '@jsquash/png/decode';
-import encodeWebp, { init as initWebpWasm } from '@jsquash/webp/encode';
+import decodeJpeg from '@jsquash/jpeg/decode';
+import decodePng from '@jsquash/png/decode';
+import encodeWebp from '@jsquash/webp/encode';
 
 const MONTH_IN_SECONDS = 30 * 24 * 60 * 60;
 const CDN_CACHE_AGE = 6 * MONTH_IN_SECONDS; // 6 Months
 
 const decodeImage = async (buffer, format) => {
   if (format === 'jpeg' || format === 'jpg') {
-    // @Note, we need to manually initialise the wasm module here
-    // CF Workers do not support dynamic imports and inject the WASM binary as a global var
-    await initJpegWasm(JPEG_DEC_WASM);
     return decodeJpeg(buffer);
   } else if (format === 'png') {
-    // @Note, we need to manually initialise the wasm module here
-    // CF Workers do not support dynamic imports and inject the WASM binary as a global var
-    await initPngWasm(PNG_DEC_WASM);
     return decodePng(buffer);
   }
 
@@ -58,9 +52,6 @@ async function handleRequest(request, ctx) {
 
     if (isWebpSupported) {
       const imageData = await decodeImage(await response.arrayBuffer(), extension);
-      // @Note, we need to manually initialise the wasm module here
-      // CF Workers do not support dynamic imports and inject the WASM binary as a global var
-      await initWebpWasm(WEBP_ENC_WASM);
       const webpImage = await encodeWebp(imageData);
       response = new Response(webpImage, response);
       response.headers.set('Content-Type', 'image/webp');

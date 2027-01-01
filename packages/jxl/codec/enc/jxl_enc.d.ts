@@ -1,3 +1,5 @@
+import type { ModuleFactory } from '../../codec.js';
+
 export interface EncodeOptions {
   effort: number;
   quality: number;
@@ -10,7 +12,7 @@ export interface EncodeOptions {
   lossless: boolean;
 }
 
-export interface JXLModule extends EmscriptenWasm.Module {
+export interface JXLModule {
   encode(
     data: BufferSource,
     width: number,
@@ -19,6 +21,6 @@ export interface JXLModule extends EmscriptenWasm.Module {
   ): Uint8Array | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<JXLModule>;
+declare var moduleFactory: ModuleFactory<JXLModule>;
 
 export default moduleFactory;

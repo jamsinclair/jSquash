@@ -1,3 +1,5 @@
+import type { ModuleFactory } from '../../codec.js';
+
 export const enum AVIFTune {
   auto,
   psnr,
@@ -19,7 +21,7 @@ export interface EncodeOptions {
   bitDepth: number;
 }
 
-export interface AVIFModule extends EmscriptenWasm.Module {
+export interface AVIFModule {
   encode(
     data: BufferSource,
     width: number,
@@ -28,6 +30,6 @@ export interface AVIFModule extends EmscriptenWasm.Module {
   ): Uint8Array | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<AVIFModule>;
+declare var moduleFactory: ModuleFactory<AVIFModule>;
 
 export default moduleFactory;

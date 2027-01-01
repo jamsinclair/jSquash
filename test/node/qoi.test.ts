@@ -9,7 +9,7 @@ test('can successfully decode image', async (t) => {
     getFixturesImage('test.qoi'),
     importWasmModule('node_modules/@jsquash/qoi/codec/dec/qoi_dec.wasm'),
   ]);
-  initDecode(decodeWasmModule);
+  await initDecode({ module: decodeWasmModule });
   const data = await decode(testImage);
   t.is(data.width, 50);
   t.is(data.height, 50);
@@ -20,7 +20,7 @@ test('can successfully encode image', async (t) => {
   const encodeWasmModule = await importWasmModule(
     'node_modules/@jsquash/qoi/codec/enc/qoi_enc.wasm',
   );
-  await initEncode(encodeWasmModule);
+  await initEncode({ module: encodeWasmModule });
   const data = await encode({
     data: new Uint8ClampedArray(4 * 50 * 50),
     height: 50,
@@ -28,4 +28,13 @@ test('can successfully encode image', async (t) => {
     colorSpace: 'srgb' as const,
   });
   t.assert(data instanceof ArrayBuffer);
+});
+
+test('rejects an empty file and garbage bytes with a decoding error', async (t) => {
+  await t.throwsAsync(decode(new ArrayBuffer(0)), {
+    message: 'Decoding error',
+  });
+  await t.throwsAsync(decode(new Uint8Array(100).fill(7).buffer), {
+    message: 'Decoding error',
+  });
 });

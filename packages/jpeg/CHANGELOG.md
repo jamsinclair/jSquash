@@ -1,5 +1,44 @@
 # Changelog
 
+## @jsquash/jpeg@2.0.0
+
+### Breaking Changes
+
+- `init(module)` is now `init({ module })`. In Node.js and Cloudflare Workers you can delete the call. TypeScript doesn't report the old form, so check your code for it.
+
+  ```js
+  // Before
+  await init(wasmModule);
+  await init(null, { locateFile });
+  // After
+  await init({ module: wasmModule });
+  await init({ locateFile });
+  ```
+- Removes the `wasmBinary`, `instantiateWasm` and `mainScriptUrlOrBlob` options. Use `init({ module })`.
+- Deep imports need the file extension, e.g. `@jsquash/jpeg/codec/enc/mozjpeg_enc.js`
+- Removes `emscripten-types.d.ts` and `utils.js`. The codec's own JS files no longer have types for Emscripten's other options and helpers.
+- Raises the minimum versions to Chrome 93, Firefox 92, Safari 15.4 and Node.js 20
+
+### Adds
+
+- Loads the Wasm automatically in Node.js, Deno, Bun and Cloudflare Workers
+
+### Changes
+
+- Builds the codec with Emscripten 7.0.5. Encoded files and decoded pixels are the same as in 1.6.1.
+
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+
+## @jsquash/jpeg@1.6.1
+
+### Fixes
+
+- Fixes the `Cannot find namespace 'EmscriptenWasm'` TypeScript error
+- Fixes the `init` types to accept `init(module, options)` and the `wasmBinary` option
+- `EmscriptenWasm` is no longer a global type. Import it from `@jsquash/jpeg/emscripten-types.js` instead.
+
 ## @jsquash/jpeg@1.6.0
 
 ### Adds

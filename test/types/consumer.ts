@@ -1,0 +1,276 @@
+// Type-checks calls to the built packages. The tests compile this file and never run it.
+import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
+import { init as avifEncodeInit } from '@jsquash/avif/encode.js';
+import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
+import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
+import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
+import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
+import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
+import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
+import { init as pngEncodeInit } from '@jsquash/png/encode.js';
+import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
+import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
+import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
+import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
+import { init as webpEncodeInit } from '@jsquash/webp/encode.js';
+
+declare const MODULE: WebAssembly.Module;
+declare const moduleOrUndefined: WebAssembly.Module | undefined;
+declare const buffer: ArrayBuffer;
+
+const options = { locateFile: (path: string) => path };
+
+avifDecodeInit();
+avifDecodeInit({});
+avifDecodeInit({ module: MODULE });
+avifDecodeInit({ module: moduleOrUndefined });
+avifDecodeInit(options);
+avifDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+avifDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+avifDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+avifDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+avifDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+avifDecodeInit('codec.wasm');
+
+avifEncodeInit();
+avifEncodeInit({});
+avifEncodeInit({ module: MODULE });
+avifEncodeInit({ module: moduleOrUndefined });
+avifEncodeInit(options);
+avifEncodeInit({ module: MODULE, ...options });
+avifEncodeInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+avifEncodeInit({ threads: '4' });
+// @ts-expect-error null is not an options object
+avifEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+avifEncodeInit(MODULE, {});
+// @ts-expect-error removed option
+avifEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+avifEncodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+avifEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+avifEncodeInit('codec.wasm');
+
+jpegDecodeInit();
+jpegDecodeInit({});
+jpegDecodeInit({ module: MODULE });
+jpegDecodeInit({ module: moduleOrUndefined });
+jpegDecodeInit(options);
+jpegDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jpegDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+jpegDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+jpegDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jpegDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jpegDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jpegDecodeInit('codec.wasm');
+// @ts-expect-error jpeg has no threads
+jpegDecodeInit({ threads: 4 });
+
+jpegEncodeInit();
+jpegEncodeInit({});
+jpegEncodeInit({ module: MODULE });
+jpegEncodeInit({ module: moduleOrUndefined });
+jpegEncodeInit(options);
+jpegEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jpegEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+jpegEncodeInit(MODULE, {});
+// @ts-expect-error removed option
+jpegEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jpegEncodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jpegEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jpegEncodeInit('codec.wasm');
+// @ts-expect-error jpeg has no threads
+jpegEncodeInit({ threads: 4 });
+
+jxlDecodeInit();
+jxlDecodeInit({});
+jxlDecodeInit({ module: MODULE });
+jxlDecodeInit({ module: moduleOrUndefined });
+jxlDecodeInit(options);
+jxlDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jxlDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+jxlDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+jxlDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jxlDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jxlDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jxlDecodeInit('codec.wasm');
+// @ts-expect-error the decoder has no threads
+jxlDecodeInit({ threads: 4 });
+
+jxlEncodeInit();
+jxlEncodeInit({});
+jxlEncodeInit({ module: MODULE });
+jxlEncodeInit({ module: moduleOrUndefined });
+jxlEncodeInit(options);
+jxlEncodeInit({ module: MODULE, ...options });
+jxlEncodeInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+jxlEncodeInit({ threads: '4' });
+// @ts-expect-error null is not an options object
+jxlEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+jxlEncodeInit(MODULE, {});
+// @ts-expect-error removed option
+jxlEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jxlEncodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jxlEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jxlEncodeInit('codec.wasm');
+
+qoiDecodeInit();
+qoiDecodeInit({});
+qoiDecodeInit({ module: MODULE });
+qoiDecodeInit({ module: moduleOrUndefined });
+qoiDecodeInit(options);
+qoiDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+qoiDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+qoiDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+qoiDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+qoiDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+qoiDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+qoiDecodeInit('codec.wasm');
+// @ts-expect-error qoi has no threads
+qoiDecodeInit({ threads: 4 });
+
+qoiEncodeInit();
+qoiEncodeInit({});
+qoiEncodeInit({ module: MODULE });
+qoiEncodeInit({ module: moduleOrUndefined });
+qoiEncodeInit(options);
+qoiEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+qoiEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+qoiEncodeInit(MODULE, {});
+// @ts-expect-error removed option
+qoiEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+qoiEncodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+qoiEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+qoiEncodeInit('codec.wasm');
+// @ts-expect-error qoi has no threads
+qoiEncodeInit({ threads: 4 });
+
+webpDecodeInit();
+webpDecodeInit({});
+webpDecodeInit({ module: MODULE });
+webpDecodeInit({ module: moduleOrUndefined });
+webpDecodeInit(options);
+webpDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+webpDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+webpDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+webpDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+webpDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+webpDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+webpDecodeInit('codec.wasm');
+// @ts-expect-error webp has no threads
+webpDecodeInit({ threads: 4 });
+
+webpEncodeInit();
+webpEncodeInit({});
+webpEncodeInit({ module: MODULE });
+webpEncodeInit({ module: moduleOrUndefined });
+webpEncodeInit(options);
+webpEncodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+webpEncodeInit(null);
+// @ts-expect-error the module goes inside the options
+webpEncodeInit(MODULE, {});
+// @ts-expect-error removed option
+webpEncodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+webpEncodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+webpEncodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+webpEncodeInit('codec.wasm');
+// @ts-expect-error webp has no threads
+webpEncodeInit({ threads: 4 });
+
+oxipngInit();
+oxipngInit({ module: MODULE });
+oxipngInit({ module: buffer });
+oxipngInit({ threads: 4 });
+// @ts-expect-error threads must be a number
+oxipngInit({ threads: '4' });
+// @ts-expect-error misspelt option
+oxipngInit({ modul: MODULE });
+
+pngDecodeInit();
+pngDecodeInit({ module: MODULE });
+pngDecodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as png has no threads
+pngDecodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+pngDecodeInit({ modul: MODULE });
+pngEncodeInit();
+pngEncodeInit({ module: MODULE });
+pngEncodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as png has no threads
+pngEncodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+pngEncodeInit({ modul: MODULE });
+
+const png16 = await pngDecode(buffer, { bitDepth: 16 });
+const png16Pixels: Uint16Array | undefined = png16?.data;
+const png8Pixels: Uint8ClampedArray | undefined = (await pngDecode(buffer))
+  ?.data;
+
+for (const init of [initResize, initHqx, initMagicKernel]) {
+  init();
+  init({ module: MODULE });
+  init({ module: buffer });
+  // @ts-expect-error resize has no threads
+  init({ threads: 4 });
+  // @ts-expect-error misspelt option
+  init({ modul: MODULE });
+}
+
+type IsAny<T> = 0 extends 1 & T ? true : false;
+
+const image = await avifDecode(buffer, { bitDepth: 16 });
+const imageIsAny: IsAny<typeof image> = false;
+const pixels: Uint16Array | undefined = image?.data;

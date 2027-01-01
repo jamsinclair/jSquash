@@ -1,5 +1,39 @@
 # Changelog
 
+## @jsquash/resize@3.0.0
+
+### Breaking Changes
+
+- `initResize`, `initHqx` and `initMagicKernel` take an options object. Replace `initResize(module)` with `initResize({ module })`. In Node.js and Cloudflare Workers you can delete the calls. TypeScript doesn't report the old form, so check your code for it.
+- The `init` functions no longer return the Wasm exports.
+- Deep imports need the file extension, e.g. `@jsquash/resize/lib/hqx/pkg/squooshhqx.js`.
+- `resize` throws if the width or height is 0, except with the magic kernel methods, which haven't changed.
+- Raises the minimum versions to Chrome 96, Firefox 79, Safari 15 and Node.js 20.
+
+### Adds
+
+- Loads the Wasm automatically in Node.js, Deno, Bun and Cloudflare Workers.
+
+### Changes
+
+- Upgrades the resize crate to 0.8.9. Upscaling is 6 to 8% faster with the default options. A few pixel values may differ by 1.
+
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+
+## @jsquash/resize@2.1.2
+
+### Fixes
+
+- Updates magic-kernel rust dependency to v0.2.0, which applies the [December 2026 upscaling fix](https://johncostella.com/magic/#enlarge). Sharpening now always runs after the resize. Images upscaled with `magicKernelSharp2013` and `magicKernelSharp2021` will have less ringing and look softer than before.
+- Fixes `magicKernelSharp2013` and `magicKernelSharp2021` applying filters in the wrong order when only the height was reduced.
+- Fixes magic kernel methods truncating pixel values instead of rounding. Flat colours could come out one level too dark and opaque images could end up with alpha values of 254.
+- Fixes `fitMethod: 'contain'` overwriting the pixels of the `ImageData` passed to `resize`.
+- Fixes `fitMethod: 'contain'` cropping the wrong region when used with the `hqx` method. The output of this combination will change.
+- Fixes the wrong pixels being read, or an error being thrown, when `ImageData.data` is a view into a larger buffer.
+- Magic kernel methods no longer load the resize wasm module. If you only use these methods, you only need to call `initMagicKernel`.
+
 ## @jsquash/resize@2.1.1
 
 ### Fixes

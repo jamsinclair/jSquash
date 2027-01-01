@@ -1,17 +1,19 @@
 {
   "name": "integration-tests",
   "scripts": {
-    "test": "rm -rf dist && tsc && ava dist/node/*.test.js"
+    "test": "pnpm run test:types && rm -rf dist && tsc && ava dist/node/*.test.js",
+    "test:types": "node types/check-entries.mjs && tsc -p types/tsconfig.browser.json && tsc -p types/tsconfig.workers.json && tsc -p types/tsconfig.node.json"
   },
   "devDependencies": {
-    "@jsquash/avif": "file:../packages/avif/dist",
-    "@jsquash/jpeg": "file:../packages/jpeg/dist",
-    "@jsquash/jxl": "file:../packages/jxl/dist",
-    "@jsquash/oxipng": "file:../packages/oxipng/dist",
-    "@jsquash/png": "file:../packages/png/dist",
-    "@jsquash/qoi": "file:../packages/qoi/dist",
-    "@jsquash/resize": "file:../packages/resize/dist",
-    "@jsquash/webp": "file:../packages/webp/dist",
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "@jsquash/avif": "workspace:*",
+    "@jsquash/jpeg": "workspace:*",
+    "@jsquash/jxl": "workspace:*",
+    "@jsquash/oxipng": "workspace:*",
+    "@jsquash/png": "workspace:*",
+    "@jsquash/qoi": "workspace:*",
+    "@jsquash/resize": "workspace:*",
+    "@jsquash/webp": "workspace:*",
     "@types/node": "^22.15.19",
     "ava": "^6.3.0",
     "typescript": "^5.8.3"

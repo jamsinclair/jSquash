@@ -8,19 +8,19 @@ ARG DEFAULT_EMSCRIPTEN_SETTINGS="\
 -s PTHREAD_POOL_SIZE=navigator.hardwareConcurrency \
 -s FILESYSTEM=0 \
 -s ALLOW_MEMORY_GROWTH=1 \
--s TEXTDECODER=0 \
+-s TEXTDECODER=1 \
 "
 
-RUN apt-get update && apt-get install -qqy autoconf libtool pkg-config
+RUN apt-get update && apt-get install -qqy autoconf libtool pkg-config meson ninja-build
 
 ENV CFLAGS="${DEFAULT_CFLAGS}"
 ENV CXXFLAGS="${CFLAGS} ${DEFAULT_CXX_FLAGS}"
 ENV LDFLAGS="${CFLAGS} ${DEFAULT_EMSCRIPTEN_SETTINGS}"
 
 # Build and cache standard libraries with these flags + Embind.
-RUN emcc ${CXXFLAGS} ${LDFLAGS} --bind -xc++ /dev/null -o /dev/null
+RUN em++ ${CXXFLAGS} ${LDFLAGS} --bind -xc++ /dev/null -o /dev/null
 # And another set for the pthread variant.
-RUN emcc ${CXXFLAGS} ${LDFLAGS} --bind -pthread -xc++ /dev/null -o /dev/null
+RUN em++ ${CXXFLAGS} ${LDFLAGS} --bind -pthread -xc++ /dev/null -o /dev/null
 
 WORKDIR /src
 CMD ["sh", "-c", "emmake make -j`nproc`"]

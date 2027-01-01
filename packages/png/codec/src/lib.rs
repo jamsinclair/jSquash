@@ -71,6 +71,7 @@ pub fn encode(data: &[u8], width: u32, height: u32, bit_depth: u8) -> Vec<u8> {
         let mut encoder = png::Encoder::new(&mut buffer, width, height);
         encoder.set_color(png::ColorType::Rgba);
         encoder.set_depth(encode_bit_depth);
+        encoder.set_compression(png::Compression::Fastest);
         let mut writer = encoder.write_header().unwrap_throw();
         writer.write_image_data(data).unwrap_throw();
     }
@@ -131,15 +132,15 @@ fn buffer_to_u16_iter(buf: &[u8]) -> Vec<u16> {
 }
 
 #[wasm_bindgen]
-pub fn decode(mut data: &[u8]) -> ImageData {
-    let mut decoder = png::Decoder::new(&mut data);
+pub fn decode(data: &[u8]) -> ImageData {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(data));
     decoder.ignore_checksums(true); // Allow images with corrupted checksums ot still be decoded (GH issue #44)
     decoder.set_transformations(
         png::Transformations::EXPAND | // Turn paletted images into RGB
         png::Transformations::STRIP_16, // Turn 16bit into 8 bit
     );
     let mut reader = decoder.read_info().unwrap_throw();
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let mut buf = vec![0; reader.output_buffer_size().unwrap_throw()];
     let info = reader.next_frame(&mut buf).unwrap_throw();
 
     // Transformations::EXPAND will expand indexed palettes and lower-bit
@@ -167,13 +168,13 @@ pub fn decode(mut data: &[u8]) -> ImageData {
 // Almost the same as decode, but explicitly outputs pixels as 16bit.
 // It can decode both 8bit and 16bit PNGs. 8bit values will be converted to 16bit.
 #[wasm_bindgen]
-pub fn decode_rgba16(mut data: &[u8]) -> ImageDataRGBA16 {
-    let mut decoder = png::Decoder::new(&mut data);
+pub fn decode_rgba16(data: &[u8]) -> ImageDataRGBA16 {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(data));
     decoder.ignore_checksums(true);
     decoder.set_transformations(png::Transformations::EXPAND);
 
     let mut reader = decoder.read_info().unwrap_throw();
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let mut buf = vec![0; reader.output_buffer_size().unwrap_throw()];
     let info = reader.next_frame(&mut buf).unwrap_throw();
 
     let mut u16_buffer = match info.bit_depth {

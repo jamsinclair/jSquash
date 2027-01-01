@@ -1,5 +1,40 @@
 # Changelog
 
+## @jsquash/oxipng@3.0.0
+
+### Breaking Changes
+
+- Raises the minimum browser versions to Chrome 96, Firefox 79 and Safari 15. The Wasm uses reference types and bulk memory.
+- Optimised files no longer keep C2PA manifests (`caBX` chunks) or `iDOT` chunks. Any edit already invalidates them.
+- `init` takes an options object. Replace `init(module)` with `init({ module })`:
+
+  ```js
+  // Before
+  await init(wasmModule);
+  // After
+  await init({ module: wasmModule });
+  ```
+
+  The old form throws a `TypeError` that names `init({ module })`.
+- Deep imports need a full file name, such as `@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm`. Extensionless paths only resolve for `@jsquash/oxipng/optimise` and `@jsquash/oxipng/meta`.
+
+### Adds
+
+- Loads the Wasm automatically in browsers, Node.js, Deno, Bun and Cloudflare Workers. Node.js, Deno, Bun and Workers need no setup. Bundlers that don't copy the Wasm (esbuild, Rollup, Vite SSR) need the package kept external or `init({ module })`.
+- `init` is exported from the package root.
+- Multithreading in Node.js, Deno and Bun. Call `init({ threads: 4 })` before `optimise` to turn it on.
+
+### Changes
+
+- Upgrades oxipng to v10.2.1. Without multithreading, it optimises about 1.3x faster at the default level and about 2x faster at levels 3 and 4.
+- Removes the `wasm-feature-detect` dependency
+
+### Fixes
+
+- Fixes errors in edge runtimes without `ImageData`, such as the one in Next.js
+- Fixes webpack and Turbopack failing to build the multithreaded code. Turbopack hung without an error.
+- Uses one thread in browsers when the threads can't start, instead of failing
+
 ## @jsquash/oxipng@2.3.0
 
 ### Adds

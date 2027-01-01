@@ -1,3 +1,5 @@
+import type { ModuleFactory } from '../../codec.js';
+
 export interface EncodeOptions {
   quality: number;
   target_size: number;
@@ -26,9 +28,11 @@ export interface EncodeOptions {
   near_lossless: number;
   use_delta_palette: number;
   use_sharp_yuv: number;
+  qmin: number;
+  qmax: number;
 }
 
-export interface WebPModule extends EmscriptenWasm.Module {
+export interface WebPModule {
   encode(
     data: BufferSource,
     width: number,
@@ -37,6 +41,6 @@ export interface WebPModule extends EmscriptenWasm.Module {
   ): Uint8Array | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<WebPModule>;
+declare var moduleFactory: ModuleFactory<WebPModule>;
 
 export default moduleFactory;

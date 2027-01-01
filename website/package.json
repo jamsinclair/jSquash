@@ -1,0 +1,22 @@
+{
+  "name": "jsquash-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@jsquash/avif": "^3.0.0",
+    "@jsquash/jpeg": "^2.0.0",
+    "@jsquash/jxl": "^2.0.0",
+    "@jsquash/oxipng": "^3.0.0",
+    "@jsquash/png": "^4.0.0",
+    "@jsquash/resize": "^3.0.0",
+    "@jsquash/webp": "^2.0.0",
+    "astro": "^7.5.5"
+  }
+}
