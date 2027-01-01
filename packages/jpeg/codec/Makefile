@@ -5,7 +5,7 @@ CODEC_OUT := $(addprefix $(CODEC_DIR)/, $(CODEC_OUT_RELATIVE))
 ENVIRONMENT = web,worker
 
 PRE_JS = pre.js
-OUT_JS := enc/mozjpeg_enc.js dec/mozjpeg_dec.js
+OUT_JS := enc/mozjpeg_enc.js dec/mozjpeg_dec.js opt/mozjpeg_opt.js
 OUT_WASM := $(OUT_JS:.js=.wasm)
 
 .PHONY: all clean
@@ -15,6 +15,7 @@ all: $(OUT_JS)
 # Define dependencies for all variations of build artifacts.
 $(filter enc/%,$(OUT_JS)): enc/mozjpeg_enc.cpp
 $(filter dec/%,$(OUT_JS)): dec/mozjpeg_dec.cpp
+$(filter opt/%,$(OUT_JS)): opt/mozjpeg_opt.cpp
 
 %.js: $(CODEC_OUT)
 	$(CXX) \

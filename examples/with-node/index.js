@@ -6,11 +6,18 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import decodeJpeg from '@jsquash/jpeg/decode';
+import optimiseJpeg from '@jsquash/jpeg/optimise';
 import encodePng from '@jsquash/png/encode';
 
+const jpeg = await readFile('example.jpg');
+
 // Decode the Jpeg image to ImageData format
-const imageData = await decodeJpeg(await readFile('example.jpg'));
+const imageData = await decodeJpeg(jpeg);
 
 // Encode the ImageData to Png file
 const pngBuffer = await encodePng(imageData);
 await writeFile('example.png', new Uint8Array(pngBuffer));
+
+// Losslessly shrink the Jpeg without re-encoding its pixels
+const optimisedJpeg = await optimiseJpeg(jpeg);
+await writeFile('example.optimised.jpg', new Uint8Array(optimisedJpeg));

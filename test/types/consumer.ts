@@ -12,6 +12,7 @@ import {
 import { init as heicDecodeInit } from '@jsquash/heic/decode.js';
 import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
+import { init as jpegOptimiseInit } from '@jsquash/jpeg/optimise.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import jxrDecode, { init as jxrDecodeInit } from '@jsquash/jxr/decode.js';
@@ -140,6 +141,27 @@ jpegEncodeInit({ locatefile: options.locateFile });
 jpegEncodeInit('codec.wasm');
 // @ts-expect-error jpeg has no threads
 jpegEncodeInit({ threads: 4 });
+
+jpegOptimiseInit();
+jpegOptimiseInit({});
+jpegOptimiseInit({ module: MODULE });
+jpegOptimiseInit({ module: moduleOrUndefined });
+jpegOptimiseInit(options);
+jpegOptimiseInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jpegOptimiseInit(null);
+// @ts-expect-error the module goes inside the options
+jpegOptimiseInit(MODULE, {});
+// @ts-expect-error removed option
+jpegOptimiseInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jpegOptimiseInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jpegOptimiseInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jpegOptimiseInit('codec.wasm');
+// @ts-expect-error jpeg has no threads
+jpegOptimiseInit({ threads: 4 });
 
 jxlDecodeInit();
 jxlDecodeInit({});
