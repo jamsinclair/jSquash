@@ -32,6 +32,7 @@ const webpBuffer = await encode(imageData);
 - [Jimp](https://github.com/jimp-dev/jimp) - Offers WebAssembly plugins for AVIF, JPEG, JPEG XL, PNG and WebP
 - [WordPress Studio](https://github.com/Automattic/studio) - Reads and writes JPEG, PNG and WebP images in Automattic's local WordPress app
 - [Kimi Code](https://github.com/MoonshotAI/kimi-code) - Decodes WebP images for Moonshot AI's coding agent
+- [GBrain](https://github.com/garrytan/gbrain) - Decodes AVIF and encodes PNG images for Garry Tan's AI agent memory tool
 - [Decap CMS](https://github.com/decaporg/decap-cms) - Converts images to WebP
 - [Publii](https://github.com/GetPublii/Publii) - Reads and writes AVIF and WebP images for static sites
 - [miniPaint](https://github.com/viliusle/miniPaint) - Saves AVIF images in browsers without an AVIF encoder
