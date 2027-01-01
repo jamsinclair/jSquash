@@ -4,10 +4,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
+  'animation.ts': ['gif'],
   'codec.ts': ['avif', 'heic', 'jpeg', 'jxl', 'jxr', 'qoi', 'webp'],
   'features.ts': ['avif', 'jxl', 'oxipng', 'webp'],
   'read-wasm.node.ts': [
     'avif',
+    'gif',
     'heic',
     'jpeg',
     'jxl',
@@ -18,10 +20,11 @@ const targets = {
     'resize',
     'webp',
   ],
-  'rust-codec.ts': ['oxipng', 'png', 'resize'],
+  'rust-codec.ts': ['gif', 'oxipng', 'png', 'resize'],
   'threads.node.ts': ['avif', 'jxl'],
   'wasm.d.ts': [
     'avif',
+    'gif',
     'heic',
     'jpeg',
     'jxl',

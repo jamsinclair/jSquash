@@ -1,0 +1,21 @@
+[package]
+name = "squoosh-gif"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O", "--no-validation"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+gif = { version = "0.14.2", default-features = false, features = ["std"] }
+color_quant = "2.0.0"
+js-sys = "0.3.66"
+wasm-bindgen = "0.2.89"
+
+[profile.release]
+lto = true
+opt-level = "s"
