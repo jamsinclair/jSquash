@@ -7,7 +7,9 @@ CODEC_SIMD_BUILD_DIR := $(CODEC_BUILD_ROOT)/simd
 ENVIRONMENT = web,worker
 
 PRE_JS = pre.js
-OUT_JS = enc/webp_enc.js enc/webp_enc_simd.js dec/webp_dec.js
+OUT_JS = enc/webp_enc.js enc/webp_enc_simd.js \
+	enc/webp_enc_animated.js enc/webp_enc_animated_simd.js \
+	dec/webp_dec.js
 OUT_WASM := $(OUT_JS:.js=.wasm)
 
 .PHONY: all clean
@@ -15,14 +17,20 @@ OUT_WASM := $(OUT_JS:.js=.wasm)
 all: $(OUT_JS)
 
 # Define dependencies for all variations of build artifacts.
-$(filter enc/%,$(OUT_JS)): enc/webp_enc.o
-$(filter dec/%,$(OUT_JS)): dec/webp_dec.o
-enc/webp_enc.js dec/webp_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebp.a
-enc/webp_enc_simd.js: $(CODEC_SIMD_BUILD_DIR)/libwebp.a
-# The encoder needs libsharpyuv, a separate library since libwebp 1.3.0.
+enc/webp_enc.js enc/webp_enc_simd.js: enc/webp_enc.o
+enc/webp_enc_animated.js enc/webp_enc_animated_simd.js: enc/webp_enc_animated.o
+dec/webp_dec.js: dec/webp_dec.o
+enc/webp_enc.o enc/webp_enc_animated.o: enc/webp_config.inc
+# Animations need these two. Keep them before libwebp.a in the link order.
+dec/webp_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebpdemux.a
+enc/webp_enc_animated.js: $(CODEC_BASELINE_BUILD_DIR)/libwebpmux.a
+enc/webp_enc_animated_simd.js: $(CODEC_SIMD_BUILD_DIR)/libwebpmux.a
+enc/webp_enc.js enc/webp_enc_animated.js dec/webp_dec.js: $(CODEC_BASELINE_BUILD_DIR)/libwebp.a
+enc/webp_enc_simd.js enc/webp_enc_animated_simd.js: $(CODEC_SIMD_BUILD_DIR)/libwebp.a
+# The encoders need libsharpyuv, a separate library since libwebp 1.3.0.
 # Keep it after libwebp.a in the link order.
-enc/webp_enc.js: $(CODEC_BASELINE_BUILD_DIR)/libsharpyuv.a
-enc/webp_enc_simd.js: $(CODEC_SIMD_BUILD_DIR)/libsharpyuv.a
+enc/webp_enc.js enc/webp_enc_animated.js: $(CODEC_BASELINE_BUILD_DIR)/libsharpyuv.a
+enc/webp_enc_simd.js enc/webp_enc_animated_simd.js: $(CODEC_SIMD_BUILD_DIR)/libsharpyuv.a
 
 $(OUT_JS):
 	$(LD) \
@@ -43,8 +51,8 @@ $(OUT_JS):
 		-o $@ \
 		$<
 
-# One CMake invocation produces both archives.
-%/libwebp.a %/libsharpyuv.a: %/Makefile
+# One CMake invocation produces all the archives.
+%/libwebp.a %/libsharpyuv.a %/libwebpmux.a %/libwebpdemux.a: %/Makefile
 	$(MAKE) -C $(@D)
 
 # Enable SIMD on a SIMD build. libwebp 1.6.0 needs help to pick the right extensions:

@@ -21,8 +21,15 @@ import { init as pngEncodeInit } from '@jsquash/png/encode.js';
 import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
-import { init as webpDecodeInit } from '@jsquash/webp/decode.js';
+import {
+  decodeAnimated as webpDecodeAnimated,
+  init as webpDecodeInit,
+} from '@jsquash/webp/decode.js';
 import { init as webpEncodeInit } from '@jsquash/webp/encode.js';
+import {
+  encodeAnimated as webpEncodeAnimated,
+  init as webpEncodeAnimatedInit,
+} from '@jsquash/webp/encode-animated.js';
 
 declare const MODULE: WebAssembly.Module;
 declare const moduleOrUndefined: WebAssembly.Module | undefined;
@@ -261,6 +268,27 @@ webpEncodeInit('codec.wasm');
 // @ts-expect-error webp has no threads
 webpEncodeInit({ threads: 4 });
 
+webpEncodeAnimatedInit();
+webpEncodeAnimatedInit({});
+webpEncodeAnimatedInit({ module: MODULE });
+webpEncodeAnimatedInit({ module: moduleOrUndefined });
+webpEncodeAnimatedInit(options);
+webpEncodeAnimatedInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+webpEncodeAnimatedInit(null);
+// @ts-expect-error the module goes inside the options
+webpEncodeAnimatedInit(MODULE, {});
+// @ts-expect-error removed option
+webpEncodeAnimatedInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+webpEncodeAnimatedInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+webpEncodeAnimatedInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+webpEncodeAnimatedInit('codec.wasm');
+// @ts-expect-error webp has no threads
+webpEncodeAnimatedInit({ threads: 4 });
+
 jxrDecodeInit();
 jxrDecodeInit({});
 jxrDecodeInit({ module: MODULE });
@@ -331,6 +359,15 @@ gifDecodeAnimated(buffer, { maxPixel: 1 });
 gifEncodeAnimated(animation.frames);
 // @ts-expect-error every frame needs a duration
 gifEncodeAnimated({ frames: [{ imageData: animation.frames[0].imageData }] });
+
+const webpAnimation = await webpDecodeAnimated(buffer, { maxPixels: 1 });
+const webp: ArrayBuffer = await webpEncodeAnimated(animation, { lossless: 1 });
+gifEncodeAnimated(webpAnimation);
+webpEncodeAnimated({ frames: webpAnimation.frames });
+// @ts-expect-error misspelt option
+webpEncodeAnimated(animation, { qualty: 1 });
+// @ts-expect-error the frames go inside an object
+webpEncodeAnimated(animation.frames);
 
 const png16 = await pngDecode(buffer, { bitDepth: 16 });
 const png16Pixels: Uint16Array | undefined = png16?.data;

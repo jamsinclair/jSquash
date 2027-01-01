@@ -1,4 +1,5 @@
 *.cpp
+*.inc
 *.o
 Makefile
 node_modules

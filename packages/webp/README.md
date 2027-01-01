@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Fwebp.svg)](https://badge.fury.io/js/@jsquash%2Fwebp)
 
-An easy experience for encoding and decoding WebP images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
+An easy experience for encoding and decoding WebP images and animations in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
 Uses the [libwebp](https://github.com/webmproject/libwebp) library.
 
@@ -23,11 +23,11 @@ Upgrading from version 1? `init(module)` is now `init({ module })`, and the old 
 
 ## Usage
 
-Import `encode` or `decode` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
+Import a function and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
 ### decode(data: ArrayBuffer): Promise<ImageData>
 
-Decodes WebP binary ArrayBuffer to raw RGBA image data.
+Decodes WebP binary ArrayBuffer to raw RGBA image data. For an animation, you get the first frame.
 
 #### data
 Type: `ArrayBuffer`
@@ -41,6 +41,50 @@ const formData = new FormData(formEl);
 // Assuming user selected an input WebP file
 const imageData = await decode(await formData.get('image').arrayBuffer());
 ```
+
+### decodeAnimated(data: ArrayBuffer, options?: { maxPixels?: number }): Promise<AnimatedImage>
+
+Decodes every frame of a WebP. A still image gives you one frame.
+
+#### data
+Type: `ArrayBuffer`
+
+#### options (optional)
+Type: `object`
+- `maxPixels` (optional): `number` - The largest image to decode, as width × height. Defaults to `12500000`, which is about 4000x3125. Larger images throw an error. Use `Infinity` for no limit.
+
+#### Returns
+Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount: number }`
+- `frames`: each `imageData` is the whole picture, so you can draw any frame without the ones before it. `duration` is in milliseconds.
+- `loopCount`: how many times the animation plays. `0` means forever.
+
+If the end of the file is missing or damaged, `decodeAnimated` throws an error.
+
+#### Example
+```js
+import { decodeAnimated } from '@jsquash/webp';
+
+const { frames } = await decodeAnimated(webpBuffer);
+const ctx = document.querySelector('canvas').getContext('2d');
+
+for (const { imageData, duration } of frames) {
+  ctx.putImageData(imageData, 0, 0);
+  await new Promise((resolve) => setTimeout(resolve, duration));
+}
+```
+
+#### Memory
+
+`decodeAnimated` keeps all the frames in memory. They take `width × height × 4 × frames` bytes, so 100 frames at 640x480 need 123MB. Cloudflare Workers have a limit of 128MB.
+
+`maxPixels` limits the size of the image and not the number of frames. A small file can still hold thousands of frames, so take care with files from people you don't trust.
+
+### isAnimated(data: ArrayBuffer): Promise<boolean>
+
+Checks if a WebP has more than one frame. It doesn't decode any pixels, so it's much faster than `decodeAnimated`.
+
+#### data
+Type: `ArrayBuffer`
 
 ### encode(data: ImageData, options?: EncodeOptions): Promise<ArrayBuffer>
 
@@ -82,11 +126,62 @@ const rawImageData = await loadImage('/example.png');
 const webpBuffer = await encode(rawImageData, { lossless: 1 });
 ```
 
+### encodeAnimated(animation: AnimatedImageInput, options?: EncodeOptions): Promise<ArrayBuffer>
+
+Encodes frames as an animated WebP. It has its own Wasm file, which browsers download the first time you call it.
+
+#### animation
+Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount?: number }`
+- `frames`: at least one frame. They must all be the same size.
+  - `imageData`: the whole picture.
+  - `duration`: how long to show the frame, in milliseconds.
+- `loopCount` (optional): how many times to play the animation, up to `65535`. Defaults to `0`, which means forever.
+
+The encoder joins frames that are the same and adds up their durations, so the file can have fewer frames than you passed in. If that leaves one frame, you get a still image with no duration or loop count.
+
+#### options
+Type: `Partial<EncodeOptions>`
+
+The same options as `encode`. They apply to every frame.
+
+#### Example
+```js
+import { encodeAnimated } from '@jsquash/webp';
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const frames = [];
+
+for (let x = 0; x < canvas.width; x += 10) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(x, 20, 40, 40);
+  frames.push({
+    imageData: ctx.getImageData(0, 0, canvas.width, canvas.height),
+    duration: 50,
+  });
+}
+
+const webpBuffer = await encodeAnimated({ frames });
+```
+
+#### Convert a GIF
+
+[@jsquash/gif](https://github.com/jamsinclair/jSquash/tree/main/packages/gif) uses the same format for animations, so you can pass its result to `encodeAnimated`:
+
+```js
+import { decodeAnimated } from '@jsquash/gif';
+import { encodeAnimated } from '@jsquash/webp';
+
+const animation = await decodeAnimated(gifBuffer);
+// Leave out `lossless` for lossy compression
+const webpBuffer = await encodeAnimated(animation, { lossless: 1 });
+```
+
 ## Where the Wasm comes from
 
 - **Browsers** fetch the Wasm next to the package. They use the SIMD build when the browser supports it.
-- **Node.js, Deno and Bun** read `webp_enc_simd.wasm` and `webp_dec.wasm` from disk. Deno needs `--allow-read`.
-- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/webp/encode` or `@jsquash/webp/decode`, because `@jsquash/webp` adds both Wasm files to your Worker.
+- **Node.js, Deno and Bun** read the Wasm files from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/webp/encode`, `@jsquash/webp/decode` or `@jsquash/webp/encode-animated`, because `@jsquash/webp` adds all three Wasm files to your Worker.
 
 Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 
@@ -95,28 +190,31 @@ Server bundlers that don't copy the Wasm next to the output, such as esbuild, Ro
 
 ### init(options?: InitOptions): Promise<void>
 
-`encode` and `decode` each have their own `init`. Call it to load a Wasm file you choose, for example in a bundled server or an edge runtime other than Cloudflare Workers:
+`encode`, `decode` and `encodeAnimated` each have their own `init`. `decodeAnimated` and `isAnimated` share the one from `decode`. Call it to load a Wasm file you choose, for example in a bundled server or an edge runtime other than Cloudflare Workers:
 
 ```js
 import encode, { init as initEncode } from '@jsquash/webp/encode';
 import decode, { init as initDecode } from '@jsquash/webp/decode';
+import encodeAnimated, { init as initEncodeAnimated } from '@jsquash/webp/encode-animated';
 
 // Compiled from @jsquash/webp/codec/enc/webp_enc_simd.wasm
 await initEncode({ module: encoderModule });
 // Compiled from @jsquash/webp/codec/dec/webp_dec.wasm
 await initDecode({ module: decoderModule });
+// Compiled from @jsquash/webp/codec/enc/webp_enc_animated_simd.wasm
+await initEncodeAnimated({ module: animatedEncoderModule });
 ```
 
 #### options
 Type: `object`
-  - `module`: a compiled `WebAssembly.Module`. The encoder takes `webp_enc_simd.wasm`. If you have bytes, call `await WebAssembly.compile(bytes)` first.
+  - `module`: a compiled `WebAssembly.Module`. `encode` takes `webp_enc_simd.wasm`, and `encodeAnimated` takes `webp_enc_animated_simd.wasm`. If you have bytes, call `await WebAssembly.compile(bytes)` first.
   - `locateFile`: `(path: string, prefix: string) => string`. Returns the URL of a codec file, if you host the files somewhere else. Browsers only.
 
-If you call `encode` or `decode` while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
+If you call a function while its `init` is still running, it waits. If loading fails, `init` rejects and the next call tries again.
 
 ## Threads
 
-`encode` and `decode` run on one thread and block the thread that calls them. To keep a page or server responsive, or to process several images at once, call them from [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) or Node.js [worker threads](https://nodejs.org/api/worker_threads.html).
+These functions run on one thread and block the thread that calls them. To keep a page or server responsive, or to process several images at once, call them from [web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers) or Node.js [worker threads](https://nodejs.org/api/worker_threads.html).
 
 With Vite 7, set [`worker.format` to `'es'`](https://github.com/jamsinclair/jSquash#issues-with-vite-7-and-web-workers), or the build fails when your worker imports this package.
 

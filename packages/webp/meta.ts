@@ -14,6 +14,11 @@ import type { EncodeOptions } from './codec/enc/webp_enc.js';
 
 export { EncodeOptions };
 
+export interface DecodeAnimatedOptions {
+  /** The largest image to decode, as width × height. `Infinity` turns the limit off. */
+  maxPixels: number;
+}
+
 export const label = 'WebP';
 export const mimeType = 'image/webp';
 export const extension = 'webp';
@@ -50,4 +55,9 @@ export const defaultOptions: EncodeOptions = {
   // searches within it when target_size or target_PSNR is set.
   qmin: 0,
   qmax: 100,
+};
+
+// The same limit as @jsquash/gif. This needs 50MB for each frame.
+export const defaultDecodeAnimatedOptions: DecodeAnimatedOptions = {
+  maxPixels: 12_500_000,
 };

@@ -44,7 +44,7 @@ const webpBuffer = await encode(imageData);
 - [@jSquash/png](/packages/png) - An encoder and decoder for PNG images using the [rust PNG crate](https://docs.rs/png/0.18.1/png/)
 - [@jSquash/qoi](/packages/qoi) - An encoder and decoder for the "Quite Ok Image Format" using the [official library](https://github.com/phoboslab/qoi)
 - [@jSquash/resize](/packages/resize) - An image resizer using the Rust [resize](https://github.com/PistonDevelopers/resize), [hqx](https://github.com/CryZe/wasmboy-rs/tree/master/hqx) and [magic-kernel](https://github.com/SevInf/magic-kernel-rust) libraries. Supports both downscaling and upscaling.
-- [@jSquash/webp](/packages/webp) - An encoder and decoder for WebP images using [libwebp](https://github.com/webmproject/libwebp)
+- [@jSquash/webp](/packages/webp) - An encoder and decoder for WebP images and animations using [libwebp](https://github.com/webmproject/libwebp)
 - ...more to come
 
 ⚠️ All packages are ES modules. If your build environment still relies on CommonJS, you may need to transpile them.

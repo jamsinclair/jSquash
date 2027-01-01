@@ -3,8 +3,13 @@ import { importWasmModule, getFixturesImage } from './utils.js';
 
 import decode, { init as initDecode } from '@jsquash/webp/decode.js';
 import encode, { init as initEncode } from '@jsquash/webp/encode.js';
+import encodeAnimated, {
+  init as initEncodeAnimated,
+} from '@jsquash/webp/encode-animated.js';
 
 const encoderPath = 'node_modules/@jsquash/webp/codec/enc/webp_enc_simd.wasm';
+const animatedEncoderPath =
+  'node_modules/@jsquash/webp/codec/enc/webp_enc_animated_simd.wasm';
 const decoderPath = 'node_modules/@jsquash/webp/codec/dec/webp_dec.wasm';
 
 // The smallest valid module. It has no exports, so the codec can't start with it.
@@ -24,7 +29,7 @@ test.serial(
       new URL('file:///webp_dec.wasm'),
       null,
     ];
-    for (const init of [initEncode, initDecode]) {
+    for (const init of [initEncode, initEncodeAnimated, initDecode]) {
       for (const form of forms) {
         const error = await t.throwsAsync(
           () => init(form as Parameters<typeof init>[0]),
@@ -37,7 +42,7 @@ test.serial(
 );
 
 test.serial('removed options throw a TypeError that names them', async (t) => {
-  for (const init of [initEncode, initDecode]) {
+  for (const init of [initEncode, initEncodeAnimated, initDecode]) {
     for (const name of [
       'wasmBinary',
       'instantiateWasm',
@@ -53,7 +58,7 @@ test.serial('removed options throw a TypeError that names them', async (t) => {
 });
 
 test.serial('init({ threads }) throws, as webp has no threads', async (t) => {
-  for (const init of [initEncode, initDecode]) {
+  for (const init of [initEncode, initEncodeAnimated, initDecode]) {
     const options = { threads: 4 } as Parameters<typeof init>[0];
     const error = await t.throwsAsync(() => init(options), {
       instanceOf: TypeError,
@@ -75,6 +80,27 @@ test.serial(
     });
     t.true(output instanceof ArrayBuffer);
     await initEncode({ module: await importWasmModule(encoderPath) });
+  },
+);
+
+test.serial(
+  'a failed animation encoder load rejects, and the next call can succeed',
+  async (t) => {
+    const module = await WebAssembly.compile(EMPTY_MODULE);
+    await t.throwsAsync(initEncodeAnimated({ module }));
+    const imageData = {
+      data: new Uint8ClampedArray(4 * 8 * 8),
+      width: 8,
+      height: 8,
+      colorSpace: 'srgb' as const,
+    };
+    const output = await encodeAnimated({
+      frames: [{ imageData, duration: 100 }],
+    });
+    t.true(output instanceof ArrayBuffer);
+    await initEncodeAnimated({
+      module: await importWasmModule(animatedEncoderPath),
+    });
   },
 );
 
