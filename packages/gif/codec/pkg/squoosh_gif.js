@@ -31,12 +31,15 @@ export class GifDecoder {
         return ret;
     }
     /**
+     * `max_pixels` limits the size of the image and of each frame.
      * @param {Uint8Array | number[]} data
+     * @param {number} max_pixels
      */
-    constructor(data) {
+    constructor(data, max_pixels) {
+        const val2 = +max_pixels;
         const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.gifdecoder_new(ptr0, len0);
+        const ret = wasm.gifdecoder_new(ptr0, len0, val2);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }

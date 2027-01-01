@@ -23,12 +23,18 @@ Runs in Chrome 96+, Firefox 79+ and Safari 15+.
 
 Import a function and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare Workers, the Wasm loads on first use with no setup.
 
-### decode(data: ArrayBuffer): Promise<ImageData>
+### decode(data: ArrayBuffer, options?: { maxPixels?: number }): Promise<ImageData>
 
 Decodes a GIF to raw RGBA image data. For an animation, you get the first frame.
 
 #### data
 Type: `ArrayBuffer`
+
+#### options (optional)
+Type: `object`
+- `maxPixels` (optional): `number` - The largest image to decode, as width × height. Defaults to `12500000`, which is about 4000x3125. Larger images throw an error. Use `Infinity` for no limit.
+
+A file of a few bytes can claim to be a huge image, so raise `maxPixels` only for files you trust.
 
 #### Example
 ```js
@@ -39,12 +45,16 @@ const formData = new FormData(formEl);
 const imageData = await decode(await formData.get('image').arrayBuffer());
 ```
 
-### decodeAnimated(data: ArrayBuffer): Promise<AnimatedImage>
+### decodeAnimated(data: ArrayBuffer, options?: { maxPixels?: number }): Promise<AnimatedImage>
 
 Decodes every frame of a GIF. A still image gives you one frame.
 
 #### data
 Type: `ArrayBuffer`
+
+#### options (optional)
+Type: `object`
+- `maxPixels` (optional): `number` - The largest image to decode, as width × height. Defaults to `12500000`, which is about 4000x3125. Larger images throw an error. Use `Infinity` for no limit.
 
 #### Returns
 Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount: number }`
@@ -71,6 +81,8 @@ for (const { imageData, duration } of frames) {
 #### Memory
 
 `decodeAnimated` keeps all the frames in memory. They take `width × height × 4 × frames` bytes, so 100 frames at 640x480 need 123MB. Cloudflare Workers have a limit of 128MB.
+
+`maxPixels` limits the size of the image and not the number of frames. A small file can still hold thousands of frames, so take care with files from people you don't trust.
 
 ### isAnimated(data: ArrayBuffer): Promise<boolean>
 

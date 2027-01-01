@@ -182,17 +182,69 @@ test('decodes files with empty extension blocks', async (t) => {
   t.deepEqual(toPixels(await decode(gif)), [RED, GREEN]);
 });
 
-test('decodes images over 12.5 megapixels', async (t) => {
-  const data = new Uint8ClampedArray(4 * 4000 * 4000).fill(255);
-  const gif = await encode({
-    data,
-    width: 4000,
-    height: 4000,
-    colorSpace: 'srgb',
+test('maxPixels limits the image size, and you can raise it', async (t) => {
+  // 12.25 and 16 megapixels, either side of the default limit
+  const [under, over] = [3500, 4000].map((size) =>
+    createGif(size, size, [still]),
+  );
+  t.is((await decode(under)).width, 3500);
+  for (const call of [decode, decodeAnimated]) {
+    await t.throwsAsync(() => call(over), {
+      instanceOf: Error,
+      message:
+        'Could not decode the GIF: the image is 4000x4000, which is over the limit of 12500000 pixels. Pass a higher maxPixels to decode it.',
+    });
+  }
+  t.is((await decode(over, { maxPixels: 4000 * 4000 })).width, 4000);
+  const { frames } = await decodeAnimated(over, { maxPixels: Infinity });
+  t.is(frames[0].imageData.data.length, 4 * 4000 * 4000);
+
+  const small = createGif(2, 1, [still]);
+  t.is((await decode(small, { maxPixels: 2 })).width, 2);
+  await t.throwsAsync(() => decode(small, { maxPixels: 1 }), {
+    message: /over the limit of 1 pixels/,
   });
-  const image = await decode(gif);
-  t.is(image.width, 4000);
-  t.is(image.data.length, data.length);
+  t.false(await isAnimated(over));
+});
+
+test('maxPixels also limits frames that are larger than the image', async (t) => {
+  const large = { pixels: Array(20).fill(0), width: 20 };
+  for (const frames of [[large], [still, large]]) {
+    const gif = createGif(2, 1, frames);
+    await t.throwsAsync(() => decodeAnimated(gif, { maxPixels: 10 }), {
+      message: /a frame is 20x1, which is over the limit of 10 pixels/,
+    });
+    t.is((await decodeAnimated(gif)).frames.length, frames.length);
+  }
+});
+
+test('maxPixels does not count metadata', async (t) => {
+  const block = [200, ...Array(200).fill(32)];
+  const profile = [0x21, 0xff, 11, ...Buffer.from('ICCRGBG1012')];
+  const extensions = [...profile, ...block, ...block, 0];
+  const gif = createGif(2, 1, [still], { extensions });
+  t.is((await decode(gif, { maxPixels: 2 })).width, 2);
+});
+
+test('maxPixels must be a number above 0', async (t) => {
+  const gif = createGif(2, 1, [still]);
+  for (const maxPixels of [0, -1, NaN, null, '100']) {
+    await t.throwsAsync(
+      () => decode(gif, { maxPixels: maxPixels as unknown as number }),
+      { instanceOf: TypeError, message: /maxPixels must be a number above 0/ },
+    );
+  }
+  t.is((await decode(gif, { maxPixels: undefined })).width, 2);
+});
+
+test('an image too big for memory gives an error, even with no limit', async (t) => {
+  for (const size of [32768, 65535]) {
+    const gif = createGif(size, size, [still]);
+    await t.throwsAsync(() => decode(gif, { maxPixels: Infinity }), {
+      message: /needs too much memory/,
+    });
+  }
+  t.is((await decode(createGif(2, 1, [still]))).width, 2);
 });
 
 test('bad input gives a clear error and later calls still work', async (t) => {

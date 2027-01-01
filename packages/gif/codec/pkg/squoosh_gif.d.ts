@@ -7,7 +7,10 @@
 export class GifDecoder {
     free(): void;
     [Symbol.dispose](): void;
-    constructor(data: Uint8Array | number[]);
+    /**
+     * `max_pixels` limits the size of the image and of each frame.
+     */
+    constructor(data: Uint8Array | number[], max_pixels: number);
     /**
      * Returns undefined after the last frame. If the file is damaged, the last
      * frame is the one before the damage. Throws if there are no frames at all.
@@ -53,7 +56,7 @@ export interface InitOutput {
     readonly __wbg_gifencoder_free: (a: number, b: number) => void;
     readonly gifdecoder_duration: (a: number) => number;
     readonly gifdecoder_loop_count: (a: number) => number;
-    readonly gifdecoder_new: (a: number, b: number) => [number, number, number];
+    readonly gifdecoder_new: (a: number, b: number, c: number) => [number, number, number];
     readonly gifdecoder_next_frame: (a: number) => [number, number, number];
     readonly gifencoder_add_frame: (a: number, b: number, c: number, d: number) => [number, number];
     readonly gifencoder_finish: (a: number) => [number, number, number, number];

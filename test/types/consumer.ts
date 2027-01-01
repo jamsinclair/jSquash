@@ -302,6 +302,9 @@ gifEncodeInit({ modul: MODULE });
 const animation = await gifDecodeAnimated(buffer);
 const gif: ArrayBuffer = await gifEncodeAnimated(animation);
 gifEncodeAnimated({ frames: animation.frames });
+gifDecodeAnimated(buffer, { maxPixels: Infinity });
+// @ts-expect-error misspelt option
+gifDecodeAnimated(buffer, { maxPixel: 1 });
 // @ts-expect-error the frames go inside an object
 gifEncodeAnimated(animation.frames);
 // @ts-expect-error every frame needs a duration
