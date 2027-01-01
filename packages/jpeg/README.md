@@ -95,7 +95,7 @@ The JPEG file to optimise.
 Type: `Partial<OptimiseOptions>`
 
 - `progressive` (default `true`): write progressive scans. Set it to `false` for a baseline JPEG.
-- `copyMarkers` (default `'none'`): which metadata to keep. `'none'` strips everything, `'icc'` keeps the colour profile, `'all'` keeps every marker, including EXIF and comments.
+- `copyMarkers` (default `'icc'`): which metadata to keep. `'none'` strips everything, `'icc'` keeps the colour profile, `'all'` keeps every marker, including EXIF and comments.
 
 #### Example
 ```js
