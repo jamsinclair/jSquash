@@ -1,57 +1,27 @@
-// Copies files from shared/ into the packages that use them.
-//   node tools/sync-shared.mjs          write the copies
-//   node tools/sync-shared.mjs --check  fail if a copy is missing or different
-import { readFile, writeFile } from 'node:fs/promises';
-
-const targets = {
-  'animation.ts': ['gif'],
-  'codec.ts': ['avif', 'heic', 'jpeg', 'jxl', 'jxr', 'qoi', 'webp'],
-  'features.ts': ['avif', 'jxl', 'oxipng', 'webp'],
-  'read-wasm.node.ts': [
-    'avif',
-    'gif',
-    'heic',
-    'jpeg',
-    'jxl',
-    'jxr',
-    'oxipng',
-    'png',
-    'qoi',
-    'resize',
-    'webp',
-  ],
-  'rust-codec.ts': ['gif', 'oxipng', 'png', 'resize'],
-  'threads.node.ts': ['avif', 'jxl'],
-  'wasm.d.ts': [
-    'avif',
-    'gif',
-    'heic',
-    'jpeg',
-    'jxl',
-    'jxr',
-    'oxipng',
-    'png',
-    'qoi',
-    'resize',
-    'webp',
-  ],
-};
+// Updates the copies of shared/ files in packages/. A copy has the same name and
+// starts with "// Copied from shared/". To add one, create a file with that line
+// and run this script.
+//   node tools/sync-shared.mjs          update the copies
+//   node tools/sync-shared.mjs --check  fail if a copy is different
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 const check = process.argv.includes('--check');
 const outdated = [];
 
-for (const [file, packages] of Object.entries(targets)) {
+const packages = await readdir(new URL('packages/', root));
+for (const file of await readdir(new URL('shared/', root))) {
   const source = await readFile(new URL(`shared/${file}`, root), 'utf8');
   const expected = `// Copied from shared/${file}. Edit that file, then run \`pnpm run sync\`.\n${source}`;
   for (const name of packages) {
     const copy = `packages/${name}/${file}`;
     const current = await readFile(new URL(copy, root), 'utf8').catch(
       (error) => {
-        if (error.code === 'ENOENT') return undefined;
+        if (['ENOENT', 'ENOTDIR'].includes(error.code)) return undefined;
         throw error;
       },
     );
+    if (!current?.startsWith('// Copied from shared/')) continue;
     if (current === expected) continue;
     outdated.push(copy);
     if (!check) await writeFile(new URL(copy, root), expected);

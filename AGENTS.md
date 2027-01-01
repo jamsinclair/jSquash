@@ -12,8 +12,8 @@ jSquash publishes WebAssembly image codecs from Squoosh as separate `@jsquash/*`
 
 ## Layout
 
-- `packages/*`: avif, heic, jpeg, jxl, jxr, qoi and webp use C/C++ with Emscripten. gif, oxipng, png and resize use Rust with wasm-bindgen.
-- `shared/`: source for files copied into packages. Edit here, then run `pnpm run sync`. Don't edit files that start with `// Copied from shared/`.
+- `packages/*`: the codecs. Packages with a `Cargo.toml` use Rust with wasm-bindgen. The others use C/C++ with Emscripten.
+- `shared/`: source for files copied into packages. Edit here, then run `pnpm run sync`. To add a copy to a package, create the file with the line `// Copied from shared/` and sync. Don't edit files that start with `// Copied from shared/`.
 - `tools/`: Docker builds for the codecs, and the sync script.
 - `test/node`: AVA tests. `test/types`: type checks for each environment. `test/bundlers`: bundler tests you run by hand (see its README).
 - `website/`: Astro site with its own lockfile. It installs jSquash from npm, so your workspace changes don't show up there.
