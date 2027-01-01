@@ -1,5 +1,21 @@
 # Changelog
 
+## @jsquash/webp@2.1.0
+
+Adds animations. Thanks to [@xfalcox](https://github.com/xfalcox) for the first version.
+
+### Adds
+
+- `decodeAnimated` to decode every frame, with durations and the loop count
+- `encodeAnimated` to encode an animation. It takes what `decodeAnimated` returns, from this package or `@jsquash/gif`.
+- `isAnimated` to check for more than one frame without decoding the image
+
+### Changes
+
+- `decode` returns the first frame of an animation. It used to throw an error.
+- The decoder is 4KB larger when compressed. `encodeAnimated` has its own Wasm file, so the encoder that `encode` uses is the same as before.
+- In Cloudflare Workers, `@jsquash/webp` now adds a third Wasm file to your Worker, about 200KB compressed. Import from `@jsquash/webp/encode` or `@jsquash/webp/decode` to leave it out.
+
 ## @jsquash/webp@2.0.0
 
 ### Breaking Changes

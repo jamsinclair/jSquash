@@ -21,6 +21,18 @@
       "node": "./encode.node.js",
       "default": "./encode.js"
     },
+    "./encode-animated": {
+      "types": "./encode-animated.d.ts",
+      "workerd": "./encode-animated.workerd.js",
+      "node": "./encode-animated.node.js",
+      "default": "./encode-animated.js"
+    },
+    "./encode-animated.js": {
+      "types": "./encode-animated.d.ts",
+      "workerd": "./encode-animated.workerd.js",
+      "node": "./encode-animated.node.js",
+      "default": "./encode-animated.js"
+    },
     "./decode": {
       "types": "./decode.d.ts",
       "workerd": "./decode.workerd.js",
