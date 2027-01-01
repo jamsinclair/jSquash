@@ -170,6 +170,13 @@ val encode(std::string image_in, int image_width, int image_height, MozJpegOptio
   } else {
     cinfo.num_scans = 0;
     cinfo.scan_info = NULL;
+
+    // Trellis quantisation leaves Huffman tables that don't cover every symbol.
+    // MozJPEG only rebuilds them when optimize_coding is on, so without it the
+    // output is corrupt. Progressive mode always turns optimize_coding on.
+    if (!cinfo.optimize_coding) {
+      jpeg_c_set_bool_param(&cinfo, JBOOLEAN_TRELLIS_QUANT, FALSE);
+    }
   }
   /* Step 4: Start compressor */
 
