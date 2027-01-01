@@ -39,6 +39,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf dist",
+    "build:codec": "pnpm --dir lib/resize run build && pnpm --dir lib/hqx run build && pnpm --dir lib/magic-kernel run build",
     "build": "pnpm run clean && tsc && cp -r lib package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/lib/*/target && rm -f dist/lib/*/pkg/package.json dist/lib/*/pkg/.gitignore",
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },

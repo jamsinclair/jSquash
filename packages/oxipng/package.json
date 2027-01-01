@@ -43,6 +43,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "clean": "rm -rf dist",
+    "build:codec": "cd codec && pnpm run build",
     "build": "pnpm run clean && tsc && cp -r codec package.json README.md CHANGELOG.md .npmignore ../../LICENSE dist && rm -rf dist/codec/target && rm -f dist/codec/pkg/.gitignore dist/codec/pkg-parallel/.gitignore",
     "prepublishOnly": "case \"$npm_config_user_agent\" in pnpm*) ;; *) echo 'Please publish with pnpm' && exit 1 ;; esac"
   },
