@@ -1,8 +1,9 @@
 ---
 import { Code } from 'astro:components';
 import Demo from '../components/Demo.astro';
+import UsedBy from '../components/UsedBy.astro';
 import Layout from '../layouts/Layout.astro';
-import { author, licenses, packages, repo, runtimes } from '../data.js';
+import { author, licenses, packages, repo, runtimes, users } from '../data.js';
 
 const title = 'jSquash: WebAssembly image codecs for the browser';
 const description =
@@ -67,6 +68,8 @@ const structuredData = [
     <Demo />
   </section>
 
+  <UsedBy />
+
   <section id="packages" aria-labelledby="packages-title">
     <h2 id="packages-title">Packages</h2>
     <p>Install the packages you need from npm. They include TypeScript types.</p>
@@ -130,6 +133,25 @@ const structuredData = [
       }
     </dl>
   </section>
+
+  <section id="users" aria-labelledby="users-title">
+    <h2 id="users-title">Who uses jSquash</h2>
+    <p>You can find jSquash in these open source projects.</p>
+    <dl>
+      {
+        users.map(({ name, url, summary, link }) => (
+          <div>
+            <dt><a href={url}>{name}</a></dt>
+            <dd>
+              {summary}
+              {link && <a href={link[1]}>{link[0]}</a>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
   <Fragment slot="credits">
     Raspberry photo by <a href="https://unsplash.com/photos/FjjUVn_KHLU">Glen Carrie</a> on Unsplash.
   </Fragment>

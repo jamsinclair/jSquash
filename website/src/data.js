@@ -43,6 +43,69 @@ export const packages = [
   npm: `https://www.npmjs.com/package/@jsquash/${name}`,
 }));
 
+// AWS asks for plain text instead of its logo: https://aws.amazon.com/trademark-guidelines/
+export const companies = [
+  { name: 'Discourse', logo: { file: 'discourse', width: 114, height: 32 } },
+  { name: 'Automattic', logo: { file: 'automattic', width: 211, height: 16 } },
+  { name: 'Kimi', logo: { file: 'kimi', width: 95, height: 32 } },
+  { name: 'Block', logo: { file: 'block', width: 80, height: 24 } },
+  { name: 'AWS Samples' },
+];
+
+export const users = [
+  {
+    name: 'Discourse',
+    url: 'https://github.com/discourse/discourse',
+    summary: 'Optimises images in your browser before upload, using its own',
+    link: ['fork of jSquash', 'https://github.com/discourse/jSquash'],
+  },
+  {
+    name: 'Jimp',
+    url: 'https://github.com/jimp-dev/jimp',
+    summary: 'Offers WebAssembly plugins for AVIF, JPEG, JPEG XL, PNG and WebP',
+  },
+  {
+    name: 'WordPress Studio',
+    url: 'https://github.com/Automattic/studio',
+    summary: "Reads and writes JPEG, PNG and WebP images in Automattic's local WordPress app",
+  },
+  {
+    name: 'Kimi Code',
+    url: 'https://github.com/MoonshotAI/kimi-code',
+    summary: "Decodes WebP images for Moonshot AI's coding agent",
+  },
+  {
+    name: 'Decap CMS',
+    url: 'https://github.com/decaporg/decap-cms',
+    summary: 'Converts images to WebP',
+  },
+  {
+    name: 'Publii',
+    url: 'https://github.com/GetPublii/Publii',
+    summary: 'Reads and writes AVIF and WebP images for static sites',
+  },
+  {
+    name: 'miniPaint',
+    url: 'https://github.com/viliusle/miniPaint',
+    summary: 'Saves AVIF images in browsers without an AVIF encoder',
+  },
+  {
+    name: 'Sveltia CMS',
+    url: 'https://github.com/sveltia/sveltia-cms',
+    summary: 'Converts images to WebP in browsers without a WebP encoder',
+  },
+  {
+    name: 'Buzz',
+    url: 'https://github.com/block/buzz-app',
+    summary: "Encodes WebP images for messages in Block's team chat app",
+  },
+  {
+    name: 'AgentCore chat sample',
+    url: 'https://github.com/aws-samples/sample-multi-agent-orchestration-chat-on-agentcore',
+    summary: 'Decodes WebP images in an AWS demo of multi-agent chat',
+  },
+];
+
 const example = (name) => `${repo}/tree/main/examples/${name}`;
 
 export const runtimes = [

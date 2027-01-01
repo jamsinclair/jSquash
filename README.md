@@ -26,6 +26,20 @@ const imageData = await decode(jpegBuffer);
 const webpBuffer = await encode(imageData);
 ```
 
+## Who uses jSquash
+
+- [Discourse](https://github.com/discourse/discourse) - Optimises images in your browser before upload, using its own [fork of jSquash](https://github.com/discourse/jSquash)
+- [Jimp](https://github.com/jimp-dev/jimp) - Offers WebAssembly plugins for AVIF, JPEG, JPEG XL, PNG and WebP
+- [WordPress Studio](https://github.com/Automattic/studio) - Reads and writes JPEG, PNG and WebP images in Automattic's local WordPress app
+- [Kimi Code](https://github.com/MoonshotAI/kimi-code) - Decodes WebP images for Moonshot AI's coding agent
+- [GBrain](https://github.com/garrytan/gbrain) - Decodes AVIF and encodes PNG images for Garry Tan's AI agent memory tool
+- [Decap CMS](https://github.com/decaporg/decap-cms) - Converts images to WebP
+- [Publii](https://github.com/GetPublii/Publii) - Reads and writes AVIF and WebP images for static sites
+- [miniPaint](https://github.com/viliusle/miniPaint) - Saves AVIF images in browsers without an AVIF encoder
+- [Sveltia CMS](https://github.com/sveltia/sveltia-cms) - Converts images to WebP in browsers without a WebP encoder
+- [Buzz](https://github.com/block/buzz-app) - Encodes WebP images for messages in Block's team chat app
+- [AgentCore chat sample](https://github.com/aws-samples/sample-multi-agent-orchestration-chat-on-agentcore) - Decodes WebP images in an AWS demo of multi-agent chat
+
 ## Differences with Squoosh
 
 - You can install each codec as its own npm package

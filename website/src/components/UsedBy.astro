@@ -1,0 +1,92 @@
+---
+import { companies } from '../data.js';
+
+const names = new Intl.ListFormat('en-GB').format(companies.map(({ name }) => name));
+---
+
+<a class="used-by" href="#users" aria-label={`Used by ${names}. See who uses jSquash`}>
+  <span class="label">Used by</span>
+  <span class="window" aria-hidden="true">
+    {
+      [1, 2].map(() => (
+        <span class="track">
+          {companies.map(({ name, logo }) =>
+            logo ? (
+              <picture>
+                <source srcset={`/logos/${logo.file}-dark.svg`} media="(prefers-color-scheme: dark)" />
+                <img src={`/logos/${logo.file}.svg`} width={logo.width} height={logo.height} alt="" />
+              </picture>
+            ) : (
+              <span class="name">{name}</span>
+            )
+          )}
+        </span>
+      ))
+    }
+  </span>
+</a>
+
+<style>
+  .used-by {
+    display: block;
+    margin-bottom: 4rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+  }
+  .used-by:hover .label {
+    text-decoration: underline;
+  }
+  .window {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 3rem calc(100% - 3rem), transparent);
+  }
+  .track {
+    display: flex;
+    flex: none;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4rem;
+    min-width: 100%;
+    padding-right: 4rem;
+    animation: scroll 40s linear infinite;
+  }
+  .used-by:hover .track,
+  .used-by:focus-visible .track {
+    animation-play-state: paused;
+  }
+  .track img {
+    display: block;
+  }
+  .name {
+    font-size: 1.375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @keyframes scroll {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .window {
+      mask-image: none;
+    }
+    .track {
+      flex: 1;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 1.25rem 2.5rem;
+      padding-right: 0;
+    }
+    .track + .track {
+      display: none;
+    }
+  }
+</style>
