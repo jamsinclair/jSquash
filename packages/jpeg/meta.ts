@@ -17,6 +17,16 @@ export type DecodeOptions = {
   preserveOrientation: boolean;
 };
 
+/** Which source metadata markers `optimise` copies to the output. */
+export type MetadataPolicy = 'none' | 'icc' | 'all';
+
+export type OptimiseOptions = {
+  /** Split the output into progressive scans. Smaller for most photos. */
+  progressive: boolean;
+  /** Metadata markers to keep. `icc` copies the colour profile only. */
+  copyMarkers: MetadataPolicy;
+};
+
 export const label = 'MozJPEG';
 export const mimeType = 'image/jpeg';
 export const extension = 'jpg';
@@ -43,4 +53,9 @@ export const defaultEncodeOptions = defaultOptions;
 
 export const defaultDecodeOptions: DecodeOptions = {
   preserveOrientation: false,
+};
+
+export const defaultOptimiseOptions: OptimiseOptions = {
+  progressive: true,
+  copyMarkers: 'none',
 };

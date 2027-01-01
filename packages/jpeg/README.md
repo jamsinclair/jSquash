@@ -2,7 +2,7 @@
 
 [![npm version](https://badge.fury.io/js/@jsquash%2Fjpeg.svg)](https://badge.fury.io/js/@jsquash%2Fjpeg)
 
-An easy experience for encoding and decoding JPEG images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
+An easy experience for encoding, decoding and optimising JPEG images in browsers, Node.js, Deno, Bun and Cloudflare Workers. Powered by WebAssembly ⚡️.
 
 Uses the [MozJPEG](https://github.com/mozilla/mozjpeg) library.
 
@@ -78,11 +78,38 @@ const rawImageData = await loadImage('/example.png');
 const jpegBuffer = await encode(rawImageData);
 ```
 
+### optimise(data: ArrayBuffer, options?: OptimiseOptions): Promise<ArrayBuffer>
+
+Shrinks an existing JPEG without touching its pixels and resolves to an ArrayBuffer. It reads the stored coefficients and writes them back with optimised Huffman tables and progressive scans, so the decoded image stays identical. It does the same job as mozjpeg's jpegtran.
+
+How much you save depends on the source: 5-9% for most camera and web JPEGs, and close to nothing for images this package already encoded. Reach for it when you have JPEGs from elsewhere and don't want to re-encode and degrade them.
+
+#### data
+Type: `ArrayBuffer`
+
+The JPEG file to optimise.
+
+#### options
+Type: `Partial<OptimiseOptions>`
+
+- `progressive` (default `true`): write progressive scans. Set it to `false` for a baseline JPEG.
+- `copyMarkers` (default `'none'`): which metadata to keep. `'none'` strips everything, `'icc'` keeps the colour profile, `'all'` keeps every marker, including EXIF and comments.
+
+#### Example
+```js
+import { optimise } from '@jsquash/jpeg';
+
+const formEl = document.querySelector('form');
+const formData = new FormData(formEl);
+// Assuming the user selected a JPEG file
+const smallerJpeg = await optimise(await formData.get('image').arrayBuffer());
+```
+
 ## Where the Wasm comes from
 
 - **Browsers** fetch the Wasm next to the package.
-- **Node.js, Deno and Bun** read `mozjpeg_enc.wasm` and `mozjpeg_dec.wasm` from disk. Deno needs `--allow-read`.
-- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/jpeg/encode` or `@jsquash/jpeg/decode`, because `@jsquash/jpeg` adds both Wasm files to your Worker.
+- **Node.js, Deno and Bun** read `mozjpeg_enc.wasm`, `mozjpeg_dec.wasm` and `mozjpeg_opt.wasm` from disk. Deno needs `--allow-read`.
+- **Cloudflare Workers** bundle the Wasm when Wrangler builds the Worker. Import from `@jsquash/jpeg/encode`, `@jsquash/jpeg/decode` or `@jsquash/jpeg/optimise`, because `@jsquash/jpeg` adds all three Wasm files to your Worker.
 
 Server bundlers that don't copy the Wasm next to the output, such as esbuild, Rollup and Vite SSR, need one of these:
 

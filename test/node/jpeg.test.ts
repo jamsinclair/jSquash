@@ -3,6 +3,7 @@ import { importWasmModule, getFixturesImage } from './utils.js';
 
 import decode, { init as initDecode } from '@jsquash/jpeg/decode.js';
 import encode, { init as initEncode } from '@jsquash/jpeg/encode.js';
+import optimise, { init as initOptimise } from '@jsquash/jpeg/optimise.js';
 
 test('can successfully decode image', async (t) => {
   const [testImage, decodeWasmModule] = await Promise.all([
@@ -76,4 +77,46 @@ test('can successfully encode image', async (t) => {
     colorSpace: 'srgb' as const,
   });
   t.assert(data instanceof ArrayBuffer);
+});
+
+test('optimise losslessly shrinks a baseline JPEG', async (t) => {
+  const [testImage, decodeWasmModule, encodeWasmModule, optimiseWasmModule] =
+    await Promise.all([
+      getFixturesImage('test.jpeg'),
+      importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
+      importWasmModule('node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm'),
+      importWasmModule('node_modules/@jsquash/jpeg/codec/opt/mozjpeg_opt.wasm'),
+    ]);
+  await initDecode({ module: decodeWasmModule });
+  await initEncode({ module: encodeWasmModule });
+  await initOptimise({ module: optimiseWasmModule });
+
+  // Build a baseline JPEG with fixed Huffman tables, so there is room to gain.
+  const pixels = await decode(testImage);
+  const source = await encode(pixels, {
+    baseline: true,
+    progressive: false,
+    optimize_coding: false,
+  });
+
+  const optimised = await optimise(source);
+  t.assert(optimised instanceof ArrayBuffer);
+  t.assert(optimised.byteLength < source.byteLength);
+
+  // Lossless: the decoded pixels must be unchanged.
+  const before = await decode(source);
+  const after = await decode(optimised);
+  t.deepEqual(after.data, before.data);
+});
+
+test('optimise copies only the requested metadata', async (t) => {
+  const [exifImage, optimiseWasmModule] = await Promise.all([
+    getFixturesImage('exif-rotated-270.jpeg'),
+    importWasmModule('node_modules/@jsquash/jpeg/codec/opt/mozjpeg_opt.wasm'),
+  ]);
+  await initOptimise({ module: optimiseWasmModule });
+
+  const stripped = await optimise(exifImage, { copyMarkers: 'none' });
+  const kept = await optimise(exifImage, { copyMarkers: 'all' });
+  t.assert(kept.byteLength > stripped.byteLength);
 });
