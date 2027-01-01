@@ -2,11 +2,11 @@
 import { Code } from 'astro:components';
 import GifDemo from '../components/GifDemo.astro';
 import Layout from '../layouts/Layout.astro';
-import { author, licenses, packages } from '../data.js';
+import { author, licenses, packages, repo } from '../data.js';
 
 const title = 'Convert animated GIF to WebP in JavaScript | jSquash';
 const description =
-  'Convert an animated GIF to WebP in the browser or Node.js. Try the demo with your own GIF, copy the code, or make an animation from canvas frames.';
+  'Turn an animated GIF into a smaller WebP in the browser or Node.js. Convert your own GIF in the demo, then copy the JavaScript for your project.';
 const home = new URL('/', Astro.site).href;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const themes = { light: 'github-light', dark: 'github-dark' };
@@ -21,6 +21,16 @@ const webp = await encodeAnimated(animation, { quality: 75 }); // ArrayBuffer
 const img = document.querySelector('img');
 img.src = URL.createObjectURL(new Blob([webp], { type: 'image/webp' }));`;
 
+const node = `import { readFile, writeFile } from 'node:fs/promises';
+import { decodeAnimated } from '@jsquash/gif';
+import { encodeAnimated } from '@jsquash/webp';
+
+const animation = await decodeAnimated(await readFile('animation.gif'));
+const webp = await encodeAnimated(animation, { quality: 75 });
+await writeFile('animation.webp', new Uint8Array(webp));`;
+
+const lossless = `const webp = await encodeAnimated(animation, { lossless: 1 });`;
+
 const read = `const { frames } = await decodeAnimated(buffer);
 const ctx = document.querySelector('canvas').getContext('2d');
 
@@ -29,7 +39,7 @@ for (const { imageData, duration } of frames) {
   await new Promise((resolve) => setTimeout(resolve, duration));
 }`;
 
-const create = `import { encodeAnimated } from '@jsquash/webp'; // Or '@jsquash/gif'
+const create = `import { encodeAnimated } from '@jsquash/webp';
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
@@ -81,66 +91,105 @@ const structuredData = [
   <section class="intro">
     <h1>Convert an animated GIF to WebP in JavaScript</h1>
     <p>
-      Decode the GIF with <code>@jsquash/gif</code>, then encode it with <code>@jsquash/webp</code>.
-      The WebP keeps the timing and loop count of your GIF. You can run the same two calls in
-      browsers, Node.js, Deno, Bun and Cloudflare Workers.
+      An animated GIF is often much smaller as a WebP animation. With jSquash you can convert one in two
+      steps: decode the GIF, then encode it as WebP. The code runs in the browser, so you don't need a
+      server, and it works in Node.js too.
     </p>
   </section>
 
   <section aria-labelledby="demo-title">
-    <h2 id="demo-title">Try it with your GIF</h2>
+    <h2 id="demo-title">Try the GIF to WebP converter</h2>
     <p>
-      See how small your GIF gets as a WebP. jSquash converts it in your browser and your GIF stays on
-      your device. The lossy WebP uses quality 75. The lossless one keeps the colours of your GIF.
+      Convert the sample or choose a GIF of your own, then download the WebP you like best. The demo
+      makes a lossy version at quality 75 and a lossless one. Your GIF stays on your device.
     </p>
     <GifDemo />
   </section>
 
   <section aria-labelledby="code-title">
-    <h2 id="code-title">GIF to WebP code</h2>
-    <p>Install both packages, then pass the decoded animation to the WebP encoder.</p>
-    <Code code="npm install @jsquash/gif @jsquash/webp" lang="sh" themes={themes} />
-    <Code code={convert} lang="js" themes={themes} />
+    <h2 id="code-title">Convert GIF to WebP in the browser</h2>
     <p>
-      For a lossless WebP, pass <code>{'{ lossless: 1 }'}</code> instead of <code>quality</code>.
-      Compare both in the demo to see which suits your GIF.
+      You need two packages: <code>@jsquash/gif</code> to read the GIF and <code>@jsquash/webp</code>
+      to write the WebP.
+    </p>
+    <Code code="npm install @jsquash/gif @jsquash/webp" lang="sh" themes={themes} />
+    <p>
+      Both packages use the same format for animations, so you can pass the decoded GIF straight to the
+      WebP encoder. The WebP keeps the timing and loop count of your GIF. This example fetches a GIF,
+      converts it and shows the result in an <code>{'<img>'}</code>:
+    </p>
+    <Code code={convert} lang="js" themes={themes} />
+  </section>
+
+  <section aria-labelledby="node-title">
+    <h2 id="node-title">Convert GIF to WebP in Node.js</h2>
+    <p>
+      The same two functions work on a server or in a build script. Read the GIF from disk and save the
+      WebP:
+    </p>
+    <Code code={node} lang="js" themes={themes} />
+    <p>You can also use them in Deno, Bun and Cloudflare Workers.</p>
+  </section>
+
+  <section aria-labelledby="quality-title">
+    <h2 id="quality-title">Choose lossy or lossless WebP</h2>
+    <p>
+      Lossy suits GIFs made from video. The fruit salad clip in the demo goes from 2.0 MB to 344 kB at
+      quality 75, which is 83% smaller. Lower <code>quality</code> for a smaller file, or raise it if
+      you can see blur or blocky edges.
+    </p>
+    <p>
+      Lossless suits pixel art, diagrams and screen recordings with flat colours. It keeps the exact
+      colours of your GIF, and for these animations it can be the smaller file too. A lossy WebP of one
+      can end up larger than the GIF. To use lossless, replace <code>quality</code> with
+      <code>lossless: 1</code>:
+    </p>
+    <Code code={lossless} lang="js" themes={themes} />
+  </section>
+
+  <section aria-labelledby="memory-title">
+    <h2 id="memory-title">Convert large GIFs</h2>
+    <p>
+      A GIF can be a small file and still need a lot of memory, because <code>decodeAnimated</code>
+      holds all its frames uncompressed. Multiply width × height × 4 × frames to get the size in bytes.
+      For example, 100 frames at 640 × 480 need 123 MB, which is too much for a Cloudflare Worker with
+      its 128 MB limit.
+    </p>
+    <p>
+      Long animations also take time to encode. In the browser, convert them in a
+      <a href={`${repo}/tree/main/examples/web-workers`}>Web Worker</a> so your page stays responsive.
     </p>
   </section>
 
   <section aria-labelledby="read-title">
     <h2 id="read-title">Read the frames of a GIF or WebP</h2>
     <p>
-      Both packages have a <code>decodeAnimated</code> function. It returns each frame as a whole
-      picture with its duration in milliseconds. This example plays the frames on a canvas:
+      You can also work with the frames yourself, for example to edit them or build a player. Each
+      frame from <code>decodeAnimated</code> is a complete picture with a duration in milliseconds, so
+      you can draw it without the frames before it. This example plays an animation once on a canvas:
     </p>
     <Code code={read} lang="js" themes={themes} />
     <p>
-      To check if a file has more than one frame, call <code>isAnimated</code>. It skips the pixels, so
-      it's much faster than <code>decodeAnimated</code>.
+      If you only need to know whether a file is animated, call <code>isAnimated</code>. It doesn't
+      decode any pixels, so it's much faster.
     </p>
   </section>
 
   <section aria-labelledby="create-title">
-    <h2 id="create-title">Make an animation from canvas frames</h2>
+    <h2 id="create-title">Make an animated WebP or GIF from a canvas</h2>
     <p>
-      Draw each frame on a canvas, then pass the frames to <code>encodeAnimated</code>. The animation
-      loops forever unless you set <code>loopCount</code>.
+      You can make an animation from scratch too. Draw each frame on a canvas, save its pixels and a
+      duration, then pass the list to <code>encodeAnimated</code>. This example slides a square across the canvas:
     </p>
     <Code code={create} lang="js" themes={themes} />
     <p>
-      If you need a GIF of a video clip or gradient, try
-      <a href="https://github.com/jamsinclair/gifski-wasm">gifski-wasm</a>. It takes the same frames
-      and gives smoother colours than <code>@jsquash/gif</code>, but it's slower and uses the AGPL-3.0
-      license.
+      The animation loops forever unless you set <code>loopCount</code>. To make a GIF instead, import
+      <code>encodeAnimated</code> from <code>@jsquash/gif</code>.
     </p>
-  </section>
-
-  <section aria-labelledby="memory-title">
-    <h2 id="memory-title">Large animations</h2>
     <p>
-      <code>decodeAnimated</code> keeps the frames in memory. A GIF with 100 frames at 640 × 480 needs
-      123 MB, which is too much for a Cloudflare Worker with its 128 MB limit. In a browser, run the
-      conversion in a Web Worker so your page stays responsive.
+      GIF allows 256 colours per frame, so video clips and gradients can show bands. For those, try
+      <a href="https://github.com/jamsinclair/gifski-wasm">gifski-wasm</a>. It takes the same frames and
+      gives smoother colours, but it's slower and uses the AGPL-3.0 license.
     </p>
   </section>
 
