@@ -1,7 +1,9 @@
-export interface HEICModule extends EmscriptenWasm.Module {
+import type { ModuleFactory } from '../../codec.js';
+
+export interface HEICModule {
   decode(data: BufferSource): ImageData | null;
 }
 
-declare var moduleFactory: EmscriptenWasm.ModuleFactory<HEICModule>;
+declare var moduleFactory: ModuleFactory<HEICModule>;
 
 export default moduleFactory;

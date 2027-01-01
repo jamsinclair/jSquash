@@ -1,6 +1,7 @@
 // Type-checks calls to the built packages. The tests compile this file and never run it.
 import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
 import { init as avifEncodeInit } from '@jsquash/avif/encode.js';
+import { init as heicDecodeInit } from '@jsquash/heic/decode.js';
 import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
@@ -60,6 +61,27 @@ avifEncodeInit({ locateFile: 123 });
 avifEncodeInit({ locatefile: options.locateFile });
 // @ts-expect-error a path is not an options object
 avifEncodeInit('codec.wasm');
+
+heicDecodeInit();
+heicDecodeInit({});
+heicDecodeInit({ module: MODULE });
+heicDecodeInit({ module: moduleOrUndefined });
+heicDecodeInit(options);
+heicDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+heicDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+heicDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+heicDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+heicDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+heicDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+heicDecodeInit('codec.wasm');
+// @ts-expect-error heic has no threads
+heicDecodeInit({ threads: 4 });
 
 jpegDecodeInit();
 jpegDecodeInit({});
