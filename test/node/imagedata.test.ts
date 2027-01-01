@@ -20,6 +20,7 @@ const decoders = {
   heic: ['test.heic', 'dec/heic_dec.wasm'],
   jpeg: ['test.jpeg', 'dec/mozjpeg_dec.wasm'],
   jxl: ['test.jxl', 'dec/jxl_dec_simd.wasm'],
+  jxr: ['test.jxr', 'dec/jxr_dec.wasm'],
   png: ['test.png', 'pkg/squoosh_png_bg.wasm'],
   qoi: ['test.qoi', 'dec/qoi_dec.wasm'],
   webp: ['test.webp', 'dec/webp_dec.wasm'],
