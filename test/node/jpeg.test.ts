@@ -79,6 +79,37 @@ test('can successfully encode image', async (t) => {
   t.assert(data instanceof ArrayBuffer);
 });
 
+test('[regression] encodes without progressive or optimize_coding', async (t) => {
+  const [decodeWasmModule, encodeWasmModule] = await Promise.all([
+    importWasmModule('node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
+    importWasmModule('node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm'),
+  ]);
+  await initDecode({ module: decodeWasmModule });
+  await initEncode({ module: encodeWasmModule });
+
+  const size = 128;
+  const data = new Uint8ClampedArray(4 * size * size).map((_, i) =>
+    i % 4 === 3 ? 255 : 128 + 90 * Math.sin(i / 97) + ((i * 31) % 23),
+  );
+  const image = {
+    data,
+    width: size,
+    height: size,
+    colorSpace: 'srgb' as const,
+  };
+
+  for (const options of [{ progressive: false }, { baseline: true }]) {
+    const decoded = await decode(
+      await encode(image, { ...options, optimize_coding: false }),
+    );
+    // The decoder returns damaged pixels for a corrupt file, without throwing.
+    const error =
+      data.reduce((sum, v, i) => sum + Math.abs(v - decoded.data[i]), 0) /
+      data.length;
+    t.assert(error < 10, `mean pixel error was ${error}`);
+  }
+});
+
 test('optimise losslessly shrinks a baseline JPEG', async (t) => {
   const [testImage, decodeWasmModule, encodeWasmModule, optimiseWasmModule] =
     await Promise.all([
