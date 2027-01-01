@@ -126,6 +126,8 @@ See the setup steps for [avif](/packages/avif#activate-multithreading), [jxl](/p
 - [Web App using image codecs bundled with Vite](/examples/with-vite)
 - [Web App using image codecs bundled with Webpack](/examples/with-webpack)
 - [Deno script that converts images from the file system](/examples/with-deno)
+- [Web page that converts a GIF to WebP and keeps the animation](/examples/gif-to-webp)
+- [Web page that plays a GIF and shows its frames](/examples/gif-decode)
 
 ## Known Issues
 
