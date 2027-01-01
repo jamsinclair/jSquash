@@ -1,5 +1,8 @@
+*.cpp
+Makefile
 *.o
 node_modules
 codec/*package.json
 *.d.ts.map
 tsconfig.tsbuildinfo
+codec/pre.js
