@@ -111,7 +111,7 @@ const example = (name) => `${repo}/tree/main/examples/${name}`;
 export const runtimes = [
   {
     name: 'Browsers and Web Workers',
-    summary: 'jSquash targets browsers first. Use a Web Worker for large images so your page stays responsive.',
+    summary: 'Convert images on the page, or use a Web Worker for large ones so the page stays responsive.',
     links: [
       ['CDN', example('with-cdn')],
       ['Web Worker', example('web-workers')],
@@ -119,7 +119,7 @@ export const runtimes = [
   },
   {
     name: 'Bundlers',
-    summary: 'The packages are ES modules. The examples show how to set up each tool.',
+    summary: 'The packages are ES modules. Copy the config for your bundler from an example.',
     links: [
       ['Vite', example('with-vite')],
       ['Rollup', example('with-rollup')],
@@ -128,15 +128,15 @@ export const runtimes = [
   },
   {
     name: 'Cloudflare Workers',
-    summary: "The codecs don't use eval, so you can run them in a Cloudflare Worker.",
+    summary: 'Convert images as visitors request them. Wrangler bundles the WebAssembly with your Worker.',
     links: [
       ['ES module', example('cloudflare-worker-esm-format')],
       ['Service worker', example('cloudflare-worker')],
     ],
   },
   {
-    name: 'Node.js and Deno',
-    summary: 'You can use the same packages on a server. If you only need Node.js, look at Sharp too.',
+    name: 'Node.js, Deno and Bun',
+    summary: 'Use the same packages on a server. If you only need Node.js, look at Sharp too, which uses native code.',
     links: [
       ['Node.js', example('with-node')],
       ['Deno', example('with-deno')],

@@ -7,7 +7,7 @@ import { author, licenses, packages, repo, runtimes, users } from '../data.js';
 
 const title = 'jSquash: WebAssembly image codecs for the browser';
 const description =
-  'Encode, decode and resize AVIF, JPEG, JPEG XL, PNG, WebP and GIF images in JavaScript, or decode HEIC photos. WebAssembly codecs for browsers and servers.';
+  'Convert, compress and resize AVIF, JPEG, JPEG XL, PNG, WebP and GIF images in JavaScript. WebAssembly codecs for the browser, Node.js and Cloudflare Workers.';
 const url = new URL('/', Astro.site).href;
 const image = new URL('/og.png', Astro.site).href;
 
@@ -50,20 +50,20 @@ const structuredData = [
   <section class="intro">
     <h1>WebAssembly image codecs for the browser</h1>
     <p>
-      Encode, decode and resize AVIF, JPEG, JPEG XL, PNG, WebP and GIF images in your own
-      JavaScript. You can decode HEIC photos too. jSquash started with the codecs from the
-      <a href="https://github.com/GoogleChromeLabs/squoosh">Squoosh app</a> and publishes each one as
-      an npm package.
+      Convert, compress and resize images with JavaScript. jSquash supports AVIF, JPEG, JPEG XL, PNG,
+      WebP and GIF, and can read HEIC photos from iPhones. It runs in the browser, so you don't need a
+      server, and it works in Node.js too. The project started with the codecs from the
+      <a href="https://github.com/GoogleChromeLabs/squoosh">Squoosh app</a>.
     </p>
   </section>
 
   <section aria-labelledby="demo-title">
-    <h2 id="demo-title">Compare image formats</h2>
+    <h2 id="demo-title">Compare AVIF, WebP, JPEG XL and JPEG</h2>
     <p>
-      See how small your image gets in each format. jSquash does the work in your browser and your
-      image stays on your device. Select a result to check its quality. The demo uses each codec's
-      default settings, so quality varies. You can change quality and other options when you use
-      <a href="#packages">the packages</a>.
+      Compress the sample photo or choose an image of your own to see its size in each format. Your
+      image stays on your device. The demo uses each codec's default settings, so quality varies as
+      well as size. Select a result to see how it looks. You can change the quality and other options
+      when you use <a href="#packages">the packages</a>.
     </p>
     <Demo />
   </section>
@@ -72,7 +72,10 @@ const structuredData = [
 
   <section id="packages" aria-labelledby="packages-title">
     <h2 id="packages-title">Packages</h2>
-    <p>Install the packages you need from npm. They include TypeScript types.</p>
+    <p>
+      Each codec is a separate npm package, so you can install only the ones you need. They all include
+      TypeScript types.
+    </p>
     <ul class="packages">
       {
         packages.map(({ id, summary, docs, npm }) => (
@@ -88,7 +91,11 @@ const structuredData = [
 
   <section id="usage" aria-labelledby="usage-title">
     <h2 id="usage-title">Convert a JPEG to AVIF in JavaScript</h2>
-    <p>Install the packages, then decode the JPEG, resize it and encode it as AVIF.</p>
+    <p>
+      Converting an image takes two steps: decode the file to pixels, then encode the pixels in the new
+      format. The packages share the browser's <code>ImageData</code> format for pixels, so you can
+      combine them. This example also resizes the photo in between:
+    </p>
     <Code
       code="npm install @jsquash/jpeg @jsquash/avif @jsquash/resize"
       lang="sh"
@@ -96,20 +103,21 @@ const structuredData = [
     />
     <Code code={usage} lang="js" themes={{ light: 'github-light', dark: 'github-dark' }} />
     <p>
-      You can also import from a CDN, for example <code>https://esm.sh/@jsquash/avif</code>. If you
-      use Vite or Nuxt, check the <a href={`${repo}#known-issues`}>known issues</a> for a config
-      change you may need.
+      jSquash loads the WebAssembly the first time you call a function, so you don't need to set it up.
+      If you use Vite or Nuxt, check the <a href={`${repo}#known-issues`}>known issues</a> for a config
+      change you may need. To try jSquash without installing it, import from a CDN, for example
+      <code>https://esm.sh/@jsquash/avif</code>.
     </p>
   </section>
 
   <section id="animations" aria-labelledby="animations-title">
     <h2 id="animations-title">Animated GIF and WebP</h2>
     <p>
-      Read the frames of a GIF or WebP, or make an animation from your own frames.
-      <code>@jsquash/gif</code> and <code>@jsquash/webp</code> use the same format for animations, so
-      you can decode with one and encode with the other.
+      <code>@jsquash/gif</code> and <code>@jsquash/webp</code> can read the frames of an animation or
+      make one from your own frames. They use the same format, so you can
+      <a href="/gif-to-webp/">convert an animated GIF to WebP</a> by decoding with one and encoding with
+      the other.
     </p>
-    <p><a href="/gif-to-webp/">Convert an animated GIF to WebP</a></p>
   </section>
 
   <section aria-labelledby="runtimes-title">
