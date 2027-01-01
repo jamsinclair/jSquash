@@ -57,5 +57,5 @@ export const defaultDecodeOptions: DecodeOptions = {
 
 export const defaultOptimiseOptions: OptimiseOptions = {
   progressive: true,
-  copyMarkers: 'none',
+  copyMarkers: 'icc',
 };

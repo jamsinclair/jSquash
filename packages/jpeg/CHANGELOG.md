@@ -12,7 +12,7 @@
   const smaller = await optimise(jpegBuffer);
   ```
 
-  How much it saves depends on the source: 5-9% for most camera and web JPEGs, and close to nothing for images this package already encoded. Pass `progressive: false` for a baseline file, and `copyMarkers` (`'none'`, `'icc'` or `'all'`) to choose which metadata to keep. `'none'` is the default and strips everything.
+  How much it saves depends on the source: 5-9% for most camera and web JPEGs, and close to nothing for images this package already encoded. Pass `progressive: false` for a baseline file, and `copyMarkers` (`'none'`, `'icc'` or `'all'`) to choose which metadata to keep. `'icc'` is the default and keeps the colour profile.
 
 ## @jsquash/jpeg@2.0.0
 

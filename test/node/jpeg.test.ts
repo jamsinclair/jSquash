@@ -120,3 +120,26 @@ test('optimise copies only the requested metadata', async (t) => {
   const kept = await optimise(exifImage, { copyMarkers: 'all' });
   t.assert(kept.byteLength > stripped.byteLength);
 });
+
+test('optimise keeps the colour profile by default', async (t) => {
+  const [testImage, optimiseWasmModule] = await Promise.all([
+    getFixturesImage('test.jpeg'),
+    importWasmModule('node_modules/@jsquash/jpeg/codec/opt/mozjpeg_opt.wasm'),
+  ]);
+  await initOptimise({ module: optimiseWasmModule });
+
+  // Add an APP2 marker with a placeholder profile after the start of the file.
+  const jpeg = Buffer.from(testImage);
+  const profile = Buffer.from('ICC_PROFILE\0\x01\x01placeholder', 'latin1');
+  const source = Buffer.concat([
+    jpeg.subarray(0, 2),
+    Buffer.from([0xff, 0xe2, 0, profile.length + 2]),
+    profile,
+    jpeg.subarray(2),
+  ]);
+
+  const byDefault = Buffer.from(await optimise(source));
+  const stripped = Buffer.from(await optimise(source, { copyMarkers: 'none' }));
+  t.true(byDefault.includes(profile));
+  t.false(stripped.includes(profile));
+});

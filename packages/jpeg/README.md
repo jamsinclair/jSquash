@@ -84,6 +84,8 @@ Shrinks an existing JPEG without touching its pixels and resolves to an ArrayBuf
 
 How much you save depends on the source: 5-9% for most camera and web JPEGs, and close to nothing for images this package already encoded. Reach for it when you have JPEGs from elsewhere and don't want to re-encode and degrade them.
 
+Files under about 1KB can grow with the default options. Set `progressive: false` for those.
+
 #### data
 Type: `ArrayBuffer`
 
@@ -93,7 +95,7 @@ The JPEG file to optimise.
 Type: `Partial<OptimiseOptions>`
 
 - `progressive` (default `true`): write progressive scans. Set it to `false` for a baseline JPEG.
-- `copyMarkers` (default `'none'`): which metadata to keep. `'none'` strips everything, `'icc'` keeps the colour profile, `'all'` keeps every marker, including EXIF and comments.
+- `copyMarkers` (default `'icc'`): which metadata to keep. `'none'` strips everything, `'icc'` keeps the colour profile, `'all'` keeps every marker, including EXIF and comments.
 
 #### Example
 ```js
