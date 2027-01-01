@@ -11,6 +11,7 @@
     "@jsquash/heic": "workspace:*",
     "@jsquash/jpeg": "workspace:*",
     "@jsquash/jxl": "workspace:*",
+    "@jsquash/jxr": "workspace:*",
     "@jsquash/oxipng": "workspace:*",
     "@jsquash/png": "workspace:*",
     "@jsquash/qoi": "workspace:*",

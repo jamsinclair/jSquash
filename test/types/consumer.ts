@@ -14,6 +14,7 @@ import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
+import jxrDecode, { init as jxrDecodeInit } from '@jsquash/jxr/decode.js';
 import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
 import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
 import { init as pngEncodeInit } from '@jsquash/png/encode.js';
@@ -260,6 +261,27 @@ webpEncodeInit('codec.wasm');
 // @ts-expect-error webp has no threads
 webpEncodeInit({ threads: 4 });
 
+jxrDecodeInit();
+jxrDecodeInit({});
+jxrDecodeInit({ module: MODULE });
+jxrDecodeInit({ module: moduleOrUndefined });
+jxrDecodeInit(options);
+jxrDecodeInit({ module: MODULE, ...options });
+// @ts-expect-error null is not an options object
+jxrDecodeInit(null);
+// @ts-expect-error the module goes inside the options
+jxrDecodeInit(MODULE, {});
+// @ts-expect-error removed option
+jxrDecodeInit({ wasmBinary: new Uint8Array() });
+// @ts-expect-error locateFile must be a function
+jxrDecodeInit({ locateFile: 123 });
+// @ts-expect-error misspelt option
+jxrDecodeInit({ locatefile: options.locateFile });
+// @ts-expect-error a path is not an options object
+jxrDecodeInit('codec.wasm');
+// @ts-expect-error jxr has no threads
+jxrDecodeInit({ threads: 4 });
+
 oxipngInit();
 oxipngInit({ module: MODULE });
 oxipngInit({ module: buffer });
@@ -326,6 +348,12 @@ for (const init of [initResize, initHqx, initMagicKernel]) {
 }
 
 type IsAny<T> = 0 extends 1 & T ? true : false;
+
+const jxrFloat = await jxrDecode(buffer, { bitDepth: 32 });
+const jxrFloatPixels: Float32Array = jxrFloat.data;
+const jxr8Pixels: Uint8ClampedArray = (await jxrDecode(buffer)).data;
+// @ts-expect-error jxr decodes to 8 or 32 bits
+jxrDecode(buffer, { bitDepth: 16 });
 
 const image = await avifDecode(buffer, { bitDepth: 16 });
 const imageIsAny: IsAny<typeof image> = false;

@@ -1,0 +1,5 @@
+*.o
+node_modules
+codec/*package.json
+*.d.ts.map
+tsconfig.tsbuildinfo

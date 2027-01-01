@@ -254,6 +254,16 @@ importers:
         version: 4.9.5
     publishDirectory: dist
 
+  packages/jxr:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.9.2
+        version: 20.19.43
+      typescript:
+        specifier: ^4.4.4
+        version: 4.9.5
+    publishDirectory: dist
+
   packages/oxipng:
     devDependencies:
       '@types/node':
@@ -324,6 +334,9 @@ importers:
       '@jsquash/jxl':
         specifier: workspace:*
         version: link:../packages/jxl/dist
+      '@jsquash/jxr':
+        specifier: workspace:*
+        version: link:../packages/jxr/dist
       '@jsquash/oxipng':
         specifier: workspace:*
         version: link:../packages/oxipng/dist
