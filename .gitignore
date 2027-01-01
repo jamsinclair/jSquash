@@ -129,3 +129,13 @@ test/deno
 /.vscode/
 /benchmark/
 /tmp/
+
+# Local AI agent settings
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.gemini/
+/.opencode/
+CLAUDE.local.md
+AGENTS.override.md
