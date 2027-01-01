@@ -4,13 +4,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
 const targets = {
-  'codec.ts': ['avif', 'heic', 'jpeg', 'jxl', 'qoi', 'webp'],
+  'codec.ts': ['avif', 'heic', 'jpeg', 'jxl', 'jxr', 'qoi', 'webp'],
   'features.ts': ['avif', 'jxl', 'oxipng', 'webp'],
   'read-wasm.node.ts': [
     'avif',
     'heic',
     'jpeg',
     'jxl',
+    'jxr',
     'oxipng',
     'png',
     'qoi',
@@ -24,6 +25,7 @@ const targets = {
     'heic',
     'jpeg',
     'jxl',
+    'jxr',
     'oxipng',
     'png',
     'qoi',

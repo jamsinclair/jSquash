@@ -1,111 +1,77 @@
-CODEC_URL = https://github.com/bvibber/jpegxr/archive/refs/tags/0.3.1.tar.gz
-CODEC_PACKAGE = node_modules/jpegxr.tar.gz
-CODEC_DIR = node_modules/jpegxr
-JXRLIB_DIR = $(CODEC_DIR)/jxrlib
-EXTRACTED_STAMP = $(CODEC_DIR)/.extracted
+# A maintained fork of Microsoft's jxrlib, with fixes for the original's
+# security bugs
+CODEC_URL = https://github.com/mircomir/jxrlib/archive/refs/tags/1.5.0.tar.gz
+CODEC_DIR = node_modules/jxrlib
+BUILD_DIR = node_modules/build
 
-ENVIRONMENT = web,worker
-PRE_JS = pre.js
+OUT_JS = dec/jxr_dec.js
+OUT_CPP = dec/jxr_dec.cpp
 
-OUT_DEC_JS = dec/jxr_dec.js
-OUT_DEC_CPP = dec/jxr_dec.cpp
-OUT_DEC_WASM = dec/jxr_dec.wasm
+# The decoder's share of the files in jxrlib's own Makefile
+SOURCES = \
+	image/sys/adapthuff.c \
+	image/sys/image.c \
+	image/sys/memory_lim.c \
+	image/sys/perfTimerANSI.c \
+	image/sys/strcodec.c \
+	image/sys/strPredQuant.c \
+	image/sys/strTransform.c \
+	image/decode/decode.c \
+	image/decode/JXRTranscode.c \
+	image/decode/postprocess.c \
+	image/decode/segdec.c \
+	image/decode/strdec.c \
+	image/decode/strInvTransform.c \
+	image/decode/strPredQuantDec.c \
+	jxrgluelib/JXRGlue.c \
+	jxrgluelib/JXRGlueJxr.c \
+	jxrgluelib/JXRGluePFC.c \
+	jxrgluelib/JXRMeta.c
 
-TOTAL_STACK = 5242880
-INITIAL_MEMORY_SIZE = 16777216
+OBJECTS = $(SOURCES:%.c=$(BUILD_DIR)/%.o)
 
-CODEC_SOURCES = \
-	$(JXRLIB_DIR)/image/sys/adapthuff.c \
-	$(JXRLIB_DIR)/image/sys/image.c \
-	$(JXRLIB_DIR)/image/sys/strcodec.c \
-	$(JXRLIB_DIR)/image/sys/strPredQuant.c \
-	$(JXRLIB_DIR)/image/sys/strTransform.c \
-	$(JXRLIB_DIR)/image/sys/perfTimerANSI.c \
-	$(JXRLIB_DIR)/image/decode/decode.c \
-	$(JXRLIB_DIR)/image/decode/postprocess.c \
-	$(JXRLIB_DIR)/image/decode/segdec.c \
-	$(JXRLIB_DIR)/image/decode/strdec.c \
-	$(JXRLIB_DIR)/image/decode/strInvTransform.c \
-	$(JXRLIB_DIR)/image/decode/strPredQuantDec.c \
-	$(JXRLIB_DIR)/image/decode/JXRTranscode.c \
-	$(JXRLIB_DIR)/jxrgluelib/JXRGlue.c \
-	$(JXRLIB_DIR)/jxrgluelib/JXRGlueJxr.c \
-	$(JXRLIB_DIR)/jxrgluelib/JXRGluePFC.c \
-	$(JXRLIB_DIR)/jxrgluelib/JXRMeta.c
-
-CODEC_OBJECTS = $(CODEC_SOURCES:.c=.o)
-WRAPPER_OBJECT = $(OUT_DEC_CPP:.cpp=.o)
-
-JXR_INCLUDE_FLAGS = \
+# NDEBUG turns off asserts, which would stop the Wasm on some damaged files
+JXR_FLAGS = \
 	-D__ANSI__ \
 	-DDISABLE_PERF_MEASUREMENT \
-	-I $(JXRLIB_DIR)/jxrgluelib \
-	-I $(JXRLIB_DIR)/common/include \
-	-I $(JXRLIB_DIR)/image/sys \
-	-Wno-constant-conversion \
-	-Wno-unused-const-variable \
-	-Wno-deprecated-declarations \
-	-Wno-comment \
-	-Wno-unused-value \
-	-Wno-unused-function \
-	-Wno-unknown-pragmas \
-	-Wno-extra-tokens \
-	-Wno-missing-field-initializers \
-	-Wno-shift-negative-value \
-	-Wno-dangling-else \
-	-Wno-sign-compare \
-	-Wno-strict-aliasing \
-	-Wno-implicit-fallthrough \
-	-Wno-endif-labels \
-	-Wno-parentheses \
-	-Wno-misleading-indentation \
-	-Wno-unused-but-set-variable
+	-DNDEBUG \
+	-I $(CODEC_DIR)/common/include \
+	-I $(CODEC_DIR)/image/sys \
+	-I $(CODEC_DIR)/jxrgluelib
 
 .PHONY: all clean
 
-all: $(OUT_DEC_JS)
+all: $(OUT_JS)
 
-$(OUT_DEC_JS): $(WRAPPER_OBJECT) $(CODEC_OBJECTS)
+$(OUT_JS): $(OUT_CPP) pre.js $(OBJECTS)
 	$(CXX) \
+		$(CXXFLAGS) \
+		$(JXR_FLAGS) \
 		$(LDFLAGS) \
-		-O0 \
-		--pre-js $(PRE_JS) \
+		--pre-js pre.js \
 		--bind \
-		-s ENVIRONMENT=$(ENVIRONMENT) \
+		-s ERROR_ON_UNDEFINED_SYMBOLS=1 \
+		-s ENVIRONMENT=web,worker \
 		-s EXPORT_ES6=1 \
 		-s DYNAMIC_EXECUTION=0 \
-		-s ALLOW_MEMORY_GROWTH=1 \
 		-s MODULARIZE=1 \
-		-s TOTAL_STACK=$(TOTAL_STACK) \
-		-s INITIAL_MEMORY=$(INITIAL_MEMORY_SIZE) \
+		-s STACK_SIZE=5242880 \
+		-s INITIAL_MEMORY=16777216 \
 		-o $@ \
-		$(WRAPPER_OBJECT) $(CODEC_OBJECTS)
+		$(OUT_CPP) $(OBJECTS)
 
-$(OUT_DEC_JS): $(EXTRACTED_STAMP)
+$(OUT_CPP): $(CODEC_DIR)/.extracted
 
-$(CODEC_OBJECTS): %.o: $(EXTRACTED_STAMP)
-	$(CC) -c \
-		$(CFLAGS) \
-		$(JXR_INCLUDE_FLAGS) \
-		-o $@ \
-		$(@:.o=.c)
+$(BUILD_DIR)/%.o: $(CODEC_DIR)/.extracted
+	mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(JXR_FLAGS) -w -c $(CODEC_DIR)/$*.c -o $@
 
-$(WRAPPER_OBJECT): %.o: %.cpp $(EXTRACTED_STAMP)
-	$(CXX) -c \
-		$(CXXFLAGS) \
-		$(JXR_INCLUDE_FLAGS) \
-		-o $@ \
-		$<
-
-$(EXTRACTED_STAMP): $(CODEC_PACKAGE)
-	mkdir -p $(CODEC_DIR)
-	tar xzm --strip 1 -C $(CODEC_DIR) -f $(CODEC_PACKAGE)
+$(CODEC_DIR)/.extracted:
+	mkdir -p $(@D)
+	curl -fsSL $(CODEC_URL) -o $(@D).download
+	tar -xz --strip 1 -m -C $(@D) -f $(@D).download
 	touch $@
 
-$(CODEC_PACKAGE):
-	mkdir -p $(@D)
-	curl -sL $(CODEC_URL) -o $@
-
 clean:
-	$(RM) $(WRAPPER_OBJECT) $(OUT_DEC_JS) $(OUT_DEC_WASM)
-	$(RM) $(CODEC_OBJECTS)
+	$(RM) $(OUT_JS) $(OUT_JS:.js=.wasm)
+	$(RM) -r $(BUILD_DIR)

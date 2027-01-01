@@ -12,7 +12,7 @@ jSquash publishes WebAssembly image codecs from Squoosh as separate `@jsquash/*`
 
 ## Layout
 
-- `packages/*`: avif, heic, jpeg, jxl, qoi and webp use C/C++ with Emscripten. oxipng, png and resize use Rust with wasm-bindgen.
+- `packages/*`: avif, heic, jpeg, jxl, jxr, qoi and webp use C/C++ with Emscripten. oxipng, png and resize use Rust with wasm-bindgen.
 - `shared/`: source for files copied into packages. Edit here, then run `pnpm run sync`. Don't edit files that start with `// Copied from shared/`.
 - `tools/`: Docker builds for the codecs, and the sync script.
 - `test/node`: AVA tests. `test/types`: type checks for each environment. `test/bundlers`: bundler tests you run by hand (see its README).

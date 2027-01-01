@@ -8,6 +8,7 @@ const packages = [
   'heic',
   'jpeg',
   'jxl',
+  'jxr',
   'oxipng',
   'png',
   'qoi',
