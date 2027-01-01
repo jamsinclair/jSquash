@@ -4,11 +4,11 @@
     "start": "rollup -c"
   },
   "dependencies": {
-    "@jsquash/avif": "^1.1.0",
-    "@jsquash/jpeg": "^1.2.0",
-    "@jsquash/jxl": "^1.0.0",
-    "@jsquash/png": "^2.0.0",
-    "@jsquash/webp": "^1.2.0",
+    "@jsquash/avif": "^3.0.0",
+    "@jsquash/jpeg": "^2.0.0",
+    "@jsquash/jxl": "^2.0.0",
+    "@jsquash/png": "^4.0.0",
+    "@jsquash/webp": "^2.0.0",
     "@rollup/plugin-node-resolve": "^13.0.6",
     "@web/rollup-plugin-import-meta-assets": "^1.0.7",
     "rollup": "^2.60.0",

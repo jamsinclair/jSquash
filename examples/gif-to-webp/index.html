@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>jSquash GIF to WebP example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body>
+  <h1>GIF to WebP Converter</h1>
+  <form>
+    <p>
+      <label>
+        Choose a GIF:
+        <input type="file" name="file" accept="image/gif" required>
+      </label>
+    </p>
+    <p>
+      <label>
+        Quality (0 to 100):
+        <input type="number" name="quality" min="0" max="100" value="75" required>
+      </label>
+    </p>
+    <button>Convert</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="output" hidden>
+    <h2>GIF</h2>
+    <img id="gif" alt="Your GIF">
+    <h2>WebP</h2>
+    <img id="webp" alt="The converted WebP">
+    <p><a id="download">Download the WebP</a></p>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -4,8 +4,8 @@
  *
  * Note: Requires Deno versions greater than v1.39.0, which introduced the ImageData Web API
  */
-import { decode } from 'https://esm.sh/@jsquash/jpeg@1.6.1';
-import { encode } from 'https://esm.sh/@jsquash/webp@1.6.0';
+import { decode } from 'https://esm.sh/@jsquash/jpeg@2.0.0';
+import { encode } from 'https://esm.sh/@jsquash/webp@2.0.0';
 
 const jpegBuffer = await Deno.readFile('example.jpg');
 const imageData = await decode(jpegBuffer);
