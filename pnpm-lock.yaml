@@ -214,6 +214,16 @@ importers:
         version: 4.9.5
     publishDirectory: dist
 
+  packages/heic:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.9.2
+        version: 20.19.43
+      typescript:
+        specifier: ^4.4.4
+        version: 4.9.5
+    publishDirectory: dist
+
   packages/jpeg:
     devDependencies:
       '@types/node':
@@ -292,6 +302,9 @@ importers:
       '@jsquash/avif':
         specifier: workspace:*
         version: link:../packages/avif/dist
+      '@jsquash/heic':
+        specifier: workspace:*
+        version: link:../packages/heic/dist
       '@jsquash/jpeg':
         specifier: workspace:*
         version: link:../packages/jpeg/dist

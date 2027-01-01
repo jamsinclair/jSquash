@@ -7,6 +7,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261229.1",
     "@jsquash/avif": "workspace:*",
+    "@jsquash/heic": "workspace:*",
     "@jsquash/jpeg": "workspace:*",
     "@jsquash/jxl": "workspace:*",
     "@jsquash/oxipng": "workspace:*",
