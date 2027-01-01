@@ -1,2 +1,7 @@
-export { default as decode, decodeAnimated, isAnimated } from './decode.js';
-export type { GIFFrame } from './decode.js';
+export { encode, encodeAnimated } from './encode.js';
+export { decode, decodeAnimated, isAnimated } from './decode.js';
+export type {
+  AnimatedFrame,
+  AnimatedImage,
+  AnimatedImageInput,
+} from './animation.js';

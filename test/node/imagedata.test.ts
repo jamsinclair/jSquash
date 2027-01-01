@@ -17,6 +17,7 @@ const wasm = (file: string) =>
 
 const decoders = {
   avif: ['test.avif', 'dec/avif_dec.wasm'],
+  gif: ['test.gif', 'pkg/squoosh_gif_bg.wasm'],
   heic: ['test.heic', 'dec/heic_dec.wasm'],
   jpeg: ['test.jpeg', 'dec/mozjpeg_dec.wasm'],
   jxl: ['test.jxl', 'dec/jxl_dec_simd.wasm'],

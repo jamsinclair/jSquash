@@ -1,4 +1,10 @@
-import init, { decode, decodeAnimated, isAnimated } from '../../packages/gif/codec/pkg/squoosh_gif.js';
+/**
+ * To run this example:
+ * 1. Run `pnpm install` and `pnpm run build` in the root of the repo
+ * 2. Run `npx serve .` in the root of the repo
+ * 3. Open /examples/gif-decode/ on the server it starts
+ */
+import { decode, decodeAnimated, isAnimated } from '../../packages/gif/dist/index.js';
 
 const statusEl = document.getElementById('status');
 const singleSection = document.getElementById('single-frame-section');
@@ -15,7 +21,6 @@ const fileInput = dropZone.querySelector('input[type="file"]');
 let animationId = null;
 let playing = false;
 let currentFrameIndex = 0;
-let initialized = false;
 
 function setStatus(msg, isError = false) {
   statusEl.style.display = 'block';
@@ -120,32 +125,25 @@ async function handleFile(file) {
   animSection.hidden = true;
   filmstrip.innerHTML = '';
 
-  if (!initialized) {
-    setStatus('Initializing WASM...');
-    await init();
-    initialized = true;
-  }
-
   setStatus('Decoding...');
 
   try {
-    const buffer = await file.arrayBuffer();
-    const data = new Uint8Array(buffer);
+    const data = await file.arrayBuffer();
 
     // Single frame decode
     const t0 = performance.now();
-    const imageData = decode(data);
+    const imageData = await decode(data);
     const decodeTime = (performance.now() - t0).toFixed(1);
     drawImageData(singleCanvas, imageData);
     singleInfo.textContent = `${imageData.width} \u00d7 ${imageData.height} \u2014 decoded in ${decodeTime}ms`;
     singleSection.hidden = false;
 
     // Check if animated
-    const animated = isAnimated(data);
+    const animated = await isAnimated(data);
 
     if (animated) {
       const t1 = performance.now();
-      const frames = decodeAnimated(data);
+      const { frames } = await decodeAnimated(data);
       const animTime = (performance.now() - t1).toFixed(1);
       setStatus(`Animated GIF: ${frames.length} frames, ${imageData.width}\u00d7${imageData.height} \u2014 decoded in ${animTime}ms`);
       playBtn._frames = frames;

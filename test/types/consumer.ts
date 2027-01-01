@@ -1,6 +1,14 @@
 // Type-checks calls to the built packages. The tests compile this file and never run it.
 import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
 import { init as avifEncodeInit } from '@jsquash/avif/encode.js';
+import {
+  decodeAnimated as gifDecodeAnimated,
+  init as gifDecodeInit,
+} from '@jsquash/gif/decode.js';
+import {
+  encodeAnimated as gifEncodeAnimated,
+  init as gifEncodeInit,
+} from '@jsquash/gif/encode.js';
 import { init as heicDecodeInit } from '@jsquash/heic/decode.js';
 import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
@@ -275,6 +283,29 @@ pngEncodeInit({ module: buffer });
 pngEncodeInit({ threads: 4 });
 // @ts-expect-error misspelt option
 pngEncodeInit({ modul: MODULE });
+
+gifDecodeInit();
+gifDecodeInit({ module: MODULE });
+gifDecodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as gif has no threads
+gifDecodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+gifDecodeInit({ modul: MODULE });
+gifEncodeInit();
+gifEncodeInit({ module: MODULE });
+gifEncodeInit({ module: buffer });
+// @ts-expect-error threads is not supported, as gif has no threads
+gifEncodeInit({ threads: 4 });
+// @ts-expect-error misspelt option
+gifEncodeInit({ modul: MODULE });
+
+const animation = await gifDecodeAnimated(buffer);
+const gif: ArrayBuffer = await gifEncodeAnimated(animation);
+gifEncodeAnimated({ frames: animation.frames });
+// @ts-expect-error the frames go inside an object
+gifEncodeAnimated(animation.frames);
+// @ts-expect-error every frame needs a duration
+gifEncodeAnimated({ frames: [{ imageData: animation.frames[0].imageData }] });
 
 const png16 = await pngDecode(buffer, { bitDepth: 16 });
 const png16Pixels: Uint16Array | undefined = png16?.data;
