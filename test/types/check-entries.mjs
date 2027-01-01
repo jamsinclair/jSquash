@@ -5,6 +5,7 @@ import ts from 'typescript';
 
 const packages = [
   'avif',
+  'gif',
   'heic',
   'jpeg',
   'jxl',

@@ -214,6 +214,16 @@ importers:
         version: 4.9.5
     publishDirectory: dist
 
+  packages/gif:
+    devDependencies:
+      '@types/node':
+        specifier: ^20.9.2
+        version: 20.19.43
+      typescript:
+        specifier: ^4.4.4
+        version: 4.9.5
+    publishDirectory: dist
+
   packages/heic:
     devDependencies:
       '@types/node':
@@ -312,6 +322,9 @@ importers:
       '@jsquash/avif':
         specifier: workspace:*
         version: link:../packages/avif/dist
+      '@jsquash/gif':
+        specifier: workspace:*
+        version: link:../packages/gif/dist
       '@jsquash/heic':
         specifier: workspace:*
         version: link:../packages/heic/dist
@@ -1811,9 +1824,6 @@ packages:
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
-
-  wasm-feature-detect@1.10.1:
-    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -3563,8 +3573,6 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
-
-  wasm-feature-detect@1.10.1: {}
 
   webidl-conversions@3.0.1: {}
 
