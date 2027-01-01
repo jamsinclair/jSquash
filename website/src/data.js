@@ -1,17 +1,44 @@
 export const repo = 'https://github.com/jamsinclair/jSquash';
 
+export const author = {
+  '@type': 'Person',
+  '@id': 'https://getjsquash.netlify.app/#author',
+  name: 'Jamie Sinclair',
+  url: 'https://github.com/jamsinclair',
+};
+
+export const licenses = {
+  apache: 'https://www.apache.org/licenses/LICENSE-2.0',
+  bsd: 'https://opensource.org/license/bsd-2-clause',
+  lgpl: 'https://www.gnu.org/licenses/lgpl-3.0.html',
+};
+
+const { apache, bsd, lgpl } = licenses;
+
 export const packages = [
   { name: 'avif', summary: 'Encode and decode AVIF with libavif' },
-  { name: 'jpeg', summary: 'Encode and decode JPEG with MozJPEG' },
+  { name: 'jpeg', summary: 'Encode and decode JPEG with MozJPEG, or shrink a JPEG without losing quality' },
   { name: 'jxl', summary: 'Encode and decode JPEG XL with libjxl' },
-  { name: 'webp', summary: 'Encode and decode WebP with libwebp' },
+  { name: 'webp', summary: 'Encode and decode WebP images and animations with libwebp' },
+  { name: 'gif', summary: 'Encode and decode GIF images and animations with the Rust gif crate' },
   { name: 'png', summary: 'Encode and decode PNG with the Rust png crate' },
   { name: 'oxipng', summary: 'Optimise PNG files with Oxipng, without losing quality' },
+  {
+    name: 'heic',
+    summary: 'Decode HEIC images, such as iPhone photos, with libheif (LGPL)',
+    license: [apache, lgpl],
+  },
+  {
+    name: 'jxr',
+    summary: 'Decode JPEG XR images, such as Windows HDR screenshots, with jxrlib',
+    license: [apache, bsd],
+  },
   { name: 'qoi', summary: 'Encode and decode QOI, the Quite OK Image format' },
   { name: 'resize', summary: 'Scale images up or down with Lanczos, hqx or Magic Kernel' },
-].map(({ name, summary }) => ({
+].map(({ name, summary, license = apache }) => ({
   id: `@jsquash/${name}`,
   summary,
+  license,
   docs: `${repo}/tree/main/packages/${name}`,
   npm: `https://www.npmjs.com/package/@jsquash/${name}`,
 }));

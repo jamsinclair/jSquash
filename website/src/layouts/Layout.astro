@@ -1,0 +1,269 @@
+---
+import { author, repo } from '../data.js';
+
+const { title, description, structuredData } = Astro.props;
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL('/', Astro.site).href;
+const image = new URL('/og.png', Astro.site).href;
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${home}#website`,
+      url: home,
+      name: 'jSquash',
+      inLanguage: 'en',
+      publisher: { '@id': author['@id'] },
+    },
+    author,
+    ...structuredData,
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="jSquash" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="jSquash: WebAssembly image codecs for the browser" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"><img src="/favicon.svg" width="28" height="28" alt="" /> jSquash</a>
+      <nav aria-label="Main">
+        <a href="/#packages">Packages</a>
+        <a href="/#usage">Usage</a>
+        <a href="/gif-to-webp/">GIF to WebP</a>
+        <a href={repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer>
+      <p>
+        Made by <a href="https://github.com/jamsinclair">Jamie Sinclair</a> under the
+        <a href={`${repo}/blob/main/LICENSE`}>Apache 2.0 licence</a>.
+        <slot name="credits" />
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fff;
+    --panel: #f6f9ef;
+    --selected: #e6efd3;
+    --line: #dfe6d1;
+    --ink: #1c2415;
+    --muted: #596350;
+    --accent: #446b10;
+    --kiwi: #8fbf3f;
+    --skin: #a0774a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12160d;
+      --panel: #1a2013;
+      --selected: #2a3420;
+      --line: #313b26;
+      --ink: #e8eddc;
+      --muted: #a4ae96;
+      --accent: #a9d156;
+    }
+    .astro-code,
+    .astro-code span {
+      color: var(--shiki-dark) !important;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1rem/1.6 system-ui, sans-serif;
+  }
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.25rem 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  nav a {
+    color: inherit;
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+
+  .intro {
+    padding: 2.5rem 0 0;
+  }
+  h1 {
+    max-width: 16em;
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .intro p {
+    font-size: 1.125rem;
+  }
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  section {
+    margin-bottom: 4rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .intro {
+    margin-bottom: 3rem;
+  }
+  section > p {
+    max-width: 42rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .packages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .packages li {
+    display: grid;
+    grid-template-columns: 11rem 1fr auto;
+    align-items: baseline;
+    gap: 0 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+  code,
+  .package,
+  .astro-code {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+  .astro-code {
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel) !important;
+    line-height: 1.6;
+  }
+  .astro-code code {
+    font-size: 1em;
+    overflow-wrap: normal;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem 2.5rem;
+    margin: 1.25rem 0 0;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+  .links {
+    display: block;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 1.25rem 0 2.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  footer p {
+    margin: 0;
+  }
+
+  @media (max-width: 560px) {
+    .packages li {
+      grid-template-columns: 1fr auto;
+    }
+    .packages li span {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import DemoRow from './DemoRow.astro';
+import '../styles/demo.css';
+
+const results = [
+  { id: 'original', name: 'GIF' },
+  { id: 'lossy', name: 'WebP, lossy' },
+  { id: 'lossless', name: 'WebP, lossless' },
+];
+---
+
+<div class="demo" id="gif-demo">
+  <figure>
+    <img
+      src="/fruit-salad.webp"
+      width="480"
+      height="270"
+      alt="A glass bowl of diced fruit salad with kiwifruit, mango and banana"
+    />
+  </figure>
+
+  <div class="panel">
+    <div class="controls">
+      <button class="primary" type="button" data-run="/fruit-salad.gif">Convert this GIF</button>
+      <label class="file">
+        <input type="file" accept="image/gif" />
+        <span>Choose a GIF</span>
+      </label>
+    </div>
+
+    <ul>
+      {results.map((result) => <DemoRow {...result} />)}
+    </ul>
+
+    <p role="status" data-message>You can also drop a GIF here.</p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/gif-demo.js';
+</script>
+
+<style>
+  figure {
+    background: #fff;
+  }
+  img {
+    object-fit: contain;
+  }
+  @media (min-width: 761px) {
+    figure {
+      min-height: 18rem;
+    }
+  }
+</style>

@@ -1,0 +1,126 @@
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.demo[data-dragging] {
+  outline: 3px solid var(--kiwi);
+  outline-offset: 3px;
+}
+
+.demo figure {
+  position: relative;
+  margin: 0;
+  background: var(--line);
+}
+.demo img,
+.demo canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.demo canvas {
+  display: none;
+}
+.demo figure[data-preview] img {
+  display: none;
+}
+.demo figure[data-preview] canvas {
+  display: block;
+}
+
+.demo .panel {
+  padding: 1.25rem;
+}
+.demo .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.demo .primary,
+.demo .file span {
+  display: block;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo .primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+.demo .primary[hidden] {
+  display: none;
+}
+.demo .primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.demo .file span {
+  color: var(--accent);
+}
+.demo .file input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.demo .file input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.demo .width {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.demo select {
+  margin-left: 0.3rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.demo ul {
+  margin: 1rem -0.6rem 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.demo h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.demo h3 + ul {
+  margin-top: 0.25rem;
+}
+.demo [data-message] {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 760px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo figure {
+    aspect-ratio: 3 / 2;
+  }
+  .demo .panel {
+    padding: 1rem;
+  }
+}

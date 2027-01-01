@@ -23,6 +23,7 @@ export default defineConfig({
     optimizeDeps: {
       exclude: [
         '@jsquash/avif',
+        '@jsquash/gif',
         '@jsquash/jpeg',
         '@jsquash/jxl',
         '@jsquash/oxipng',
