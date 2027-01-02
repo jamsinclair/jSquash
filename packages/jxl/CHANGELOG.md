@@ -13,6 +13,10 @@
   - Cast `data.buffer` if you need an `ArrayBuffer`, e.g. `image.data.buffer as ArrayBuffer`.
   - If you declared your own global `ImageData` type, give it only `data: Uint8ClampedArray`, `width` and `height`.
 
+### Fixes
+
+- Adds the missing licenses for libjxl, Highway, Brotli and skcms in `codec/LICENSE.codec.md`
+
 ## @jsquash/jxl@2.0.1
 
 ### Changes
