@@ -113,7 +113,7 @@ const gifBuffer = await encode(ctx.getImageData(0, 0, 320, 240));
 Encodes frames as an animated GIF. It stores the part of each frame that changed, so small movements make small files.
 
 #### animation
-Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount?: number }`
+Type: `{ frames: { imageData: ImageDataLike; duration: number }[]; loopCount?: number }`
 - `frames`: at least one frame. They must all be the same size.
   - `imageData`: the whole picture. It can be anything that `encode` takes.
   - `duration`: how long to show the frame, in milliseconds.

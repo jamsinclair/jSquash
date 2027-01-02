@@ -133,7 +133,7 @@ const webpBuffer = await encode(rawImageData, { lossless: 1 });
 Encodes frames as an animated WebP. It has its own Wasm file, which browsers download the first time you call it.
 
 #### animation
-Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount?: number }`
+Type: `{ frames: { imageData: ImageDataLike; duration: number }[]; loopCount?: number }`
 - `frames`: at least one frame. They must all be the same size.
   - `imageData`: the whole picture. It can be anything that `encode` takes.
   - `duration`: how long to show the frame, in milliseconds.
