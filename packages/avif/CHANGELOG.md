@@ -16,6 +16,7 @@
 ### Fixes
 
 - Removes `null` from the TypeScript return type of `decode`. It throws an error if it can't decode the image, so you can delete your `null` checks.
+- Adds the missing licenses for libavif, libaom, dav1d and libsharpyuv in `codec/LICENSE.codec.md`
 
 ## @jsquash/avif@3.0.1
 

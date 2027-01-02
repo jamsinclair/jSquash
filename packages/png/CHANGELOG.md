@@ -13,6 +13,10 @@
   - Cast `data.buffer` if you need an `ArrayBuffer`, e.g. `image.data.buffer as ArrayBuffer`.
   - If you declared your own global `ImageData` type, give it only `data: Uint8ClampedArray`, `width` and `height`.
 
+### Fixes
+
+- Corrects `codec/LICENSE.codec.md`. It had the libwebp license instead of the licenses for the Rust crates in the Wasm.
+
 ## @jsquash/png@4.0.1
 
 ### Changes
