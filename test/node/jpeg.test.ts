@@ -174,3 +174,11 @@ test('optimise keeps the colour profile by default', async (t) => {
   t.true(byDefault.includes(profile));
   t.false(stripped.includes(profile));
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});

@@ -422,3 +422,18 @@ test('throws error for invalid bitDepth setting', async (t) => {
   }
   t.is(error.message, 'Invalid bit depth. Supported values are 8, 10, or 12.');
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+  await t.throwsAsync(
+    encode(
+      { ...image, data: new Uint16Array(4 * 50 * 50 - 1) },
+      { bitDepth: 10 },
+    ),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});

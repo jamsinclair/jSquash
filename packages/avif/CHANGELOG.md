@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/avif@3.0.1
+
+### Fixes
+
+- `encode` throws an error if the image data is too short for its width and height. It used to read past the end, so the output could contain pixels from an image you encoded earlier. This includes 10-bit and 12-bit images.
+
 ## @jsquash/avif@3.0.0
 
 ### Breaking Changes

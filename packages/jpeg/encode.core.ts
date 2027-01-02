@@ -29,6 +29,11 @@ export function createEncode(load: CodecLoader<MozJPEGModule>) {
     data: ImageData,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
+    if (data.data.length < data.width * data.height * 4) {
+      throw new TypeError(
+        'The image data is too short for its width and height.',
+      );
+    }
     const module = await codec.get();
     const _options = { ...defaultOptions, ...options };
     const resultView = module.encode(

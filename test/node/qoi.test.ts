@@ -38,3 +38,11 @@ test('rejects an empty file and garbage bytes with a decoding error', async (t) 
     message: 'Decoding error',
   });
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});

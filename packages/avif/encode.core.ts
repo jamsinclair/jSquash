@@ -57,6 +57,12 @@ export function createEncode(load: CodecLoader<AVIFModule>) {
       );
     }
 
+    if (data.data.length < data.width * data.height * 4) {
+      throw new TypeError(
+        'The image data is too short for its width and height.',
+      );
+    }
+
     if (_options.lossless) {
       if (options.quality !== undefined && options.quality !== 100) {
         console.warn(

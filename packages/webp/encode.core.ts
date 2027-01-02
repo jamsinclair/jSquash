@@ -29,6 +29,11 @@ export function createEncode(load: CodecLoader<WebPModule>) {
     data: ImageData,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
+    if (data.data.length < data.width * data.height * 4) {
+      throw new TypeError(
+        'The image data is too short for its width and height.',
+      );
+    }
     const module = await codec.get();
     const _options: EncodeOptions = { ...defaultOptions, ...options };
     const result = module.encode(data.data, data.width, data.height, _options);
