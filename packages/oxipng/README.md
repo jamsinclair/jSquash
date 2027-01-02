@@ -30,7 +30,9 @@ Import `optimise` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflar
 Optimises a PNG image buffer or raw image data and resolves to the optimised PNG image buffer.
 
 #### data
-Type: `ArrayBuffer | ImageData`
+Type: `ArrayBuffer`, `ImageData` or `{ data: Uint8ClampedArray | Uint8Array; width: number; height: number }`
+
+Pass an `ArrayBuffer` for a PNG file. For raw pixels, pass one of the others. The pixels must be RGBA. In Node.js, `data` can be a `Buffer`.
 
 #### options
 Type: `Partial<OptimiseOptions>`

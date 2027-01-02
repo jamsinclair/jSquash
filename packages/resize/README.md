@@ -38,7 +38,9 @@ Import `resize` and call it. In browsers, Node.js 20+, Deno, Bun and Cloudflare 
 Resizes an ImageData object to the specified dimensions.
 
 #### data
-Type: `ImageData`
+Type: `ImageData` or `{ data: Uint8ClampedArray | Uint8Array; width: number; height: number }`
+
+The pixels must be RGBA. In Node.js, `data` can be a `Buffer`.
 
 #### options
 Type: `Partial<ResizeOptions> & { width: number, height: number }`

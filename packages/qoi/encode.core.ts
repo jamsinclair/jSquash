@@ -18,12 +18,12 @@
 import type { QOIModule } from './codec/enc/qoi_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 
 export function createEncode(load: CodecLoader<QOIModule>) {
   const codec = createCodec(load);
 
-  async function encode(data: ImageData): Promise<ArrayBuffer> {
+  async function encode(data: ImageDataLike): Promise<ArrayBuffer> {
     checkImageData(data);
     const module = await codec.get();
     const result = module.encode(data.data, data.width, data.height);

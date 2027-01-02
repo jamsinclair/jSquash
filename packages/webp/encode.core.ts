@@ -20,14 +20,14 @@ import type { WebPModule } from './codec/enc/webp_enc.js';
 import type { EncodeOptions } from './meta.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 export function createEncode(load: CodecLoader<WebPModule>) {
   const codec = createCodec(load);
 
   async function encode(
-    data: ImageData,
+    data: ImageDataLike,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
     checkImageData(data);

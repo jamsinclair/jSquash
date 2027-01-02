@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/qoi@2.1.0
+
+### Adds
+
+- `encode` takes plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+
 ## @jsquash/qoi@2.0.1
 
 ### Fixes

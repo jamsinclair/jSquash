@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/webp@2.2.0
+
+### Adds
+
+- `encode` and `encodeAnimated` take plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+
 ## @jsquash/webp@2.1.1
 
 ### Fixes

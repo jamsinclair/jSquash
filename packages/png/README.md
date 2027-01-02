@@ -59,7 +59,9 @@ const imageData16bit = await decode(await formData.get('image').arrayBuffer(), {
 Encodes raw RGBA image data to PNG format and resolves to an ArrayBuffer of binary data.
 
 #### data
-Type: `ImageData` or for 16-bit images `{ data: Uint16Array; width: number; height: number; }`
+Type: `ImageData`, `{ data: Uint8ClampedArray | Uint8Array; width: number; height: number }` or for 16-bit images `{ data: Uint16Array; width: number; height: number; }`
+
+The pixels must be RGBA. In Node.js, `data` can be a `Buffer`.
 
 For 16-bit images, pass each sample as a number from 0 to 65535. `encode` writes the big-endian bytes PNG requires, so don't swap them yourself.
 

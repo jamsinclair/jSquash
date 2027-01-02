@@ -1,3 +1,5 @@
+import type { ImageDataLike } from './image-data.js';
+
 export interface AnimatedFrame {
   /** The whole picture at this point, not only the part that changed. */
   imageData: ImageData;
@@ -11,9 +13,16 @@ export interface AnimatedImage {
   loopCount: number;
 }
 
+export interface AnimatedFrameInput {
+  /** The whole picture at this point, not only the part that changed. */
+  imageData: ImageDataLike;
+  /** How long to show the frame, in milliseconds. */
+  duration: number;
+}
+
 /** What `encodeAnimated` takes. You can pass the result of any `decodeAnimated`. */
 export interface AnimatedImageInput {
-  frames: readonly AnimatedFrame[];
+  frames: readonly AnimatedFrameInput[];
   /** How many times to play the animation. Defaults to 0, which means forever. */
   loopCount?: number;
 }

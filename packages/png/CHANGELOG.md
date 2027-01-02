@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/png@4.1.0
+
+### Adds
+
+- `encode` takes plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+
 ## @jsquash/png@4.0.1
 
 ### Changes

@@ -20,14 +20,14 @@ import type { EncodeOptions } from './meta.js';
 import type { JXLModule } from './codec/enc/jxl_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 export function createEncode(load: CodecLoader<JXLModule>) {
   const codec = createCodec(load, { threads: true });
 
   async function encode(
-    data: ImageData,
+    data: ImageDataLike,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
     checkImageData(data);

@@ -1,32 +1,32 @@
 // Type-checks calls to the built packages. The tests compile this file and never run it.
 import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
-import { init as avifEncodeInit } from '@jsquash/avif/encode.js';
+import avifEncode, { init as avifEncodeInit } from '@jsquash/avif/encode.js';
 import {
   decodeAnimated as gifDecodeAnimated,
   init as gifDecodeInit,
 } from '@jsquash/gif/decode.js';
-import {
+import gifEncode, {
   encodeAnimated as gifEncodeAnimated,
   init as gifEncodeInit,
 } from '@jsquash/gif/encode.js';
 import { init as heicDecodeInit } from '@jsquash/heic/decode.js';
 import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
-import { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
+import jpegEncode, { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jpegOptimiseInit } from '@jsquash/jpeg/optimise.js';
 import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
-import { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
+import jxlEncode, { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import jxrDecode, { init as jxrDecodeInit } from '@jsquash/jxr/decode.js';
-import { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
+import optimise, { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
 import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
-import { init as pngEncodeInit } from '@jsquash/png/encode.js';
-import { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
+import pngEncode, { init as pngEncodeInit } from '@jsquash/png/encode.js';
+import resize, { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
 import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
-import { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
+import qoiEncode, { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
 import {
   decodeAnimated as webpDecodeAnimated,
   init as webpDecodeInit,
 } from '@jsquash/webp/decode.js';
-import { init as webpEncodeInit } from '@jsquash/webp/encode.js';
+import webpEncode, { init as webpEncodeInit } from '@jsquash/webp/encode.js';
 import {
   encodeAnimated as webpEncodeAnimated,
   init as webpEncodeAnimatedInit,
@@ -417,3 +417,44 @@ jxrDecode(buffer, { bitDepth: 16 });
 const image = await avifDecode(buffer, { bitDepth: 16 });
 const imageIsAny: IsAny<typeof image> = false;
 const pixels: Uint16Array | undefined = image?.data;
+
+// Inputs can be plain objects, with or without the DOM types
+const resizeTo = (data: Parameters<typeof resize>[0]) =>
+  resize(data, { width: 1, height: 1 });
+const size = { width: 1, height: 1 };
+const clamped = { ...size, data: new Uint8ClampedArray(4) };
+const bytes = { ...size, data: new Uint8Array(4) };
+const uint16 = { ...size, data: new Uint16Array(4) };
+
+for (const encode of [
+  avifEncode,
+  gifEncode,
+  jpegEncode,
+  jxlEncode,
+  optimise,
+  pngEncode,
+  qoiEncode,
+  resizeTo,
+  webpEncode,
+]) {
+  encode(clamped);
+  encode(bytes);
+  encode({ ...size, data: new Uint8ClampedArray(4), colorSpace: 'srgb' });
+  // @ts-expect-error not an image
+  encode(12345);
+  // @ts-expect-error the height is missing
+  encode({ width: 1, data: new Uint8Array(4) });
+  // @ts-expect-error 16-bit pixels need the bitDepth option
+  encode(uint16);
+}
+// Object literals written for ImageData have a colorSpace
+webpEncode({
+  data: new Uint8ClampedArray(4),
+  width: 1,
+  height: 1,
+  colorSpace: 'srgb',
+});
+avifEncode(uint16, { bitDepth: 10 });
+pngEncode(uint16, { bitDepth: 16 });
+gifEncodeAnimated({ frames: [{ imageData: bytes, duration: 1 }] });
+webpEncodeAnimated({ frames: [{ imageData: bytes, duration: 1 }] });

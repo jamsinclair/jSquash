@@ -2,7 +2,7 @@ import type { WorkerResizeOptions } from './meta.js';
 import type { resize as wasmResize } from './lib/resize/pkg/squoosh_resize.js';
 import type { resize as wasmHqx } from './lib/hqx/pkg/squooshhqx.js';
 import type { resize as wasmMagicKernel } from './lib/magic-kernel/pkg/jsquash_magic_kernel.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 import { defaultOptions } from './meta.js';
 import { createRustCodec, Loader } from './rust-codec.js';
 import { getContainOffsets } from './util.js';
@@ -34,19 +34,19 @@ function optsIsMagicKernelOpts(
 }
 
 // ImageData.data can be a view into a larger buffer, so keep its offset and length
-function asUint8(data: Uint8ClampedArray): Uint8Array {
+function asUint8(data: ImageDataLike['data']): Uint8Array {
   return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
 }
 
 // Uint32Array views need 4-byte alignment, so only copy when unaligned
-function asUint32(data: Uint8ClampedArray): Uint32Array {
+function asUint32(data: ImageDataLike['data']): Uint32Array {
   return data.byteOffset % 4 === 0
     ? new Uint32Array(data.buffer, data.byteOffset, data.byteLength / 4)
     : new Uint32Array(asUint8(data).slice().buffer);
 }
 
 function crop(
-  data: ImageData,
+  data: ImageDataLike,
   sx: number,
   sy: number,
   sw: number,
@@ -99,9 +99,9 @@ export function createResize(load: Loaders) {
   });
 
   async function hqx(
-    input: ImageData,
+    input: ImageDataLike,
     opts: HqxResizeOptions,
-  ): Promise<ImageData> {
+  ): Promise<ImageDataLike> {
     const wasmHqx = await hqxCodec.get();
 
     const widthRatio = opts.width / input.width;
@@ -126,7 +126,7 @@ export function createResize(load: Loaders) {
   }
 
   async function magicKernel(
-    input: ImageData,
+    input: ImageDataLike,
     opts: MagicKernelResizeOptions,
   ): Promise<ImageData> {
     const wasmMagicKernel = await magicKernelCodec.get();
@@ -142,7 +142,7 @@ export function createResize(load: Loaders) {
   }
 
   async function resize(
-    data: ImageData,
+    data: ImageDataLike,
     overrideOptions: Partial<WorkerResizeOptions> & {
       width: number;
       height: number;
@@ -153,7 +153,7 @@ export function createResize(load: Loaders) {
       ...(defaultOptions as WorkerResizeOptions),
       ...overrideOptions,
     };
-    let input = data;
+    let input: ImageDataLike = data;
 
     if (optsIsHqxOpts(options)) {
       input = await hqx(input, options);

@@ -1,4 +1,4 @@
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 import { defaultOptions, OptimiseOptions } from './meta.js';
 import { createRustCodec, Loader, ThreadedInitOptions } from './rust-codec.js';
 
@@ -10,7 +10,7 @@ export interface Codec {
     optimiseAlpha: boolean,
   ): Uint8Array;
   optimise_raw(
-    data: Uint8ClampedArray,
+    data: Uint8ClampedArray | Uint8Array,
     width: number,
     height: number,
     level: number,
@@ -25,13 +25,13 @@ export function createOptimise(load: Loader<Codec>) {
   const codec = createRustCodec(load, { threads: true });
 
   async function optimise(
-    data: ArrayBuffer | ImageData,
+    data: ArrayBuffer | ImageDataLike,
     options: Partial<OptimiseOptions> = {},
   ): Promise<ArrayBuffer> {
     const _options = { ...defaultOptions, ...options };
     const { optimise, optimise_raw } = await codec.get();
 
-    if (data instanceof ImageData) {
+    if ('width' in data) {
       checkImageData(data);
       return optimise_raw(
         data.data,

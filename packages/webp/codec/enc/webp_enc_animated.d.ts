@@ -1,10 +1,10 @@
-import type { AnimatedFrame } from '../../animation.js';
+import type { AnimatedFrameInput } from '../../animation.js';
 import type { ModuleFactory } from '../../codec.js';
 import type { EncodeOptions } from './webp_enc.js';
 
 export interface WebPAnimatedModule {
   encodeAnimated(
-    frames: readonly AnimatedFrame[],
+    frames: readonly AnimatedFrameInput[],
     width: number,
     height: number,
     loopCount: number,

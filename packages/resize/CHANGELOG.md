@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/resize@3.1.0
+
+### Adds
+
+- `resize` takes plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+
 ## @jsquash/resize@3.0.1
 
 ### Changes
