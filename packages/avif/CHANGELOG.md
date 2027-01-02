@@ -9,6 +9,13 @@
 ### Changes
 
 - `decode` has a return type in TypeScript projects without the DOM types, such as Cloudflare Workers. It was `any` before, so you may see new type errors. Projects with the DOM types still get `ImageData`.
+  - Remove any use of `colorSpace`. The new type doesn't have it.
+  - Cast `data.buffer` if you need an `ArrayBuffer`, e.g. `image.data.buffer as ArrayBuffer`.
+  - If you declared your own global `ImageData` type, give it only `data: Uint8ClampedArray`, `width` and `height`.
+
+### Fixes
+
+- Removes `null` from the TypeScript return type of `decode`. It throws an error if it can't decode the image, so you can delete your `null` checks.
 
 ## @jsquash/avif@3.0.1
 

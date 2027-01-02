@@ -14,7 +14,7 @@ declare const buffer: ArrayBuffer;
 declare const image: ImageData;
 
 const { frames } = await decodeAnimated(buffer);
-const images: (ImageData | null)[] = [
+const images: ImageData[] = [
   await avifDecode(buffer),
   await gifDecode(buffer),
   await heicDecode(buffer),

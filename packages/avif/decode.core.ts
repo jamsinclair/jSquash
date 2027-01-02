@@ -29,19 +29,19 @@ type DecodeOptions = {
 export function createDecode(load: CodecLoader<AVIFModule>) {
   const codec = createCodec(load);
 
-  async function decode(buffer: ArrayBuffer): Promise<DecodedImage | null>;
+  async function decode(buffer: ArrayBuffer): Promise<DecodedImage>;
   async function decode(
     buffer: ArrayBuffer,
     options: { bitDepth?: 8 },
-  ): Promise<DecodedImage | null>;
+  ): Promise<DecodedImage>;
   async function decode(
     buffer: ArrayBuffer,
     options: { bitDepth: 10 | 12 | 16 },
-  ): Promise<ImageData16bit | null>;
+  ): Promise<ImageData16bit>;
   async function decode(
     buffer: ArrayBuffer,
     options?: DecodeOptions,
-  ): Promise<DecodedImage | ImageData16bit | null> {
+  ): Promise<DecodedImage | ImageData16bit> {
     const module = await codec.get();
     const bitDepth = options?.bitDepth ?? 8;
     const result = module.decode(buffer, bitDepth);

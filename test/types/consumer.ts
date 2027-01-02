@@ -416,7 +416,7 @@ jxrDecode(buffer, { bitDepth: 16 });
 
 const image = await avifDecode(buffer, { bitDepth: 16 });
 const imageIsAny: IsAny<typeof image> = false;
-const pixels: Uint16Array | undefined = image?.data;
+const pixels: Uint16Array = image.data;
 
 // Decoded images have a type with or without the DOM types
 const decoded = [
@@ -437,7 +437,6 @@ const decoded = [
   webpAnimation.frames[0].imageData,
 ];
 for (const result of decoded) {
-  if (!result) continue;
   const resultPixels: Uint8ClampedArray = result.data;
   qoiEncode(result);
   // @ts-expect-error fails if one of the results is any
