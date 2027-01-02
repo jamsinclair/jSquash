@@ -1,3 +1,4 @@
+import { checkImageData } from './image-data.js';
 import { defaultOptions, OptimiseOptions } from './meta.js';
 import { createRustCodec, Loader, ThreadedInitOptions } from './rust-codec.js';
 
@@ -31,6 +32,7 @@ export function createOptimise(load: Loader<Codec>) {
     const { optimise, optimise_raw } = await codec.get();
 
     if (data instanceof ImageData) {
+      checkImageData(data);
       return optimise_raw(
         data.data,
         data.width,

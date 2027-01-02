@@ -2,6 +2,7 @@ import type { WorkerResizeOptions } from './meta.js';
 import type { resize as wasmResize } from './lib/resize/pkg/squoosh_resize.js';
 import type { resize as wasmHqx } from './lib/hqx/pkg/squooshhqx.js';
 import type { resize as wasmMagicKernel } from './lib/magic-kernel/pkg/jsquash_magic_kernel.js';
+import { checkImageData } from './image-data.js';
 import { defaultOptions } from './meta.js';
 import { createRustCodec, Loader } from './rust-codec.js';
 import { getContainOffsets } from './util.js';
@@ -147,6 +148,7 @@ export function createResize(load: Loaders) {
       height: number;
     },
   ): Promise<ImageData> {
+    checkImageData(data);
     let options: WorkerResizeOptions = {
       ...(defaultOptions as WorkerResizeOptions),
       ...overrideOptions,

@@ -455,7 +455,7 @@ test('encode rejects images that a GIF cannot hold', async (t) => {
   });
   for (const size of [2, 65535]) {
     await t.throwsAsync(() => encode({ ...image, width: size, height: size }), {
-      message: /do not match its width and height/,
+      message: /too short for its width and height/,
     });
   }
 });

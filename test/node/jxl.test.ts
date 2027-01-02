@@ -140,3 +140,11 @@ test('keeps images with repeated shapes small', async (t) => {
   // About 37 KB, or 82 KB if the encoder streams. See jxl_enc.cpp.
   t.true(byteLength < 50_000, `${byteLength} bytes`);
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});

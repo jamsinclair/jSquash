@@ -1,5 +1,6 @@
 import { readAnimation, type AnimatedImageInput } from './animation.js';
 import type { Codec } from './gif-codec.js';
+import { checkImageData } from './image-data.js';
 
 const MAX_SIZE = 65535;
 
@@ -34,6 +35,7 @@ export function createEncode(getCodec: () => Promise<Codec>) {
 
   /** Encodes a still image. */
   async function encode(imageData: ImageData): Promise<ArrayBuffer> {
+    checkImageData(imageData);
     return encodeAnimated({
       frames: [{ imageData, duration: 0 }],
       // A GIF that plays once has no loop extension

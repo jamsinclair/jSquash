@@ -54,3 +54,11 @@ test('caps quality at qmax', async (t) => {
   const uncapped = await encode(image, { quality: 90 });
   t.true(capped.byteLength < uncapped.byteLength);
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});

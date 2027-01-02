@@ -20,6 +20,7 @@ import type { EncodeOptions } from './meta.js';
 import type { JXLModule } from './codec/enc/jxl_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
+import { checkImageData } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 export function createEncode(load: CodecLoader<JXLModule>) {
@@ -29,6 +30,7 @@ export function createEncode(load: CodecLoader<JXLModule>) {
     data: ImageData,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
+    checkImageData(data);
     const _options = { ...defaultOptions, ...options };
 
     if (_options.lossless) {

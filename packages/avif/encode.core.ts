@@ -20,6 +20,7 @@ import type { EncodeOptions, ImageData16bit } from './meta.js';
 import type { AVIFModule } from './codec/enc/avif_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
+import { checkImageData } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 /** The encoder fails if it gets more threads than this. */
@@ -56,6 +57,8 @@ export function createEncode(load: CodecLoader<AVIFModule>) {
         'Invalid image data for bit depth. Must use Uint16Array for bit depths greater than 8.',
       );
     }
+
+    checkImageData(data);
 
     if (_options.lossless) {
       if (options.quality !== undefined && options.quality !== 100) {

@@ -367,3 +367,14 @@ test('magicKernel returns an empty image for a height of 0', async (t) => {
   });
   t.is(result.data.length, 0);
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    resize(
+      { ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) },
+      { width: 25, height: 25 },
+    ),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});
