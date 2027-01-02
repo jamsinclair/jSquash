@@ -1,6 +1,6 @@
 import { readAnimation, type AnimatedImageInput } from './animation.js';
 import type { Codec } from './gif-codec.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 
 const MAX_SIZE = 65535;
 
@@ -34,7 +34,7 @@ export function createEncode(getCodec: () => Promise<Codec>) {
   }
 
   /** Encodes a still image. */
-  async function encode(imageData: ImageData): Promise<ArrayBuffer> {
+  async function encode(imageData: ImageDataLike): Promise<ArrayBuffer> {
     checkImageData(imageData);
     return encodeAnimated({
       frames: [{ imageData, duration: 0 }],

@@ -47,7 +47,9 @@ const imageData = await decode(await formData.get('image').arrayBuffer());
 Encodes raw RGBA image data to QOI format and resolves to an ArrayBuffer of binary data.
 
 #### data
-Type: `ImageData`
+Type: `ImageData` or `{ data: Uint8ClampedArray | Uint8Array; width: number; height: number }`
+
+The pixels must be RGBA. In Node.js, `data` can be a `Buffer`.
 
 #### Example
 ```js

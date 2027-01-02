@@ -1,5 +1,13 @@
 # Changelog
 
+## @jsquash/webp@2.2.0
+
+### Adds
+
+- `encode` and `encodeAnimated` take plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+  - TypeScript reports an error if you assign `Parameters<typeof encode>[0]` to `ImageData`, because `encode` now takes more than `ImageData`.
+  - Delete any `@ts-expect-error` comments above calls that pass a plain object. TypeScript reports them as unused.
+
 ## @jsquash/webp@2.1.1
 
 ### Fixes

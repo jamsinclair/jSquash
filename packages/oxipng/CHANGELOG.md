@@ -1,5 +1,16 @@
 # Changelog
 
+## @jsquash/oxipng@3.1.0
+
+### Adds
+
+- `optimise` takes plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+  - Delete any `@ts-expect-error` comments above calls that pass a plain object. TypeScript reports them as unused.
+
+### Fixes
+
+- `optimise` works with an `ImageData` that another library created. It used to treat it as a PNG file and throw.
+
 ## @jsquash/oxipng@3.0.1
 
 ### Changes

@@ -20,7 +20,7 @@ import type { EncodeOptions, ImageData16bit } from './meta.js';
 import type { AVIFModule } from './codec/enc/avif_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 /** The encoder fails if it gets more threads than this. */
@@ -29,9 +29,9 @@ export const MAX_THREADS = 64;
 export function createEncode(load: CodecLoader<AVIFModule>) {
   const codec = createCodec(load, { threads: true });
 
-  async function encode(data: ImageData): Promise<ArrayBuffer>;
+  async function encode(data: ImageDataLike): Promise<ArrayBuffer>;
   async function encode(
-    data: ImageData,
+    data: ImageDataLike,
     options: Partial<EncodeOptions> & { bitDepth?: 8 },
   ): Promise<ArrayBuffer>;
   async function encode(
@@ -39,7 +39,7 @@ export function createEncode(load: CodecLoader<AVIFModule>) {
     options: Partial<EncodeOptions> & { bitDepth: 10 | 12 },
   ): Promise<ArrayBuffer>;
   async function encode(
-    data: ImageData | ImageData16bit,
+    data: ImageDataLike | ImageData16bit,
     options: Partial<EncodeOptions> = {},
   ): Promise<ArrayBuffer> {
     const _options = { ...defaultOptions, ...options };

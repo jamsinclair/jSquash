@@ -91,7 +91,9 @@ Type: `ArrayBuffer`
 Encodes raw RGBA image data to WebP format and resolves to an ArrayBuffer of binary data.
 
 #### data
-Type: `ImageData`
+Type: `ImageData` or `{ data: Uint8ClampedArray | Uint8Array; width: number; height: number }`
+
+The pixels must be RGBA. In Node.js, `data` can be a `Buffer`.
 
 #### options
 Type: `Partial<EncodeOptions>`
@@ -131,9 +133,9 @@ const webpBuffer = await encode(rawImageData, { lossless: 1 });
 Encodes frames as an animated WebP. It has its own Wasm file, which browsers download the first time you call it.
 
 #### animation
-Type: `{ frames: { imageData: ImageData; duration: number }[]; loopCount?: number }`
+Type: `{ frames: { imageData: ImageDataLike; duration: number }[]; loopCount?: number }`
 - `frames`: at least one frame. They must all be the same size.
-  - `imageData`: the whole picture.
+  - `imageData`: the whole picture. It can be anything that `encode` takes.
   - `duration`: how long to show the frame, in milliseconds.
 - `loopCount` (optional): how many times to play the animation, up to `65535`. Defaults to `0`, which means forever.
 

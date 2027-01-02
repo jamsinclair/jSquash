@@ -18,7 +18,7 @@
 
 import type { encode as pngEncode } from './codec/pkg/squoosh_png.js';
 
-import { checkImageData } from './image-data.js';
+import { checkImageData, type ImageDataLike } from './image-data.js';
 
 type ImageDataRGBA16 = {
   data: Uint16Array;
@@ -28,14 +28,14 @@ type ImageDataRGBA16 = {
 
 export interface Encode {
   (data: ImageDataRGBA16, options: { bitDepth: 16 }): Promise<ArrayBuffer>;
-  (data: ImageData, options?: { bitDepth?: 8 }): Promise<ArrayBuffer>;
+  (data: ImageDataLike, options?: { bitDepth?: 8 }): Promise<ArrayBuffer>;
 }
 
 export function createEncode(
   getCodec: () => Promise<{ encode: typeof pngEncode }>,
 ): Encode {
   return async function encode(
-    data: ImageData | ImageDataRGBA16,
+    data: ImageDataLike | ImageDataRGBA16,
     options: { bitDepth?: 8 | 16 } = {},
   ): Promise<ArrayBuffer> {
     const codec = await getCodec();
