@@ -16,6 +16,7 @@
  */
 import type { AnimatedImage } from './animation.js';
 import type { WebPModule } from './codec/dec/webp_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
 import {
@@ -27,7 +28,7 @@ export function createDecode(load: CodecLoader<WebPModule>) {
   const codec = createCodec(load);
 
   /** Decodes a still image, or the first frame of an animation. */
-  async function decode(buffer: ArrayBuffer): Promise<ImageData> {
+  async function decode(buffer: ArrayBuffer): Promise<DecodedImage> {
     const module = await codec.get();
     const result = module.decode(buffer);
     if (!result) throw new Error('Decoding error');

@@ -1,4 +1,5 @@
 import type { WorkerResizeOptions } from './meta.js';
+import type { DecodedImage } from './decoded-image.js';
 import type { resize as wasmResize } from './lib/resize/pkg/squoosh_resize.js';
 import type { resize as wasmHqx } from './lib/hqx/pkg/squooshhqx.js';
 import type { resize as wasmMagicKernel } from './lib/magic-kernel/pkg/jsquash_magic_kernel.js';
@@ -128,7 +129,7 @@ export function createResize(load: Loaders) {
   async function magicKernel(
     input: ImageDataLike,
     opts: MagicKernelResizeOptions,
-  ): Promise<ImageData> {
+  ): Promise<DecodedImage> {
     const wasmMagicKernel = await magicKernelCodec.get();
 
     return wasmMagicKernel(
@@ -147,7 +148,7 @@ export function createResize(load: Loaders) {
       width: number;
       height: number;
     },
-  ): Promise<ImageData> {
+  ): Promise<DecodedImage> {
     checkImageData(data);
     let options: WorkerResizeOptions = {
       ...(defaultOptions as WorkerResizeOptions),

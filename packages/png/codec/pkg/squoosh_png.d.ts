@@ -10,7 +10,7 @@ export class ImageDataRGBA16 {
     readonly width: number;
 }
 
-export function decode(data: Uint8Array | number[]): ImageData;
+export function decode(data: Uint8Array | number[]): import('../../decoded-image.js').DecodedImage;
 
 export function decode_rgba16(data: Uint8Array | number[]): ImageDataRGBA16;
 

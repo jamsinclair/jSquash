@@ -1,7 +1,8 @@
 import type { ModuleFactory } from '../../codec.js';
+import type { DecodedImage } from '../../decoded-image.js';
 
 export interface QOIModule {
-  decode(data: BufferSource): ImageData | null;
+  decode(data: BufferSource): DecodedImage | null;
 }
 
 declare var moduleFactory: ModuleFactory<QOIModule>;

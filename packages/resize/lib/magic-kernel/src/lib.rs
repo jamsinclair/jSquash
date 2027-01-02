@@ -8,7 +8,7 @@ const RGBA_CHANNEL_SIZE: u8 = 4;
 // a JS-owned copy of the data.
 #[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(typescript_type = ImageData)]
+    #[wasm_bindgen(typescript_type = "import('../../../decoded-image.js').DecodedImage")]
     pub type ImageData;
 
     #[wasm_bindgen(constructor)]

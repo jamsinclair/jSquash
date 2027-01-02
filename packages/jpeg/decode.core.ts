@@ -17,6 +17,7 @@
  */
 
 import type { MozJPEGModule } from './codec/dec/mozjpeg_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
 import { type DecodeOptions, defaultDecodeOptions } from './meta.js';
@@ -27,7 +28,7 @@ export function createDecode(load: CodecLoader<MozJPEGModule>) {
   async function decode(
     buffer: ArrayBuffer,
     options: Partial<DecodeOptions> = {},
-  ): Promise<ImageData> {
+  ): Promise<DecodedImage> {
     const _options = { ...defaultDecodeOptions, ...options };
     const module = await codec.get();
     const result = module.decode(buffer, _options.preserveOrientation);

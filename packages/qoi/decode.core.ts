@@ -16,13 +16,14 @@
  * to align with the jSquash project structure.
  */
 import type { QOIModule } from './codec/dec/qoi_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
 
 export function createDecode(load: CodecLoader<QOIModule>) {
   const codec = createCodec(load);
 
-  async function decode(buffer: ArrayBuffer): Promise<ImageData> {
+  async function decode(buffer: ArrayBuffer): Promise<DecodedImage> {
     const module = await codec.get();
     const result = module.decode(buffer);
     if (!result) throw new Error('Decoding error');

@@ -17,6 +17,7 @@
  */
 
 import type { AVIFModule } from './codec/dec/avif_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 import type { ImageData16bit } from './meta.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
@@ -28,11 +29,11 @@ type DecodeOptions = {
 export function createDecode(load: CodecLoader<AVIFModule>) {
   const codec = createCodec(load);
 
-  async function decode(buffer: ArrayBuffer): Promise<ImageData | null>;
+  async function decode(buffer: ArrayBuffer): Promise<DecodedImage | null>;
   async function decode(
     buffer: ArrayBuffer,
     options: { bitDepth?: 8 },
-  ): Promise<ImageData | null>;
+  ): Promise<DecodedImage | null>;
   async function decode(
     buffer: ArrayBuffer,
     options: { bitDepth: 10 | 12 | 16 },
@@ -40,7 +41,7 @@ export function createDecode(load: CodecLoader<AVIFModule>) {
   async function decode(
     buffer: ArrayBuffer,
     options?: DecodeOptions,
-  ): Promise<ImageData | ImageData16bit | null> {
+  ): Promise<DecodedImage | ImageData16bit | null> {
     const module = await codec.get();
     const bitDepth = options?.bitDepth ?? 8;
     const result = module.decode(buffer, bitDepth);

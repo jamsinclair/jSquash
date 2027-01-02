@@ -1,8 +1,9 @@
 import type { AnimatedImage } from '../../animation.js';
 import type { ModuleFactory } from '../../codec.js';
+import type { DecodedImage } from '../../decoded-image.js';
 
 export interface WebPModule {
-  decode(data: BufferSource): ImageData | null;
+  decode(data: BufferSource): DecodedImage | null;
   /** Gives only the size if the image has more than `maxPixels`. */
   decodeAnimated(
     data: BufferSource,

@@ -7,7 +7,7 @@
  * @param {number} output_width
  * @param {number} output_height
  * @param {string} version
- * @returns {ImageData}
+ * @returns {import('../../../decoded-image.js').DecodedImage}
  */
 export function resize(data, input_width, input_height, output_width, output_height, version) {
     const val3 = +input_width;

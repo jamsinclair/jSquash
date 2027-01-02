@@ -1,7 +1,7 @@
 // Type-checks calls to the built packages. The tests compile this file and never run it.
 import avifDecode, { init as avifDecodeInit } from '@jsquash/avif/decode.js';
 import avifEncode, { init as avifEncodeInit } from '@jsquash/avif/encode.js';
-import {
+import gifDecode, {
   decodeAnimated as gifDecodeAnimated,
   init as gifDecodeInit,
 } from '@jsquash/gif/decode.js';
@@ -9,20 +9,20 @@ import gifEncode, {
   encodeAnimated as gifEncodeAnimated,
   init as gifEncodeInit,
 } from '@jsquash/gif/encode.js';
-import { init as heicDecodeInit } from '@jsquash/heic/decode.js';
-import { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
+import heicDecode, { init as heicDecodeInit } from '@jsquash/heic/decode.js';
+import jpegDecode, { init as jpegDecodeInit } from '@jsquash/jpeg/decode.js';
 import jpegEncode, { init as jpegEncodeInit } from '@jsquash/jpeg/encode.js';
 import { init as jpegOptimiseInit } from '@jsquash/jpeg/optimise.js';
-import { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
+import jxlDecode, { init as jxlDecodeInit } from '@jsquash/jxl/decode.js';
 import jxlEncode, { init as jxlEncodeInit } from '@jsquash/jxl/encode.js';
 import jxrDecode, { init as jxrDecodeInit } from '@jsquash/jxr/decode.js';
 import optimise, { init as oxipngInit } from '@jsquash/oxipng/optimise.js';
 import pngDecode, { init as pngDecodeInit } from '@jsquash/png/decode.js';
 import pngEncode, { init as pngEncodeInit } from '@jsquash/png/encode.js';
 import resize, { initHqx, initMagicKernel, initResize } from '@jsquash/resize';
-import { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
+import qoiDecode, { init as qoiDecodeInit } from '@jsquash/qoi/decode.js';
 import qoiEncode, { init as qoiEncodeInit } from '@jsquash/qoi/encode.js';
-import {
+import webpDecode, {
   decodeAnimated as webpDecodeAnimated,
   init as webpDecodeInit,
 } from '@jsquash/webp/decode.js';
@@ -417,6 +417,32 @@ jxrDecode(buffer, { bitDepth: 16 });
 const image = await avifDecode(buffer, { bitDepth: 16 });
 const imageIsAny: IsAny<typeof image> = false;
 const pixels: Uint16Array | undefined = image?.data;
+
+// Decoded images have a type with or without the DOM types
+const decoded = [
+  await avifDecode(buffer),
+  await gifDecode(buffer),
+  await heicDecode(buffer),
+  await jpegDecode(buffer),
+  await jxlDecode(buffer),
+  await jxrDecode(buffer),
+  await pngDecode(buffer),
+  await qoiDecode(buffer),
+  await resize(
+    { data: new Uint8Array(4), width: 1, height: 1 },
+    { width: 1, height: 1 },
+  ),
+  await webpDecode(buffer),
+  animation.frames[0].imageData,
+  webpAnimation.frames[0].imageData,
+];
+for (const result of decoded) {
+  if (!result) continue;
+  const resultPixels: Uint8ClampedArray = result.data;
+  qoiEncode(result);
+  // @ts-expect-error fails if one of the results is any
+  const notAny: number = result;
+}
 
 // Inputs can be plain objects, with or without the DOM types
 const resizeTo = (data: Parameters<typeof resize>[0]) =>

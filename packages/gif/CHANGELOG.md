@@ -6,6 +6,10 @@
 
 - `encode` and `encodeAnimated` take plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
 
+### Changes
+
+- `decode` and `decodeAnimated` have a return type in TypeScript projects without the DOM types, such as Cloudflare Workers. It was `any` before, so you may see new type errors. Projects with the DOM types still get `ImageData`.
+
 ## @jsquash/gif@1.0.1
 
 ### Changes

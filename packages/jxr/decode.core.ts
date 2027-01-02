@@ -16,6 +16,7 @@
  * to align with the jSquash project structure.
  */
 import type { JXRModule } from './codec/dec/jxr_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 import type { ImageDataFloat32 } from './meta.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
@@ -30,7 +31,7 @@ export function createDecode(load: CodecLoader<JXRModule>) {
   async function decode(
     buffer: ArrayBuffer,
     options?: { bitDepth?: 8 },
-  ): Promise<ImageData>;
+  ): Promise<DecodedImage>;
   async function decode(
     buffer: ArrayBuffer,
     options: { bitDepth: 32 },
@@ -38,7 +39,7 @@ export function createDecode(load: CodecLoader<JXRModule>) {
   async function decode(
     buffer: ArrayBuffer,
     options?: DecodeOptions,
-  ): Promise<ImageData | ImageDataFloat32> {
+  ): Promise<DecodedImage | ImageDataFloat32> {
     const bitDepth = options?.bitDepth ?? 8;
     if (bitDepth !== 8 && bitDepth !== 32) {
       throw new TypeError('decode() needs a bitDepth of 8 or 32.');

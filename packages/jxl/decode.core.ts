@@ -17,13 +17,14 @@
  */
 
 import type { JXLModule } from './codec/dec/jxl_dec.js';
+import type { DecodedImage } from './decoded-image.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
 
 export function createDecode(load: CodecLoader<JXLModule>) {
   const codec = createCodec(load);
 
-  async function decode(buffer: ArrayBuffer): Promise<ImageData> {
+  async function decode(buffer: ArrayBuffer): Promise<DecodedImage> {
     const module = await codec.get();
     const result = module.decode(buffer);
     if (!result) throw new Error('Decoding error');
