@@ -6,7 +6,7 @@ use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(typescript_type = ImageData)]
+    #[wasm_bindgen(typescript_type = "import('../../decoded-image.js').DecodedImage")]
     pub type ImageData;
 
     #[wasm_bindgen(constructor)]

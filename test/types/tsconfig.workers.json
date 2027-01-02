@@ -7,7 +7,7 @@
     "moduleResolution": "bundler",
     "lib": ["ESNext"],
     "types": ["@cloudflare/workers-types"],
-    "skipLibCheck": true
+    "skipLibCheck": false
   },
   "files": ["consumer.ts"]
 }

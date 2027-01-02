@@ -43,7 +43,7 @@ if (Symbol.dispose) ImageDataRGBA16.prototype[Symbol.dispose] = ImageDataRGBA16.
 
 /**
  * @param {Uint8Array | number[]} data
- * @returns {ImageData}
+ * @returns {import('../../decoded-image.js').DecodedImage}
  */
 export function decode(data) {
     const ptr0 = passArray8ToWasm0(data, wasm.__wbindgen_malloc);

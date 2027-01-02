@@ -1,9 +1,10 @@
 // Copied from shared/animation.ts. Edit that file, then run `pnpm run sync`.
+import type { DecodedImage } from './decoded-image.js';
 import type { ImageDataLike } from './image-data.js';
 
 export interface AnimatedFrame {
   /** The whole picture at this point, not only the part that changed. */
-  imageData: ImageData;
+  imageData: DecodedImage;
   /** How long to show the frame, in milliseconds. */
   duration: number;
 }

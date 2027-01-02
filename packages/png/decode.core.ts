@@ -20,6 +20,7 @@ import type {
   decode as pngDecode,
   decode_rgba16 as pngDecodeRgba16,
 } from './codec/pkg/squoosh_png.js';
+import type { DecodedImage } from './decoded-image.js';
 
 export interface ImageDataRGBA16 {
   data: Uint16Array;
@@ -33,7 +34,7 @@ export interface DecodeOptions {
 
 export interface Decode {
   (data: ArrayBuffer, options: { bitDepth: 16 }): Promise<ImageDataRGBA16>;
-  (data: ArrayBuffer, options?: { bitDepth?: 8 }): Promise<ImageData>;
+  (data: ArrayBuffer, options?: { bitDepth?: 8 }): Promise<DecodedImage>;
 }
 
 interface Codec {
@@ -45,7 +46,7 @@ export function createDecode(getCodec: () => Promise<Codec>): Decode {
   async function decode(
     data: ArrayBuffer,
     options: DecodeOptions = {},
-  ): Promise<ImageData | ImageDataRGBA16> {
+  ): Promise<DecodedImage | ImageDataRGBA16> {
     const codec = await getCodec();
     const input = new Uint8Array(data);
 

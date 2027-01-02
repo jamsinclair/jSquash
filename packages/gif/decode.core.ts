@@ -1,4 +1,5 @@
 import type { AnimatedFrame, AnimatedImage } from './animation.js';
+import type { DecodedImage } from './decoded-image.js';
 import type { Codec } from './gif-codec.js';
 import { defaultOptions, type DecodeOptions } from './meta.js';
 
@@ -7,13 +8,13 @@ export function createDecode(getCodec: () => Promise<Codec>) {
   async function decode(
     data: ArrayBuffer,
     options?: Partial<DecodeOptions>,
-  ): Promise<ImageData> {
+  ): Promise<DecodedImage> {
     const maxPixels = readMaxPixels(options);
     const { GifDecoder } = await getCodec();
     const decoder = new GifDecoder(new Uint8Array(data), maxPixels);
     try {
       // The decoder throws if there is no first frame
-      return decoder.next_frame() as ImageData;
+      return decoder.next_frame() as DecodedImage;
     } finally {
       decoder.free();
     }

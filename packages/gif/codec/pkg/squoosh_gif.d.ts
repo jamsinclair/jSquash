@@ -15,7 +15,7 @@ export class GifDecoder {
      * Returns undefined after the last frame. If the file is damaged, the last
      * frame is the one before the damage. Throws if there are no frames at all.
      */
-    next_frame(): ImageData | undefined;
+    next_frame(): import('../../decoded-image.js').DecodedImage | undefined;
     /**
      * Milliseconds to show the frame that `next_frame` last returned.
      */

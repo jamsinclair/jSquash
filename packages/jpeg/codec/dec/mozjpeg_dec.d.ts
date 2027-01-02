@@ -1,7 +1,8 @@
 import type { ModuleFactory } from '../../codec.js';
+import type { DecodedImage } from '../../decoded-image.js';
 
 export interface MozJPEGModule {
-  decode(data: BufferSource, preserveOrientation: boolean): ImageData | null;
+  decode(data: BufferSource, preserveOrientation: boolean): DecodedImage | null;
 }
 
 declare var moduleFactory: ModuleFactory<MozJPEGModule>;

@@ -1,7 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export function resize(data: Uint8Array | number[], input_width: number, input_height: number, output_width: number, output_height: number, version: string): ImageData;
+export function resize(data: Uint8Array | number[], input_width: number, input_height: number, output_width: number, output_height: number, version: string): import('../../../decoded-image.js').DecodedImage;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 

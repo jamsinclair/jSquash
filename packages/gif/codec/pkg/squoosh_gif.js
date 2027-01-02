@@ -50,7 +50,7 @@ export class GifDecoder {
     /**
      * Returns undefined after the last frame. If the file is damaged, the last
      * frame is the one before the damage. Throws if there are no frames at all.
-     * @returns {ImageData | undefined}
+     * @returns {import('../../decoded-image.js').DecodedImage | undefined}
      */
     next_frame() {
         const ret = wasm.gifdecoder_next_frame(this.__wbg_ptr);

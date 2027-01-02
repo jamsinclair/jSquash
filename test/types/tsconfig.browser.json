@@ -9,5 +9,5 @@
     "types": [],
     "skipLibCheck": false
   },
-  "files": ["consumer.ts"]
+  "files": ["consumer.ts", "consumer.browser.ts"]
 }
