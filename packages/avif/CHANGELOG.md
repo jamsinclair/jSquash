@@ -5,6 +5,7 @@
 ### Adds
 
 - `encode` takes plain objects with `data`, `width` and `height`, so you don't need an `ImageData`. `data` can be a `Uint8Array` or a Node.js `Buffer`.
+  - Delete any `@ts-expect-error` comments above calls that pass a plain object. TypeScript reports them as unused.
 
 ## @jsquash/avif@3.0.1
 
