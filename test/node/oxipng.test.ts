@@ -196,3 +196,12 @@ test('does not throw on a PNG with a caBX chunk', async (t) => {
   const after = await decodePng(output);
   t.deepEqual(pixelsOf(after), pixelsOf(before));
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  await oxipngReady;
+  const image = new ImageData(new Uint8ClampedArray(4 * 50 * 50 - 1), 50, 50);
+  await t.throwsAsync(optimise(image), {
+    instanceOf: TypeError,
+    message: /too short/,
+  });
+});

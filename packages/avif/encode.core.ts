@@ -20,6 +20,7 @@ import type { EncodeOptions, ImageData16bit } from './meta.js';
 import type { AVIFModule } from './codec/enc/avif_enc.js';
 
 import { createCodec, type CodecLoader } from './codec.js';
+import { checkImageData } from './image-data.js';
 import { defaultOptions } from './meta.js';
 
 /** The encoder fails if it gets more threads than this. */
@@ -57,11 +58,7 @@ export function createEncode(load: CodecLoader<AVIFModule>) {
       );
     }
 
-    if (data.data.length < data.width * data.height * 4) {
-      throw new TypeError(
-        'The image data is too short for its width and height.',
-      );
-    }
+    checkImageData(data);
 
     if (_options.lossless) {
       if (options.quality !== undefined && options.quality !== 100) {

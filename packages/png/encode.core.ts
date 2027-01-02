@@ -18,6 +18,8 @@
 
 import type { encode as pngEncode } from './codec/pkg/squoosh_png.js';
 
+import { checkImageData } from './image-data.js';
+
 type ImageDataRGBA16 = {
   data: Uint16Array;
   width: number;
@@ -56,6 +58,8 @@ export function createEncode(
         'Invalid bit depth, must be 8 for Uint8Array or manually convert to RGB16 values with Uint16Array.',
       );
     }
+
+    checkImageData(data);
 
     let encodeData: Uint8Array;
     if (isUint16Array) {

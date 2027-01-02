@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/oxipng@3.0.1
+
+### Changes
+
+- `optimise` throws a clearer error if the image data is too short for its width and height
+
 ## @jsquash/oxipng@3.0.0
 
 ### Breaking Changes

@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/jxl@2.0.1
+
+### Changes
+
+- `encode` throws a clearer error if the image data is too short for its width and height
+
 ## @jsquash/jxl@2.0.0
 
 ### Breaking Changes

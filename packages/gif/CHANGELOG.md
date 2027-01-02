@@ -1,5 +1,11 @@
 # Changelog
 
+## @jsquash/gif@1.0.1
+
+### Changes
+
+- `encode` throws a clearer error if the image data is too short for its width and height
+
 ## @jsquash/gif@1.0.0
 
 First release. Thanks to [@xfalcox](https://github.com/xfalcox) for writing the decoder.

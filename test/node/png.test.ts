@@ -298,3 +298,18 @@ test('throws error if array is Uint8Array and bitDepth is 16', async (t) => {
     'Invalid bit depth, must be 8 for Uint8Array or manually convert to RGB16 values with Uint16Array.',
   );
 });
+
+test('throws an error when the image data is too short', async (t) => {
+  const image = { width: 50, height: 50, colorSpace: 'srgb' as const };
+  await t.throwsAsync(
+    encode({ ...image, data: new Uint8ClampedArray(4 * 50 * 50 - 1) }),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+  await t.throwsAsync(
+    encode(
+      { ...image, data: new Uint16Array(4 * 50 * 50 - 1) },
+      { bitDepth: 16 },
+    ),
+    { instanceOf: TypeError, message: /too short/ },
+  );
+});
